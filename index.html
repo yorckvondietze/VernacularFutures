@@ -1906,7 +1906,8 @@ html[data-theme="dark"] .loader-status{
 .loader-svg-host svg{width:100%;height:auto;display:block;}
 .loader-svg-host svg .cls-1,.loader-svg-host svg .cls-2,.loader-svg-host svg .cls-4{stroke-width:3.2px!important;}
 .loader-svg-host svg .cls-3{stroke-width:4.5px!important;}
-.loader-svg-host svg path:not(.cls-1):not(.cls-2),.loader-svg-host svg ellipse,.loader-svg-host svg polygon{fill:#585858!important;}
+.loader-svg-host svg path:not(.cls-1):not(.cls-2),.loader-svg-host svg ellipse,.loader-svg-host svg polygon{fill:#121212!important;}
+html[data-theme="dark"] .loader-svg-host svg path:not(.cls-1):not(.cls-2),html[data-theme="dark"] .loader-svg-host svg ellipse,html[data-theme="dark"] .loader-svg-host svg polygon{fill:initial!important;}
 .loader-brand{
   font-family:var(--serif);font-size:28px;font-weight:700;letter-spacing:-0.01em;
   color:#111111;
@@ -2229,6 +2230,35 @@ body.mobile-mode .vf-ui,body.mobile-mode .vf-legend-info{display:none!important;
 /* v423: toolbar aligned with the case study window; time machine never overlaps the toolbars */
 body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-width:var(--vf-cw);box-sizing:border-box;justify-content:flex-start;}
 .vf-sbox{transition:none;}
+
+/* v425 morphology tab */
+.rd-block{margin-top:12px;}
+.rd-head{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-soft);border-bottom:1px solid var(--line-strong);padding-bottom:4px;margin-bottom:8px;}
+.rd-sub{font-size:8.5px;color:var(--ink-faint);letter-spacing:0;margin-left:8px;text-transform:none;}
+.rd-wrap{position:relative;max-width:640px;margin:0 auto;}
+.rd-svg{width:100%;height:auto;display:block;overflow:visible;}
+.rd-svg .rd-name{font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--ink);}
+.rd-svg .rd-val{font-family:var(--mono);font-size:10.5px;fill:var(--ink-soft);}
+.rd-svg .rd-val.na{fill:var(--ink-faint);font-style:italic;}
+.rd-svg .rd-grp{font-family:var(--mono);font-size:10px;letter-spacing:.14em;fill:var(--ink-faint);}
+.rd-svg .rd-mat{font-family:var(--mono);font-size:10px;fill:var(--ink-soft);}
+.rd-svg .rd-lab,.rd-svg .rd-dot{cursor:help;}
+.rd-svg .rd-plusbtn{cursor:pointer;}
+.rd-svg .rd-plusbtn:hover rect{fill:var(--ink);}
+.rd-svg .rd-plusbtn:hover path{stroke:var(--paper);}
+.rd-tip{display:none;position:absolute;max-width:240px;background:var(--paper);border:1px solid var(--ink);padding:6px 8px;font-family:var(--mono);font-size:10px;line-height:1.4;color:var(--ink);pointer-events:none;z-index:20;}
+.rd-groups{margin-top:6px;border-top:1px solid var(--line);}
+.rd-group{border-bottom:1px solid var(--line);}
+.rd-ghead{display:flex;align-items:center;gap:10px;padding:7px 2px;cursor:pointer;font-family:var(--mono);font-size:11px;}
+.rd-plus{width:18px;height:18px;border:1px solid var(--ink-soft);border-radius:0;background:var(--paper);color:var(--ink);cursor:pointer;line-height:1;padding:0;font-family:var(--mono);font-size:13px;}
+.rd-ghead:hover .rd-plus{background:var(--ink);color:var(--paper);}
+.rd-gname{font-weight:700;flex:0 0 130px;}
+.rd-gval{color:var(--ink-soft);}
+.rd-gbody{display:none;padding:0 0 8px 28px;}
+.rd-group.open .rd-gbody{display:block;}
+.rd-flags{margin-top:14px;border:1px solid var(--line);padding:6px 10px;font-family:var(--mono);font-size:11px;}
+.rd-flags summary{cursor:pointer;font-weight:700;}
+.rd-flagn{margin-left:8px;color:var(--terracotta-deep,var(--terracotta));font-weight:600;}
 /* v423 findSTRATEGIES: half-screen window, map stays visible on the right */
 #fsWin,#fsWin.fs-full,#fsWin:not(.fs-full){inset:auto;left:var(--vf-fw,0px);top:var(--vf-top,58px);bottom:0;width:50vw;border:0;border-right:1px solid var(--line-strong);box-shadow:none;}
 #fsSizeBtn{display:none!important;}
@@ -2305,7 +2335,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v423</span>
+    <span class="vf-version">v425</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2320,7 +2350,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacularfutures</span>
   <span class="win-controls">
-    <span class="vf-version">v423</span>
+    <span class="vf-version">v425</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -2791,7 +2821,8 @@ function regionOf(c){return REGION_OF[c.country]||'Other';}
 let MOCK=false;
 let appMode='full';
 let _preserveScroll=null; /* scenario-change scroll lock; cleared on manual scroll */
-let currentCsTab={A:'building',B:'building'}; /* remembered across scenario changes */
+let currentCsTab={A:'building',B:'building'};
+function _csTabFix(){['A','B','F'].forEach(k=>{if(currentCsTab[k]==='metrics')currentCsTab[k]='building';});} /* remembered across scenario changes */
 /* ---- data source: change to your B2/Cloudflare URL for deployment ----
    Local:  const DATA_BASE='data';
    Live:   const DATA_BASE='https://data.yourdomain.com';          (Cloudflare proxy)
@@ -3929,6 +3960,9 @@ const COLMAP_DEF={
   elevGF:[h=>h.startsWith('elevated_groundfloor')],
   shutters:[h=>h.startsWith('shutters')],
   courtyard:[h=>h.startsWith('courtyard')],
+  roofOpening:[h=>h.startsWith('roof_opening')],
+  roofThk:[h=>h==='roof_thickness'],
+  atticType:[h=>h.startsWith('attic_(')],
   balconies:[h=>h.startsWith('balconies')],
   special:[h=>h.startsWith('special_characteristics')],
   notes:[h=>h==='notes'],
@@ -4096,6 +4130,7 @@ const PERIOD_RANGES={
       facadeColor:get('facadeColor')||null,jettying:get('jettying')||null,pentice:get('pentice')||null,
       elevGF:get('elevGF')||null,shutters:get('shutters')||null,courtyard:get('courtyard')||null,
       balconies:get('balconies')||null,special:get('special')||null,
+      roofOpening:get('roofOpening')||null,roofThk:numOf(get('roofThk')),atticType:get('atticType')||null,
        stratP:bpcSplitList(_spI>=0?row[_spI]:null),stratS:bpcSplitList(_ssI>=0?row[_ssI]:null),
       flags:[get('flags')||null,...approxFlags].filter(Boolean).join('; ')||null,
       notes:get('notes')||null,source:get('source')||null,
@@ -7984,6 +8019,162 @@ const METRIC_PAGES=[
    ['Source',mv(c.source)],
  ]},
 ];
+
+/* ================= v425 MORPHOLOGY: basic info + radar + sub-metric lists ================= */
+const RD_AXES=[
+ {k:'height',  name:'Height',          grp:'g',  val:c=>c.height,                                  log:false, tip:'Building height in metres (ground to ridge).'},
+ {k:'psi',     name:'Compactness',     grp:'g',  val:c=>c.psi,                                     log:false, tip:'Compactness ψ (0 to 1): envelope efficiency, 1 = most compact.'},
+ {k:'wwr',     name:'WWR',             grp:'o',  val:c=>c.wwr,                                     log:false, tip:'Window-to-wall ratio in percent of the facade area.'},
+ {k:'eave',    name:'Eave depth',      grp:'o',  val:c=>(c.eaveDepth!=null&&c.height>0)?c.eaveDepth/c.height*100:null, log:false, tip:'Average eave depth relative to building height (percent). The value in metres is in the list.'},
+ {k:'wall',    name:'Wall thickness',  grp:'e',  val:c=>c.wallThk,                                 log:false, tip:'Average exterior wall thickness in metres.'},
+ {k:'uwall',   name:'U-value wall',    grp:'e',  val:c=>c.uWall,                                   log:false, tip:'Approximate U-value of the exterior wall (W/m²K). Higher = leakier. The axis is not inverted.'},
+ {k:'tm',      name:'Thermal mass',    grp:'e',  val:c=>(c.thermalMass!=null&&c.area>0)?c.thermalMass/c.area:null, log:false, tip:'Specific thermal mass of the walls from the DXF analysis (kJ/m²K).'},
+ {k:'vol',     name:'Volume',          grp:'g',  val:c=>c.volume>0?c.volume:null,                  log:true,  tip:'Enclosed volume in m³, shown on a log scale.'},
+];
+function rdFmt(k,v,c){
+  if(v==null||!isFinite(v))return 'n/a';
+  switch(k){
+    case 'height':return v.toFixed(1)+' m';
+    case 'psi':return v.toFixed(2);
+    case 'wwr':return v.toFixed(1)+' %';
+    case 'eave':return v.toFixed(0)+' % of height'+(c&&c.eaveDepth!=null?' ('+c.eaveDepth.toFixed(2)+' m)':'');
+    case 'wall':return v.toFixed(2)+' m';
+    case 'uwall':return v.toFixed(2)+' W/m²K';
+    case 'tm':return Math.round(v)+' kJ/m²K';
+    case 'vol':return Math.round(v).toLocaleString('en-US')+' m³';
+  }return String(v);
+}
+let _RD_STATS=null;
+function rdStats(){
+  if(_RD_STATS&&_RD_STATS.n===(typeof CASES!=='undefined'?CASES.length:0))return _RD_STATS;
+  const st={n:(typeof CASES!=='undefined'?CASES.length:0)};
+  const q=(arr,p)=>{const i=(arr.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return arr[lo]+(arr[hi]-arr[lo])*(i-lo);};
+  RD_AXES.forEach(ax=>{
+    const vals=[];
+    (typeof CASES!=='undefined'?CASES:[]).forEach(c=>{const v=ax.val(c);if(v!=null&&isFinite(v))vals.push(ax.log?Math.log10(v):v);});
+    vals.sort((a,b)=>a-b);
+    if(vals.length<2){st[ax.k]={lo:0,hi:1,n:vals.length};return;}
+    let lo=q(vals,0.05),hi=q(vals,0.95);if(hi-lo<1e-9){lo=vals[0];hi=vals[vals.length-1];}
+    if(hi-lo<1e-9)hi=lo+1;
+    st[ax.k]={lo,hi,n:vals.length};
+  });
+  _RD_STATS=st;return st;
+}
+/* roof-form line icons (hand-drawn style, 60x60) */
+const RD_ROOF_SVG={
+  flat:'<path d="M10 20H50V50H10Z"/>',
+  gable:'<path d="M12 50V32M48 50V32M7 33L30 8L53 33"/>',
+  gambrel:'<path d="M10 50V30Q10 21 20 17L30 9L40 17Q50 21 50 30V50"/>',
+  shed:'<path d="M10 50V32L50 14V50"/>',
+  conical:'<path d="M10 50V35M50 50V35M7 36L30 7L53 36Q30 42 7 36"/>',
+  domed:'<path d="M10 50V36M50 50V36M10 36A20 20 0 0 1 50 36M10 36Q30 42 50 36"/>',
+  barrel:'<path d="M10 50V28A20 17 0 0 1 50 28V50"/>',
+  hipped:'<path d="M10 50V31L18 20H42L50 31V50"/>'
+};
+function rdRoofKey(c){const f=String(c.roofForm||'').toLowerCase();return Object.keys(RD_ROOF_SVG).find(k=>f.includes(k))||null;}
+function rdIcon(c){
+  const k=rdRoofKey(c);
+  const body=k?`<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" stroke-linecap="butt">${RD_ROOF_SVG[k]}<path d="M5 50H55"/></g>`
+              :`<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" opacity=".55"><path d="M10 50V24M50 50V24M5 50H55"/></g>`;
+  return body;
+}
+function rdMat(c){const m=c.structure;return m?String(m).replace(/_/g,' '):'no structure data';}
+function rdLists(c){
+  const U=(t,tip)=>`${t} <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,${tip})">ⓘ</button>`;
+  return {
+   height:[['Height',fmt(c.height,' m',1)],['Floors',fmt(c.floors,'',0)],['Plinth height',fmt(c.plinth,' m',2)],['Eave height',fmt(c.eaveH,' m',2)],['Attic / gable height',fmt(c.atticH,' m',2)],['Roof form',mv(c.roofForm)],['Roof pitch',c.roofPitch!=null?c.roofPitch+'°':noData],['Elevated ground floor',mv(c.elevGF)],['Jettying',mv(c.jettying)]],
+   psi:[['Compactness ψ',fmt(c.psi,'',3)],['V/A ratio',fmt(c.va,'',2)],['Floor area',fmt(c.area,' m²',0)]],
+   wwr:[['WWR',fmt(c.wwr,'%',1)],['Window orientation split',mv(c.windowOrient)],['Avg window size',fmt(c.avgWinSize,' m²',2)],['Avg window W×H',mv(c.avgWinWH)],['Shutters',mv(c.shutters)],['Courtyard',mv(c.courtyard)],['Balconies',mv(c.balconies)],['Hearth/stove index',fmt(c.hearth,'',3)],['Roof opening',mv(c.roofOpening)]],
+   eave:[['Eave depth, relative to height',(c.eaveDepth!=null&&c.height>0)?(c.eaveDepth/c.height*100).toFixed(0)+' % of height':noData],['Eave depth, average',fmt(c.eaveDepth,' m',3)],['Eave depth by orientation',mv(c.eaveByOrient)],['Rake / gable overhang',fmt(c.rakeDepth,' m',3)]],
+   wall:[['Wall thickness',fmt(c.wallThk,' m',3)],['Wall thickness N-S',fmt(c.wallThkNS,' m',3)],['Wall thickness E-W',fmt(c.wallThkEW,' m',3)],['Structure',mv(c.structure)],['Facade material',mv(c.facadeMat)],['Facade colour / finish',mv(c.facadeColor)],['Gable cladding',mv(c.gableClad)]],
+   uwall:[[U('U-value wall','_UWALL_TIP'),fmt(c.uWall,' W/m²K',2)],[U('U-value roof','_UROOF_TIP'),fmt(c.uRoof,' W/m²K',2)],['Roof material',mv(c.roofMat)],['Roof thickness',fmt(c.roofThk,' m',3)],['Attic type',mv(c.atticType)]],
+   tm:[[U('Thermal mass, walls (specific, DXF)','_TM_DXF_TIP'),(c.thermalMass!=null&&c.area>0)?((c.thermalMass/c.area).toFixed(1)+' kJ/m²K'):noData],[U('Thermal mass, walls (total, DXF)','_TM_DXF_TIP'),fmt(c.thermalMass,' kJ/K',0)],[U('Thermal mass, envelope (specific, Honeybee)','_TM_HB_TIP'),fmt(c.thermalMassHB,' kJ/m²K',1)]],
+   vol:[['Volume',fmt(c.volume,' m³',0)],['Floor area',fmt(c.area,' m²',0)],['Floors',fmt(c.floors,'',0)]]
+  };
+}
+function rdTable(rows){
+  return '<table class="metric-table">'+rows.map(([k,v])=>{const plain=String(v).replace(/<[^>]+>/g,'');return `<tr><td class="k">${k}</td><td class="v${plain.length>22?' wrap':''}">${v}</td></tr>`;}).join('')+'</table>';
+}
+function radarSVG(c,slot){
+  const st=rdStats(),W=620,H=600,cx=W/2,cy=300,R=150,r0=0.12,n=RD_AXES.length;
+  const ang=i=>(-90+i*360/n)*Math.PI/180;
+  const pt=(i,t)=>{const r=R*(r0+(1-r0)*t);return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];};
+  let out=`<svg class="rd-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" data-slot="${slot}">`;
+  /* rings + spokes */
+  [0.25,0.5,0.75,1].forEach(f=>{const pts=RD_AXES.map((_,i)=>pt(i,f).join(',')).join(' ');out+=`<polygon points="${pts}" fill="none" stroke="var(--line)" stroke-width="${f===1?1.4:1}" ${f===1?'':'stroke-dasharray="3 4"'}/>`;});
+  RD_AXES.forEach((_,i)=>{const [x,y]=pt(i,1);out+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-dasharray="2 4"/>`;});
+  /* geometry bracket */
+  {const gi=[7,0,1],r=R+92,a0=ang(7)-0.12,a1=ang(1)+0.12;
+   out+=`<path d="M${cx+r*Math.cos(a0)} ${cy+r*Math.sin(a0)} A${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)}" fill="none" stroke="var(--ink-faint)" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+   out+=`<text x="${cx}" y="${cy-r-8}" text-anchor="middle" class="rd-grp">GEOMETRY</text>`;}
+  /* values */
+  const P=RD_AXES.map((ax,i)=>{
+    const raw=ax.val(c);const ok=raw!=null&&isFinite(raw);
+    if(!ok)return {ok:false,i,t:0,x:cx,y:cy};
+    const sc=st[ax.k],v=ax.log?Math.log10(raw):raw;
+    let t=(v-sc.lo)/(sc.hi-sc.lo),flag='';
+    if(t>1){t=1;flag='▲';}else if(t<0){t=0;flag='▼';}
+    const [x,y]=pt(i,t);
+    return {ok:true,i,t,x,y,raw,flag};
+  });
+  /* polygon (segments touching a missing axis are dashed grey) */
+  let fillPts=P.map(p=>p.x+','+p.y).join(' ');
+  out+=`<polygon points="${fillPts}" fill="var(--terracotta)" fill-opacity=".14" stroke="none"/>`;
+  P.forEach((p,i)=>{const q=P[(i+1)%n];const miss=!p.ok||!q.ok;
+    out+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${miss?'var(--ink-faint)':'var(--terracotta-deep,var(--terracotta))'}" stroke-width="${miss?1.4:2}" ${miss?'stroke-dasharray="4 4"':''}/>`;});
+  /* vertices, labels */
+  RD_AXES.forEach((ax,i)=>{
+    const p=P[i],a=ang(i),lr=R+30,lx=cx+lr*Math.cos(a),ly=cy+lr*Math.sin(a);
+    const cosA=Math.cos(a),anc=Math.abs(cosA)<0.25?'middle':(cosA>0?'start':'end');
+    const shown=p.ok?rdFmt(ax.k,p.raw,c)+(p.flag?' '+p.flag:''):'n/a';
+    const tip=ax.tip+(p.ok&&p.flag?' Value is '+(p.flag==='▲'?'above':'below')+' the scale range and drawn at the edge.':'')+` Scale: ${ax.log?'log, ':''}${rdFmt0(ax,st[ax.k].lo)} to ${rdFmt0(ax,st[ax.k].hi)} (5th to 95th percentile of all case studies).`;
+    out+=`<g class="rd-lab" data-tip="${tip.replace(/"/g,'&quot;')}">`;
+    const dy=Math.abs(Math.sin(a))>0.9?(Math.sin(a)<0?-6:22):4;
+    out+=`<text x="${lx}" y="${ly+dy-(Math.abs(Math.sin(a))>0.9?0:6)}" text-anchor="${anc}" class="rd-name">${ax.name}</text>`;
+    out+=`<text x="${lx}" y="${ly+dy+(Math.abs(Math.sin(a))>0.9?14:8)}" text-anchor="${anc}" class="rd-val${p.ok?'':' na'}">${shown}</text></g>`;
+    /* plus button */
+    const bx=anc==='start'?lx+(shown.length>0?0:0):anc==='end'?lx:lx;
+    const tw=Math.max(ax.name.length*7.4,shown.length*6.2);
+    const px=anc==='start'?lx+tw+12:anc==='end'?lx-tw-12:lx+tw/2+12;
+    const py=ly+dy-(Math.abs(Math.sin(a))>0.9?0:6)-4;
+    out+=`<g class="rd-plusbtn" data-axis="${ax.k}" transform="translate(${px},${py})"><rect x="-8" y="-8" width="16" height="16" fill="var(--paper)" stroke="var(--ink-soft)"/><path d="M-4 0H4M0 -4V4" stroke="var(--ink)" stroke-width="1.4"/></g>`;
+    if(p.ok)out+=`<circle class="rd-dot" cx="${p.x}" cy="${p.y}" r="5.5" fill="${p.flag?'var(--paper)':'var(--terracotta-deep,var(--terracotta))'}" stroke="var(--terracotta-deep,var(--terracotta))" stroke-width="2" data-tip="${ax.name}: ${shown.replace(/"/g,'')}"/>`;
+  });
+  /* centre icon + wall material */
+  out+=`<circle cx="${cx}" cy="${cy+2}" r="46" fill="var(--paper)" fill-opacity=".94" stroke="var(--line)"/>`;
+  out+=`<g transform="translate(${cx-30},${cy-34})" class="rd-icon" style="color:var(--ink)">${rdIcon(c)}</g>`;
+  out+=`<text x="${cx}" y="${cy+36}" text-anchor="middle" class="rd-mat">${rdMat(c)}</text>`;
+  out+='</svg>';
+  return out;
+}
+function rdFmt0(ax,v){const x=ax.log?Math.pow(10,v):v;return ax.k==='vol'?Math.round(x).toLocaleString('en-US')+' m³':ax.k==='psi'?x.toFixed(2):ax.k==='eave'?x.toFixed(0)+' %':ax.k==='wwr'?x.toFixed(0)+' %':ax.k==='tm'?Math.round(x)+' kJ/m²K':ax.k==='uwall'?x.toFixed(2):x.toFixed(2)+' m';}
+function morphologyHTML(c,slot){
+  const lists=rdLists(c);
+  const basic=[...METRIC_PAGES[0].rows(c),['Orientation',c.orientation!=null?c.orientation+'°':noData],['Context',mv(c.context)],['Special features',mv(c.special)]];
+  const flagsPage=METRIC_PAGES[METRIC_PAGES.length-1];
+  const nFlags=c.flags?String(c.flags).split(';').filter(x=>x.trim()).length:0;
+  return `<div class="block rd-block" id="rd-${slot}">
+    <div class="rd-head">BASIC INFO</div>
+    ${rdTable(basic)}
+    <div class="rd-head" style="margin-top:18px;">MORPHOLOGY RADAR <span class="rd-sub">same scale for all case studies, 5th to 95th percentile, ▲▼ = off scale</span></div>
+    <div class="rd-wrap" id="rdwrap-${slot}">${radarSVG(c,slot)}<div class="rd-tip" id="rdtip-${slot}"></div></div>
+    <div class="rd-groups">${RD_AXES.map(ax=>{
+      const p=ax.val(c);return `<div class="rd-group" id="rdg-${slot}-${ax.k}" data-axis="${ax.k}">
+        <div class="rd-ghead"><button type="button" class="rd-plus" aria-label="show details">+</button><span class="rd-gname">${ax.name}</span><span class="rd-gval">${rdFmt(ax.k,p,c)}</span></div>
+        <div class="rd-gbody">${rdTable(lists[ax.k])}</div></div>`;}).join('')}</div>
+    <details class="rd-flags"><summary>Flags, notes &amp; source${nFlags?` <span class="rd-flagn">${nFlags} flag${nFlags>1?'s':''}</span>`:''}</summary>${rdTable(flagsPage.rows(c))}</details>
+  </div>`;
+}
+function wireMorphology(c,slot){
+  const root=document.getElementById('rd-'+slot);if(!root)return;
+  const tip=document.getElementById('rdtip-'+slot),wrap=document.getElementById('rdwrap-'+slot);
+  const toggle=(k,scroll)=>{const g=document.getElementById('rdg-'+slot+'-'+k);if(!g)return;g.classList.toggle('open');const b=g.querySelector('.rd-plus');if(b)b.textContent=g.classList.contains('open')?'−':'+';if(scroll&&g.classList.contains('open'))g.scrollIntoView({block:'nearest',behavior:'smooth'});};
+  root.querySelectorAll('.rd-ghead').forEach(h=>h.addEventListener('click',()=>toggle(h.parentNode.dataset.axis,false)));
+  root.querySelectorAll('.rd-plusbtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggle(b.dataset.axis,true);}));
+  const show=(e,t)=>{tip.textContent=t;tip.style.display='block';const r=wrap.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x>r.width-250)x=r.width-250;tip.style.left=x+'px';tip.style.top=y+'px';};
+  wrap.querySelectorAll('[data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>show(e,el.getAttribute('data-tip')));el.addEventListener('mouseleave',()=>{tip.style.display='none';});});
+}
+
 function metricRowsHTML(c,pageIdx){
   const page=METRIC_PAGES[pageIdx]||METRIC_PAGES[0];
   return page.rows(c).map(([k,v])=>{
@@ -8007,6 +8198,7 @@ function switchMetricPage(slot,page,c){
 
 /* ---- single case-detail block, reused for slot A (primary) and slot B (compare) ---- */
 function caseDetailHTML(c,slot){
+  _csTabFix();
   /* vernacularBIGBROTHER exception: slot B is a PRESENT-day station being
      proposed as a future analogue, always show ITS present-day climate
      here, regardless of the slider, so the user can visually check
@@ -8020,11 +8212,10 @@ function caseDetailHTML(c,slot){
     <div class="cs-sub">${c.hasCoord?c.lat.toFixed(3)+'°, '+c.lon.toFixed(3)+'°':'<span class="nodata">no coordinates</span>'} &nbsp;&nbsp; ${SCENARIOS_LONG[scn]}${c.year?', built '+c.year:''}</div>
 
     <div class="cs-main-tabs">
-      <button class="cs-main-tab ${(currentCsTab[slot]||'building')==='building'?'active':''}" data-cstab="building" data-slot="${slot}"><span class="numeral">1</span> Building</button>
+      <button class="cs-main-tab ${(currentCsTab[slot]||'building')==='building'?'active':''}" data-cstab="building" data-slot="${slot}"><span class="numeral">1</span> Morphology</button>
       <button class="cs-main-tab ${currentCsTab[slot]==='climate'?'active':''}" data-cstab="climate" data-slot="${slot}"><span class="numeral">2</span> Climate</button>
-      <button class="cs-main-tab ${currentCsTab[slot]==='metrics'?'active':''}" data-cstab="metrics" data-slot="${slot}"><span class="numeral">3</span> Metrics &amp; Attributes</button>
-      <button class="cs-main-tab ${currentCsTab[slot]==='simulation'?'active':''}" data-cstab="simulation" data-slot="${slot}"><span class="numeral">4</span> Simulation</button>
-      <button class="cs-main-tab ${currentCsTab[slot]==='strategies'?'active':''}" data-cstab="strategies" data-slot="${slot}"><span class="numeral">5</span> Strategies</button>
+      <button class="cs-main-tab ${currentCsTab[slot]==='simulation'?'active':''}" data-cstab="simulation" data-slot="${slot}"><span class="numeral">3</span> Simulation</button>
+      <button class="cs-main-tab ${currentCsTab[slot]==='strategies'?'active':''}" data-cstab="strategies" data-slot="${slot}"><span class="numeral">4</span> Strategies</button>
     </div>
 
     <!-- TAB 1: BUILDING -->
@@ -8041,6 +8232,7 @@ function caseDetailHTML(c,slot){
           </div>
         </div>
       </div>
+      ${morphologyHTML(c,slot)}
     </div>
 
     <!-- TAB 2: CLIMATE -->
@@ -8069,19 +8261,6 @@ function caseDetailHTML(c,slot){
 
     <!-- TAB 5: STRATEGIES (typical strategies, filled by script later) -->
     <div class="cs-panel ${currentCsTab[slot]==='strategies'?'active':''}" data-cspanel="strategies" data-slot="${slot}">${csStrategiesHTML(c)}</div>
-
-    <!-- TAB 3: METRICS & ATTRIBUTES -->
-    <div class="cs-panel ${currentCsTab[slot]==='metrics'?'active':''}" data-cspanel="metrics" data-slot="${slot}">
-      <div class="block" style="margin-top:12px;">
-        <div class="climate-tabs-row">
-          <div class="metric-pager climate-tabs-sidebar" id="metricPager-${slot}">${METRIC_PAGES.map((p,i)=>`<button class="metric-page-btn climate-tab-square ${i===mpage?'active':''}" data-page="${i}" data-slot="${slot}">${p.label}</button>`).join('')}</div>
-          <div class="climate-tabs-content">
-            <table class="metric-table" id="metricTable-${slot}">${metricRowsHTML(c,mpage)}</table>
-          </div>
-        </div>
-        <div class="tagmatrix" style="margin-top:10px;">${STRATEGIES.map(s=>`<span class="tagchip ${c.tags[s.key]?'on':'off'}">${c.tags[s.key]?'':'○ '}${s.label}</span>`).join('')}</div>
-      </div>
-    </div>
 
     <!-- TAB 4: SIMULATION -->
     <div class="cs-panel ${currentCsTab[slot]==='simulation'?'active':''}" data-cspanel="simulation" data-slot="${slot}">
@@ -8141,7 +8320,7 @@ function wireCaseDetail(c,slot){
   createViewer(document.getElementById('viewer3d-'+slot),c,slot);
   wireDiagramTabs(c,slot);
   wireClimateTabs(c,slot);
-  wireMetricPager(c,slot);
+  wireMorphology(c,slot);
   wireChartHoverTips(document.getElementById('climateTabContent-'+slot));
   wireShapeShift(c,slot);
   renderPhotoBlock(c,slot);
@@ -8212,6 +8391,7 @@ function wireCaseDetail(c,slot){
   });
 }
 function switchCaseMainTab(slot,key,c){
+  if(key==='metrics')key='building';
   currentCsTab[slot]=key; /* persist across scenario changes */
   document.querySelectorAll(`.cs-main-tab[data-slot="${slot}"]`).forEach(b=>b.classList.toggle('active',b.dataset.cstab===key));
   document.querySelectorAll(`.cs-panel[data-slot="${slot}"]`).forEach(p=>p.classList.remove('active'));
