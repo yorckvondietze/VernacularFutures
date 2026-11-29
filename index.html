@@ -490,6 +490,16 @@ main{flex:1;overflow:hidden;min-height:0;display:flex;flex-direction:column;}
 @media (max-width:760px){.compare-grid{grid-template-columns:1fr;}.compare-col{padding-right:0;}.compare-col + .compare-col{padding-left:0;border-left:none;border-top:1px solid var(--line);padding-top:16px;margin-top:16px;}}
 
 .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.sim-pie{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+.sim-pie-svg{width:170px;height:170px;flex:none;}
+.sim-pie-legend{flex:1;min-width:200px;display:flex;flex-direction:column;gap:9px;}
+.sim-pie-row{display:flex;gap:10px;align-items:flex-start;}
+.sim-pie-sw{width:14px;height:14px;flex:none;border:1px solid;background-size:5px 5px;margin-top:2px;}
+.sim-pie-txt{flex:1;min-width:0;}
+.sim-pie-nums{display:flex;align-items:baseline;gap:12px;}
+.sim-pie-nums .v{font-size:19px;}
+.sim-pie-h{font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+.sim-left-col .sim-pie{flex-wrap:wrap;}
 .sim-ashrae-warn{border:1.5px solid #CC2222;background:rgba(204,34,34,0.06);padding:10px 14px;font-family:var(--mono);font-size:11px;line-height:1.55;color:var(--ink);margin-bottom:10px;}
 .sim-cell .ksub{font-size:9px;color:var(--ink-faint);line-height:1.4;margin-top:3px;}
 .hsp-split{display:flex;align-items:stretch;gap:0;margin:3px 0;}
@@ -2350,7 +2360,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v428</span>
+    <span class="vf-version">v429</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2365,7 +2375,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacularfutures</span>
   <span class="win-controls">
-    <span class="vf-version">v428</span>
+    <span class="vf-version">v429</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -7385,26 +7395,7 @@ function updateSimGrid(slot,step,simData){
   </div>`:'';
 
   el.innerHTML=_warnCard+`
-    <div class="sim-cell">
-      <div class="k">Thermal Comfort Percent ${_c('ashrae55','ⓘ')}${_c('dear2002','ⓘ')}</div>
-      <div class="v">${tcp??nd}<span class="u">${tcp!=null?' %':''}</span></div>
-      <div class="ksub">% occupied hours within ASHRAE 55-2020 adaptive comfort bounds</div>
-    </div>
-    <div class="sim-cell">
-      <div class="k">Heat Stress Percent ${_c('ashrae55','ⓘ')}</div>
-      <div class="hsp-split">
-        <div class="hsp-half">
-          <div class="v">${hspPct??nd}<span class="u">${hspPct!=null?' %':''}</span></div>
-          <div class="hsp-sublabel">of applicable hours</div>
-        </div>
-        <div class="hsp-divider"></div>
-        <div class="hsp-half">
-          <div class="v">${hspH??nd}<span class="u">${hspH!=null?' h/y':''}</span></div>
-          <div class="hsp-sublabel">per year</div>
-        </div>
-      </div>
-      <div class="ksub">above ASHRAE 55-2020 adaptive upper limit (T_pma 10-33.5°C range only)</div>
-    </div>
+    ${simPieHTML(slot,{tcp:m&&m.tcp,hsp:hspPct!=null?+hspPct:null,csp:m&&m.csp,hspH,cspH,cite1:_c('ashrae55','ⓘ')+_c('dear2002','ⓘ'),cite2:_c('ashrae55','ⓘ')})}
     <div class="sim-cell">
       <div class="k">Night Discharge Potential ${_c('artmann2007','ⓘ')}</div>
       <div class="v">${ndp??nd}${ndpWarn}<span class="u">${ndp!=null?' h/y':''}</span></div>
@@ -7414,15 +7405,6 @@ function updateSimGrid(slot,step,simData){
       <div class="k">Mean Operative Temperature ${_c('dear2002','ⓘ')}</div>
       <div class="v">${top??nd}<span class="u">${top!=null?' °C':''}</span></div>
       <div class="ksub">Annual mean; T_op = (T_air + T_MRT) / 2, ISO 7726:1998</div>
-    </div>
-    <div class="sim-cell">
-      <div class="k">Cold Stress Percent</div>
-      <div class="hsp-split">
-        <div class="hsp-half"><div class="v">${cspPct??nd}<span class="u">${cspPct!=null?' %':''}</span></div><div class="hsp-sublabel">of applicable hours</div></div>
-        <div class="hsp-divider"></div>
-        <div class="hsp-half"><div class="v">${cspH??nd}<span class="u">${cspH!=null?' h/y':''}</span></div><div class="hsp-sublabel">per year</div></div>
-      </div>
-      <div class="ksub">below ASHRAE 55-2020 adaptive lower limit</div>
     </div>
     <div class="sim-cell">
       <div class="k">Night Heat Removed</div>
@@ -7447,6 +7429,50 @@ function updateSimGrid(slot,step,simData){
       </div>
       <div class="ksub">night ventilation ${ach!=null?ach+' ACH (warm season mean)':'rate n/a'}</div>
     </div>`;
+}
+
+/* v429: TCP / HSP / CSP as one pie (slices = percentages, light dot hatching, hours per slice) */
+const SIM_PIE_COL={tcp:'#1E6B3C',hsp:'#E8821E',csp:'#2E6FD6'};
+function simPieHTML(slot,o){
+  const num=v=>(v!=null&&isFinite(v))?+v:null;
+  let tcp=num(o.tcp),hsp=num(o.hsp),csp=num(o.csp);
+  const hspH=num(o.hspH),cspH=num(o.cspH);
+  /* applicable hours from whichever stress metric has both percent and hours; TCP hours derived from it */
+  let app=null;
+  if(hspH!=null&&hsp>0)app=hspH/hsp*100;else if(cspH!=null&&csp>0)app=cspH/csp*100;
+  const tcpH=(tcp!=null&&app!=null)?Math.round(tcp/100*app):null;
+  const items=[
+    {k:'tcp',name:'Thermal Comfort Percent',pct:tcp,h:tcpH,approx:true,cite:o.cite1,sub:'occupied hours within ASHRAE 55-2020 adaptive comfort bounds'},
+    {k:'hsp',name:'Heat Stress Percent',pct:hsp,h:hspH,cite:o.cite2,sub:'above the adaptive upper limit (T_pma 10-33.5°C range only)'},
+    {k:'csp',name:'Cold Stress Percent',pct:csp,h:cspH,cite:'',sub:'below the adaptive lower limit'}
+  ];
+  const W=170,cx=W/2,cy=W/2,R=76;
+  let sum=items.reduce((t,i)=>t+(i.pct||0),0);const sc=sum>100?100/sum:1;
+  const P=(a,r=R)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];
+  let svg=`<svg class="sim-pie-svg" viewBox="0 0 ${W} ${W}" xmlns="http://www.w3.org/2000/svg"><defs>`;
+  items.forEach(i=>{svg+=`<pattern id="pie-${slot}-${i.k}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="${SIM_PIE_COL[i.k]}" fill-opacity=".6"/></pattern>`;});
+  svg+='</defs>';
+  [0.25,0.5,0.75].forEach(f=>{svg+=`<circle cx="${cx}" cy="${cy}" r="${R*f}" fill="none" stroke="var(--line-strong,var(--line))" stroke-width=".6" stroke-dasharray="2 4"/>`;});
+  for(let q=0;q<4;q++){const [x,y]=P(q*Math.PI/2);svg+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`;}
+  let a0=0;
+  items.forEach(i=>{
+    if(i.pct==null||i.pct<=0)return;
+    const frac=Math.min(1,i.pct*sc/100),a1=a0+frac*2*Math.PI,col=SIM_PIE_COL[i.k];
+    const tt=`${i.name}: ${i.pct.toFixed(1)} %`+(i.h!=null?`, ${i.approx?'about ':''}${i.h} h/y`:'');
+    let d;
+    if(frac>=0.9999)d=`M${cx} ${cy-R}A${R} ${R} 0 1 1 ${cx} ${cy+R}A${R} ${R} 0 1 1 ${cx} ${cy-R}Z`;
+    else{const [x0,y0]=P(a0),[x1,y1]=P(a1);d=`M${cx} ${cy}L${x0} ${y0}A${R} ${R} 0 ${frac>0.5?1:0} 1 ${x1} ${y1}Z`;}
+    svg+=`<path d="${d}" fill="url(#pie-${slot}-${i.k})" stroke="${col}" stroke-width="1" stroke-linejoin="round"><title>${tt}</title></path>`;
+    a0=a1;
+  });
+  svg+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line-strong,var(--line))" stroke-width=".8"/></svg>`;
+  const nd='<span class="nodata" style="font-size:11px">NO_DATA</span>';
+  const rows=items.map(i=>`<div class="sim-pie-row">
+      <span class="sim-pie-sw" style="border-color:${SIM_PIE_COL[i.k]};background-image:radial-gradient(${SIM_PIE_COL[i.k]} 0.9px,transparent 1.1px);"></span>
+      <div class="sim-pie-txt"><div class="k">${i.name} ${i.cite||''}</div>
+      <div class="sim-pie-nums"><span class="v">${i.pct!=null?i.pct.toFixed(1):nd}<span class="u">${i.pct!=null?' %':''}</span></span><span class="sim-pie-h">${i.h!=null?(i.approx?'&asymp; ':'')+i.h.toLocaleString('en-US')+' h/y':'n/a'}</span></div>
+      <div class="ksub">${i.sub}</div></div></div>`).join('');
+  return `<div class="sim-cell sim-pie" style="grid-column:1/-1;">${svg}<div class="sim-pie-legend">${rows}</div></div>`;
 }
 
 function createViewer(container,c,slot){
@@ -8059,7 +8085,7 @@ function rdFmt(k,v,c){
     case 'vol':return Math.round(v).toLocaleString('en-US')+' m³';
   }return String(v);
 }
-/* v428: numeric sub-metrics that can replace the mother metric on the radar (button "use" in the lists) */
+/* v429: numeric sub-metrics that can replace the mother metric on the radar (button "use" in the lists) */
 const _rdN=(f,d)=>v=>v==null||!isFinite(v)?'n/a':v.toFixed(d)+f;
 const RD_SUBS={
  height:[{id:'floors',row:'Floors',name:'Floors',val:c=>c.floors,fmt:_rdN('',0)},
