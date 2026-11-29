@@ -2266,6 +2266,13 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 .rd-basic summary::-webkit-details-marker{display:none;}
 .rd-basic summary::after{content:'+';font-size:14px;line-height:1;float:right;transition:transform .2s ease;display:inline-block;}
 .rd-basic[open] summary::after{transform:rotate(45deg);}
+.metric-table td.u{width:1%;white-space:nowrap;text-align:right;padding-left:10px;vertical-align:top;}
+.rd-use{font-family:var(--mono);font-size:9.5px;line-height:1;padding:2px 6px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;border-radius:0;font-weight:400;}
+.rd-use:hover{background:var(--ink);color:var(--paper);}
+.rd-use.on{background:var(--ink);color:var(--paper);}
+.rd-reset{font-family:var(--mono);font-size:9.5px;line-height:1;padding:2px 6px;margin-left:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink-faint);cursor:pointer;border-radius:0;letter-spacing:0;}
+.rd-reset.active{border-color:var(--line-strong);color:var(--ink);}
+.rd-reset:hover{background:var(--ink);color:var(--paper);}
 .rd-flagn{margin-left:8px;color:var(--terracotta-deep,var(--terracotta));font-weight:600;}
 /* v423 findSTRATEGIES: half-screen window, map stays visible on the right */
 #fsWin,#fsWin.fs-full,#fsWin:not(.fs-full){inset:auto;left:var(--vf-fw,0px);top:var(--vf-top,58px);bottom:0;width:50vw;border:0;border-right:1px solid var(--line-strong);box-shadow:none;}
@@ -2343,7 +2350,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v427</span>
+    <span class="vf-version">v428</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2358,7 +2365,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacularfutures</span>
   <span class="win-controls">
-    <span class="vf-version">v427</span>
+    <span class="vf-version">v428</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -8052,6 +8059,51 @@ function rdFmt(k,v,c){
     case 'vol':return Math.round(v).toLocaleString('en-US')+' m³';
   }return String(v);
 }
+/* v428: numeric sub-metrics that can replace the mother metric on the radar (button "use" in the lists) */
+const _rdN=(f,d)=>v=>v==null||!isFinite(v)?'n/a':v.toFixed(d)+f;
+const RD_SUBS={
+ height:[{id:'floors',row:'Floors',name:'Floors',val:c=>c.floors,fmt:_rdN('',0)},
+         {id:'plinth',row:'Plinth height',name:'Plinth height',val:c=>c.plinth,fmt:_rdN(' m',2)},
+         {id:'eaveH',row:'Eave height',name:'Eave height',val:c=>c.eaveH,fmt:_rdN(' m',2)},
+         {id:'atticH',row:'Attic / gable height',name:'Attic height',val:c=>c.atticH,fmt:_rdN(' m',2)},
+         {id:'pitch',row:'Roof pitch',name:'Roof pitch',val:c=>c.roofPitch,fmt:_rdN('°',0)}],
+ psi:[{id:'va',row:'V/A ratio',name:'V/A ratio',val:c=>c.va,fmt:_rdN('',2)},
+      {id:'area',row:'Floor area',name:'Floor area',val:c=>c.area>0?c.area:null,log:true,fmt:_rdN(' m²',0)}],
+ wwr:[{id:'winSize',row:'Avg window size',name:'Window size',val:c=>c.avgWinSize,fmt:_rdN(' m²',2)},
+      {id:'hearth',row:'Hearth/stove index',name:'Hearth index',val:c=>c.hearth,fmt:_rdN('',3)}],
+ eave:[{id:'eaveM',row:'Eave depth, average',name:'Eave depth (m)',val:c=>c.eaveDepth,fmt:_rdN(' m',2)},
+       {id:'rake',row:'Rake / gable overhang',name:'Rake overhang',val:c=>c.rakeDepth,fmt:_rdN(' m',2)}],
+ wall:[{id:'wallNS',row:'Wall thickness N-S',name:'Wall thick. N-S',val:c=>c.wallThkNS,fmt:_rdN(' m',2)},
+       {id:'wallEW',row:'Wall thickness E-W',name:'Wall thick. E-W',val:c=>c.wallThkEW,fmt:_rdN(' m',2)}],
+ uwall:[{id:'uRoof',row:'U-value roof',name:'U-value roof',val:c=>c.uRoof,fmt:_rdN(' W/m²K',2)},
+        {id:'roofThk',row:'Roof thickness',name:'Roof thickness',val:c=>c.roofThk,fmt:_rdN(' m',2)}],
+ tm:[{id:'tmTot',row:'Thermal mass, walls (total, DXF)',name:'Thermal mass total',val:c=>c.thermalMass>0?c.thermalMass:null,log:true,fmt:v=>v==null?'n/a':Math.round(v).toLocaleString('en-US')+' kJ/K'},
+     {id:'tmHB',row:'Thermal mass, envelope (specific, Honeybee)',name:'Thermal mass (HB)',val:c=>c.thermalMassHB,fmt:_rdN(' kJ/m²K',0)}],
+ vol:[{id:'area',row:'Floor area',name:'Floor area',val:c=>c.area>0?c.area:null,log:true,fmt:_rdN(' m²',0)},
+      {id:'floors',row:'Floors',name:'Floors',val:c=>c.floors,fmt:_rdN('',0)}]
+};
+const RD_USE={};   /* axis key -> sub id; shared by both case slots */
+const RD_CASEBY={}; /* slot -> case, for re-rendering */
+/* effective axis: the mother axis or the chosen sub metric */
+function rdEff(ax){
+  const sid=RD_USE[ax.k];const sub=sid&&(RD_SUBS[ax.k]||[]).find(x=>x.id===sid);
+  if(!sub)return Object.assign({},ax,{sid:ax.k,mother:true,fmtv:(v,c)=>rdFmt(ax.k,v,c),f0:v=>rdFmt0(ax,v)});
+  return {k:ax.k,sid:sid,mother:false,name:sub.name,val:sub.val,log:!!sub.log,tip:'Sub metric of '+ax.name+': '+sub.row+'.',fmtv:(v)=>sub.fmt(v),f0:v=>sub.fmt(sub.log?Math.pow(10,v):v)};
+}
+let _RD_SC={},_RD_SCN=-1;
+function rdScale(e){
+  const n=(typeof CASES!=='undefined'?CASES.length:0);
+  if(n!==_RD_SCN){_RD_SC={};_RD_SCN=n;}
+  if(_RD_SC[e.sid])return _RD_SC[e.sid];
+  const q=(arr,p)=>{const i=(arr.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return arr[lo]+(arr[hi]-arr[lo])*(i-lo);};
+  const vals=[];
+  (typeof CASES!=='undefined'?CASES:[]).forEach(c=>{const v=e.val(c);if(v!=null&&isFinite(v)&&(!e.log||v>0))vals.push(e.log?Math.log10(v):v);});
+  vals.sort((a,b)=>a-b);
+  let r;
+  if(vals.length<2)r={lo:0,hi:1,n:vals.length};
+  else{let lo=q(vals,0.05),hi=q(vals,0.95);if(hi-lo<1e-9){lo=vals[0];hi=vals[vals.length-1];}if(hi-lo<1e-9)hi=lo+1;r={lo,hi,n:vals.length};}
+  _RD_SC[e.sid]=r;return r;
+}
 let _RD_STATS=null;
 function rdStats(){
   if(_RD_STATS&&_RD_STATS.n===(typeof CASES!=='undefined'?CASES.length:0))return _RD_STATS;
@@ -8091,22 +8143,33 @@ function rdLists(c){
    vol:[['Volume',fmt(c.volume,' m³',0)],['Floor area',fmt(c.area,' m²',0)],['Floors',fmt(c.floors,'',0)]]
   };
 }
-function rdTable(rows){
-  return '<table class="metric-table">'+rows.map(([k,v])=>{const plain=String(v).replace(/<[^>]+>/g,'');return `<tr><td class="k">${k}</td><td class="v${plain.length>22?' wrap':''}">${v}</td></tr>`;}).join('')+'</table>';
+function rdTable(rows,axisKey){
+  return '<table class="metric-table">'+rows.map(([k,v],ri)=>{
+    const plain=String(v).replace(/<[^>]+>/g,'');
+    let use='';
+    if(axisKey){
+      const ax=RD_AXES.find(a=>a.k===axisKey);
+      const klab=String(k).replace(/<[^>]+>/g,'').replace(/\s*ⓘ\s*$/,'').trim();
+      let sid=null;
+      if(ri===0)sid=axisKey;
+      else{const sub=(RD_SUBS[axisKey]||[]).find(x=>x.row===klab);if(sub)sid=sub.id;}
+      if(sid)use=`<button type="button" class="rd-use" data-axis="${axisKey}" data-sid="${sid}">use</button>`;
+    }
+    return `<tr><td class="k">${k}</td><td class="v${plain.length>22?' wrap':''}">${v}</td>${axisKey?`<td class="u">${use}</td>`:''}</tr>`;}).join('')+'</table>';
 }
 function radarSVG(c,slot){
-  const st=rdStats(),W=620,H=470,cx=W/2,cy=235,R=150,r0=0.12,n=RD_AXES.length;
+  const EA=RD_AXES.map(rdEff),W=620,H=470,cx=W/2,cy=235,R=150,r0=0.12,n=RD_AXES.length;
   const ang=i=>(-90+i*360/n)*Math.PI/180;
   const pt=(i,t)=>{const r=R*(r0+(1-r0)*t);return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];};
   let out=`<svg class="rd-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" data-slot="${slot}">`;
   /* rings + spokes */
-  [0.25,0.5,0.75,1].forEach(f=>{const pts=RD_AXES.map((_,i)=>pt(i,f).join(',')).join(' ');out+=`<polygon points="${pts}" fill="none" stroke="var(--line-strong,var(--line))" stroke-width="${f===1?.8:.6}" ${f===1?'':'stroke-dasharray="2 4"'}/>`;});
-  RD_AXES.forEach((_,i)=>{const [x,y]=pt(i,1);out+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`;});
+  [0.25,0.5,0.75,1].forEach(f=>{const pts=EA.map((_,i)=>pt(i,f).join(',')).join(' ');out+=`<polygon points="${pts}" fill="none" stroke="var(--line-strong,var(--line))" stroke-width="${f===1?.8:.6}" ${f===1?'':'stroke-dasharray="2 4"'}/>`;});
+  EA.forEach((_,i)=>{const [x,y]=pt(i,1);out+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width=".6" stroke-dasharray="2 4"/>`;});
   /* values */
-  const P=RD_AXES.map((ax,i)=>{
+  const P=EA.map((ax,i)=>{
     const raw=ax.val(c);const ok=raw!=null&&isFinite(raw);
-    if(!ok)return {ok:false,i,t:0,x:cx,y:cy};
-    const sc=st[ax.k],v=ax.log?Math.log10(raw):raw;
+    if(!ok||(ax.log&&raw<=0)){const [mx,my]=pt(i,0.5);return {ok:false,i,t:0.5,x:mx,y:my};}
+    const sc=rdScale(ax),v=ax.log?Math.log10(raw):raw;
     let t=(v-sc.lo)/(sc.hi-sc.lo),flag='';
     if(t>1){t=1;flag='▲';}else if(t<0){t=0;flag='▼';}
     const [x,y]=pt(i,t);
@@ -8114,16 +8177,16 @@ function radarSVG(c,slot){
   });
   /* polygon (segments touching a missing axis are dashed grey) */
   let fillPts=P.map(p=>p.x+','+p.y).join(' ');
-  out+=`<defs><pattern id="rdDots-${slot}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r=".85" fill="var(--terracotta-deep,var(--terracotta))"/></pattern></defs>`;
+  out+=`<defs><pattern id="rdDots-${slot}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r=".85" fill="var(--ink-faint)" fill-opacity=".45"/></pattern></defs>`;
   out+=`<polygon points="${fillPts}" fill="url(#rdDots-${slot})" stroke="none"/>`;
   P.forEach((p,i)=>{const q=P[(i+1)%n];const miss=!p.ok||!q.ok;
     out+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${miss?'var(--ink-faint)':'var(--terracotta-deep,var(--terracotta))'}" stroke-width="${miss?.9:1.1}" ${miss?'stroke-dasharray="3 3"':''}/>`;});
   /* vertices, labels */
-  RD_AXES.forEach((ax,i)=>{
+  EA.forEach((ax,i)=>{
     const p=P[i],a=ang(i),lr=R+30,lx=cx+lr*Math.cos(a),ly=cy+lr*Math.sin(a);
     const cosA=Math.cos(a),anc=Math.abs(cosA)<0.25?'middle':(cosA>0?'start':'end');
-    const shown=p.ok?rdFmt(ax.k,p.raw,c)+(p.flag?' '+p.flag:''):'n/a';
-    const tip=ax.tip+(p.ok&&p.flag?' Value is '+(p.flag==='▲'?'above':'below')+' the scale range and drawn at the edge.':'')+` Scale: ${ax.log?'log, ':''}${rdFmt0(ax,st[ax.k].lo)} to ${rdFmt0(ax,st[ax.k].hi)} (5th to 95th percentile of all case studies).`;
+    const shown=p.ok?ax.fmtv(p.raw,c)+(p.flag?' '+p.flag:''):'n/a';
+    const tip=ax.tip+(p.ok&&p.flag?' Value is '+(p.flag==='▲'?'above':'below')+' the scale range and drawn at the edge.':'')+(p.ok?'':' No data: drawn at the middle of the scale.')+` Scale: ${ax.log?'log, ':''}${ax.f0(rdScale(ax).lo)} to ${ax.f0(rdScale(ax).hi)} (5th to 95th percentile of all case studies).`;
     out+=`<g class="rd-lab" data-tip="${tip.replace(/"/g,'&quot;')}">`;
     const dy=Math.abs(Math.sin(a))>0.9?(Math.sin(a)<0?-6:22):4;
     out+=`<text x="${lx}" y="${ly+dy-(Math.abs(Math.sin(a))>0.9?0:6)}" text-anchor="${anc}" class="rd-name">${ax.name}</text>`;
@@ -8134,6 +8197,7 @@ function radarSVG(c,slot){
     const px=anc==='start'?lx+tw+12:anc==='end'?lx-tw-12:lx+tw/2+12;
     const py=ly+dy-(Math.abs(Math.sin(a))>0.9?0:6)-4;
     out+=`<g class="rd-plusbtn" data-axis="${ax.k}" transform="translate(${px},${py})"><rect x="-8" y="-8" width="16" height="16" fill="var(--paper)" stroke="var(--ink-soft)" stroke-width=".7"/><path class="rd-pl" d="M-4 0H4M0 -4V4" stroke="var(--ink)" stroke-width=".9"/></g>`;
+    if(!p.ok)out+=`<circle class="rd-dot" cx="${p.x}" cy="${p.y}" r="2.8" fill="var(--paper)" stroke="var(--ink-faint)" stroke-width=".9" stroke-dasharray="1.5 1.5" data-tip="${ax.name}: no data, drawn at the middle of the scale"/>`;
     if(p.ok)out+=`<circle class="rd-dot" cx="${p.x}" cy="${p.y}" r="3.2" fill="${p.flag?'var(--paper)':'var(--terracotta-deep,var(--terracotta))'}" stroke="var(--terracotta-deep,var(--terracotta))" stroke-width="1" data-tip="${ax.name}: ${shown.replace(/"/g,'')}"/>`;
   });
   /* centre icon + wall material */
@@ -8150,23 +8214,54 @@ function morphologyHTML(c,slot){
   const nFlags=c.flags?String(c.flags).split(';').filter(x=>x.trim()).length:0;
   return `<div class="block rd-block" id="rd-${slot}">
     <details class="rd-basic" open><summary>BASIC INFO</summary>${rdTable(basic)}</details>
-    <div class="rd-head" style="margin-top:18px;">MORPHOLOGY RADAR <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Same scale for all case studies: the outer and inner ring are the 5th and 95th percentile of all case studies, so single outliers do not squash the rest. Volume is on a log scale. Eave depth is relative to building height. Triangles mark values beyond the scale, drawn at the edge. Dashed grey: no data.')">ⓘ</button></div>
+    <div class="rd-head" style="margin-top:18px;">MORPHOLOGY RADAR <button type="button" class="rd-reset" id="rdreset-${slot}">reset</button> <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Same scale for all case studies: the outer and inner ring are the 5th and 95th percentile of all case studies, so single outliers do not squash the rest. Volume is on a log scale. Eave depth is relative to building height. Triangles mark values beyond the scale, drawn at the edge. Dashed grey: no data, drawn at the middle of the scale. Use the buttons in the lists below to swap a main metric for one of its sub metrics, reset puts all main metrics back.')">ⓘ</button></div>
     <div class="rd-wrap" id="rdwrap-${slot}">${radarSVG(c,slot)}<div class="rd-tip" id="rdtip-${slot}"></div></div>
     <div class="rd-groups">${RD_AXES.map(ax=>{
       const p=ax.val(c);return `<div class="rd-group" id="rdg-${slot}-${ax.k}" data-axis="${ax.k}">
         <div class="rd-ghead"><button type="button" class="rd-plus" aria-label="show details"><span>+</span></button><span class="rd-gname">${ax.name}</span><span class="rd-gval">${rdFmt(ax.k,p,c)}</span></div>
-        <div class="rd-gbody">${rdTable(lists[ax.k])}</div></div>`;}).join('')}</div>
+        <div class="rd-gbody">${rdTable(lists[ax.k],ax.k)}</div></div>`;}).join('')}</div>
     <details class="rd-flags"><summary>Flags, notes &amp; source${nFlags?` <span class="rd-flagn">${nFlags} flag${nFlags>1?'s':''}</span>`:''}</summary>${rdTable(flagsPage.rows(c))}</details>
   </div>`;
 }
-function wireMorphology(c,slot){
-  const root=document.getElementById('rd-'+slot);if(!root)return;
-  const tip=document.getElementById('rdtip-'+slot),wrap=document.getElementById('rdwrap-'+slot);
+function rdSyncUse(root){
+  root.querySelectorAll('.rd-use').forEach(b=>{
+    const ax=b.dataset.axis,sid=b.dataset.sid,cur=RD_USE[ax]||ax;
+    const on=(cur===sid);b.classList.toggle('on',on);b.textContent=on?'in use':'use';
+  });
+  const any=Object.keys(RD_USE).length>0;
+  root.querySelectorAll('.rd-reset').forEach(b=>b.classList.toggle('active',any));
+}
+function rdWireSvg(root,slot){
+  const tip=document.getElementById('rdtip-'+slot),wrap=document.getElementById('rdwrap-'+slot);if(!tip||!wrap)return;
   const toggle=(k,scroll)=>{const g=document.getElementById('rdg-'+slot+'-'+k);if(!g)return;g.classList.toggle('open');const op=g.classList.contains('open');root.querySelectorAll('.rd-plusbtn[data-axis="'+k+'"]').forEach(x=>x.classList.toggle('open',op));if(scroll&&g.classList.contains('open'))g.scrollIntoView({block:'nearest',behavior:'smooth'});};
-  root.querySelectorAll('.rd-ghead').forEach(h=>h.addEventListener('click',()=>toggle(h.parentNode.dataset.axis,false)));
-  root.querySelectorAll('.rd-plusbtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggle(b.dataset.axis,true);}));
+  root.querySelectorAll('.rd-plusbtn').forEach(b=>{
+    const g=document.getElementById('rdg-'+slot+'-'+b.dataset.axis);if(g&&g.classList.contains('open'))b.classList.add('open');
+    b.addEventListener('click',e=>{e.stopPropagation();toggle(b.dataset.axis,true);});
+  });
   const show=(e,t)=>{tip.textContent=t;tip.style.display='block';const r=wrap.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x>r.width-250)x=r.width-250;tip.style.left=x+'px';tip.style.top=y+'px';};
   wrap.querySelectorAll('[data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>show(e,el.getAttribute('data-tip')));el.addEventListener('mouseleave',()=>{tip.style.display='none';});});
+}
+function rdRerender(){
+  Object.keys(RD_CASEBY).forEach(slot=>{
+    const root=document.getElementById('rd-'+slot);if(!root){delete RD_CASEBY[slot];return;}
+    const wrap=document.getElementById('rdwrap-'+slot);if(!wrap)return;
+    wrap.innerHTML=radarSVG(RD_CASEBY[slot],slot)+'<div class="rd-tip" id="rdtip-'+slot+'"></div>';
+    rdWireSvg(root,slot);rdSyncUse(root);
+  });
+}
+function wireMorphology(c,slot){
+  const root=document.getElementById('rd-'+slot);if(!root)return;
+  RD_CASEBY[slot]=c;
+  const toggle=(k)=>{const g=document.getElementById('rdg-'+slot+'-'+k);if(!g)return;g.classList.toggle('open');const op=g.classList.contains('open');root.querySelectorAll('.rd-plusbtn[data-axis="'+k+'"]').forEach(x=>x.classList.toggle('open',op));};
+  root.querySelectorAll('.rd-ghead').forEach(h=>h.addEventListener('click',()=>toggle(h.parentNode.dataset.axis)));
+  root.querySelectorAll('.rd-use').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();
+    const ax=b.dataset.axis,sid=b.dataset.sid;
+    if(sid===ax||RD_USE[ax]===sid)delete RD_USE[ax];else RD_USE[ax]=sid;
+    rdRerender();
+  }));
+  const rs=root.querySelector('.rd-reset');if(rs)rs.addEventListener('click',e=>{e.stopPropagation();Object.keys(RD_USE).forEach(k=>delete RD_USE[k]);rdRerender();});
+  rdWireSvg(root,slot);rdSyncUse(root);
 }
 
 function metricRowsHTML(c,pageIdx){
@@ -8202,8 +8297,7 @@ function caseDetailHTML(c,slot){
   const ctab=currentClimateTab[slot],dtab=currentDiagram[slot],mpage=currentMetricPage[slot];
   return `
     <div class="panel-eyebrow">${c.id}  ${(c.koppen&&(c.koppen[Math.min(scn,2)]||c.koppen[0]))||''}</div>
-    <div class="cs-title">${c.name||c.id}</div>
-    <div class="cs-sub">${c.hasCoord?c.lat.toFixed(3)+'°, '+c.lon.toFixed(3)+'°':'<span class="nodata">no coordinates</span>'} &nbsp;&nbsp; ${SCENARIOS_LONG[scn]}${c.year?', built '+c.year:''}</div>
+    <div class="cs-title" style="margin-bottom:16px;">${c.name||c.id}</div>
 
     <div class="cs-main-tabs">
       <button class="cs-main-tab ${(currentCsTab[slot]||'building')==='building'?'active':''}" data-cstab="building" data-slot="${slot}"><span class="numeral">1</span> Building and morphology</button>
