@@ -2093,6 +2093,14 @@ html[data-theme="dark"] .fs-ufo .bs{stop-color:#e6e6e6;}
 .fs-btn:hover{background:var(--terracotta);color:var(--paper);}
 .fs-btn[hidden]{display:none;}
 .fs-btn svg{display:block;}
+.fs-stage-sb{position:relative;}
+.sb-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper);}
+.sb-msg{padding:40px;max-width:560px;margin:auto;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--ink);}
+.sb-msg pre{background:var(--paper-dim,#f1f1f1);border:1px solid var(--line);padding:10px 12px;font-size:11px;overflow:auto;white-space:pre;}
+.sb-msg code{background:var(--paper-dim,#f1f1f1);padding:1px 4px;}
+.sb-msg button{margin-top:12px;}
+.sb-tab{color:var(--ink-soft);text-decoration:none;border:1px solid var(--line);padding:3px 8px;font-size:10px;cursor:pointer;margin-left:8px;}
+.sb-tab:hover{background:var(--ink);color:var(--paper);}
 .fs-place{margin:auto;text-align:center;max-width:46ch;padding:40px;}
 .fs-place b{display:block;font-size:18px;margin-bottom:10px;}
 .fs-place span{font-size:11px;color:var(--ink-faint);line-height:1.6;}
@@ -2322,18 +2330,41 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 #fsWin.fs-sub-cs .fs-right{display:none;}
 #fsWin.fs-sub-cs .fs-left{flex:1 1 auto;border-right:0;}
 #fsWin.fs-sub-bpc #fsStage1 .fs-left{display:none;}
-#fsWin.fs-sub-cs .fs-foot{display:none;}
 #fsWin .fs-typ-top{grid-template-columns:1.2fr 1fr 1fr;}
-.fs-bigarrow{display:none;position:absolute;right:26px;bottom:22px;width:96px;height:64px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);z-index:5;}
-.fs-bigarrow svg{width:100%;height:100%;display:block;transition:transform .2s ease;}
-.fs-bigarrow:hover{color:var(--terracotta);}
-.fs-bigarrow:hover svg{transform:translateX(6px);}
-#fsWin.fs-sub-cs.fs-step1 .fs-bigarrow{display:block;}
+.fs-foot{padding:6px 18px;}
+.fs-arrow{width:80px;height:52px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);flex:none;}
+.fs-arrow svg{width:100%;height:100%;display:block;transition:transform .2s ease;}
+.fs-arrow:hover{color:var(--terracotta);}
+.fs-arrow-next:hover svg{transform:translateX(6px);}
+.fs-arrow-back:hover svg{transform:translateX(-6px);}
 .fs-xbtn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid var(--line-strong);border-radius:0;color:var(--ink);cursor:pointer;padding:0;margin-left:6px;}
 .fs-xbtn:hover{background:var(--ink);color:var(--paper);}
+.fs-xfloat{position:absolute;top:10px;right:12px;z-index:8;margin:0;background:var(--paper);}
+#fsConfirm{position:fixed;inset:0;z-index:1700;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;}
+#fsConfirm[hidden]{display:none;}
+.fsc-card{background:var(--paper);border:1px solid var(--line-strong);width:min(460px,92vw);padding:26px 28px 22px;text-align:center;box-shadow:0 14px 52px rgba(0,0,0,.4);font-family:var(--mono);color:var(--ink);}
+.fsc-guy{width:84px;height:auto;display:block;margin:0 auto 14px;overflow:visible;}
+.fsc-guy .gh-arm{animation:ghShake .5s ease-in-out infinite alternate;transform-box:view-box;}
+.fsc-guy .gh-arm-r{transform-origin:69px 30px;}
+.fsc-guy .gh-arm-l{transform-origin:24px 30px;animation-direction:alternate-reverse;}
+@keyframes ghShake{from{transform:rotate(-9deg);}to{transform:rotate(9deg);}}
+@media (prefers-reduced-motion:reduce){.fsc-guy .gh-arm{animation:none;}}
+.fsc-t{font-size:12.5px;font-weight:700;line-height:1.5;margin:0 0 10px;}
+.fsc-s{font-size:11px;line-height:1.6;color:var(--ink-soft);margin:0 0 20px;}
+.fsc-b{display:flex;gap:10px;justify-content:center;}
 #fsWin .win-controls .c-close{display:none;}
 @media (max-width:900px){#fsWin,#fsWin.fs-full,#fsWin:not(.fs-full){left:0;width:100vw;}}
 .fs-used-ring{pointer-events:none;}
+</style>
+<style>
+.sim-zone-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin-bottom:2px;}
+.sim-zone-row .sim-zone-lab{text-transform:uppercase;letter-spacing:.05em;margin-right:4px;}
+.sim-zone-btn{font-family:var(--mono);font-size:10px;background:none;border:1px solid var(--line);color:var(--ink-soft);padding:2px 7px;cursor:pointer;}
+.sim-zone-btn.active{background:var(--ink);color:var(--paper,#fff);border-color:var(--ink);}
+.sim-pie-kh{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:4px;font-family:var(--mono);}
+.sim-pie-kh b{font-size:22px;font-weight:600;color:var(--ink);}
+.sim-pie-kh span{font-size:10px;color:var(--ink-soft);}
+.sim-grid-cmp{font-family:var(--mono);font-size:9px;color:var(--ink-soft);margin-top:4px;}
 </style>
 </head>
 <body>
@@ -2365,11 +2396,11 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
   </div>
 </div>
 <div id="fsWin" class="fs-hidden fs-full">
+  <button type="button" class="fs-xbtn fs-xfloat" id="fsCloseBtn" title="Close findSTRATEGIES" aria-label="Close findSTRATEGIES"><svg viewBox="0 0 14 14" width="13" height="13"><path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
   <div class="win-titlebar">
     <div><span class="fs-title">_find<span style="color:var(--terracotta)">STRATEGIES</span></span><span class="fs-sub" id="fsSub"></span><span class="fs-mock" hidden>mockup: strategies of the case studies are fake</span></div>
     <span class="win-controls"><button type="button" class="avgt-launch-btn fs-allbtn" data-fs-all>view all strategies</button>
       <span class="c-fetch" id="fsSizeBtn" title="Toggle fullscreen" style="display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1 L1 1 L1 4 M7 1 L10 1 L10 4 M1 7 L1 10 L4 10 M10 7 L10 10 L7 10"/></svg></span>
-      <button type="button" class="fs-xbtn" id="fsCloseBtn" title="Close findSTRATEGIES" aria-label="Close findSTRATEGIES"><svg viewBox="0 0 14 14" width="13" height="13"><path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
     </span>
   </div>
   <div class="fs-stage" id="fsStage1">
@@ -2379,20 +2410,20 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
       <div class="fs-box" id="fsBox"></div>
     </div>
   </div>
-  <div class="fs-stage" id="fsStage2" hidden><div class="fs-place"><b>insert shoebox</b><span>Placeholder. The shoebox simulation will be inserted here.</span></div></div>
+  <div class="fs-stage fs-stage-sb" id="fsStage2" hidden><div class="fs-place"><b>insert shoebox</b><span>Placeholder. The shoebox simulation will be inserted here.</span></div></div>
   <div class="fs-stage" id="fsStage3" hidden><div class="fs-place"><b>insert make downloadable handout</b><span>Placeholder. The downloadable handout will be created here.</span></div></div>
-  <button type="button" class="fs-bigarrow" id="fsBigArrow" title="Further: best practice cases" aria-label="Further"><svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32H88M62 8L88 32L62 56"/></svg></button>
   <div class="fs-foot">
-    <button class="fs-btn" id="fsBack" hidden title="Back"><svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 H1 M5 1 L1 5 L5 9"/></svg></button>
+    <button type="button" class="fs-arrow fs-arrow-back" id="fsBack" title="Back" aria-label="Back"><svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M90 32H8M34 8L8 32L34 56"/></svg></button>
     <span class="fs-step" id="fsStepLbl"></span>
-    <button class="fs-btn" id="fsNext"><span id="fsNextTxt">further</span><svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5 H15 M11 1 L15 5 L11 9"/></svg></button>
+    <button type="button" class="fs-arrow fs-arrow-next" id="fsNext" title="Further" aria-label="Further"><svg viewBox="0 0 96 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32H88M62 8L88 32L62 56"/></svg></button>
   </div>
 </div>
 <div id="fsModal" class="fs-modal fs-hidden"><div class="fs-modal-card"><button class="fs-modal-x" id="fsModalX" title="Close">&times;</button><div id="fsModalBody"></div></div></div>
+<div id="fsConfirm" hidden><div class="fsc-card" role="dialog" aria-modal="true" aria-labelledby="fscT"><svg class="fsc-guy" viewBox="0 0 92.97 84.63" aria-hidden="true"><g fill="#585858"><path d="M29.07,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/><path d="M65.14,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/><path d="M69.69,49.06l-8.07-36.61h-.02c-1.21-7.07-7.35-12.45-14.77-12.45s-13.55,5.38-14.77,12.45h-.01l-7.74,37.52c-.03.13-.05.27-.08.4l-.03.14h0c-.15.87-.23,1.75-.23,2.65,0,10.57,10.35,19.15,23.12,19.15s23.12-8.57,23.12-19.15c0-1.41-.19-2.78-.54-4.1ZM47.11,25.21c-5.8,0-10.5-4.7-10.5-10.5s4.7-10.5,10.5-10.5,10.5,4.7,10.5,10.5-4.7,10.5-10.5,10.5Z"/></g><g class="gh-arm gh-arm-r"><path fill="#999" d="M80.25,40.45c-6.08-.28-10.94-4.89-11.74-10.72-.16-1.18.82-2.22,2.01-2.17l20.59.95c1.19.05,2.07,1.18,1.8,2.34-1.33,5.73-6.59,9.87-12.67,9.59Z"/><path fill="#666" d="M84.65,32.95c-5.2,3.17-11.81,2.06-15.72-2.33-.8-.89-.56-2.3.46-2.92l17.61-10.72c1.02-.62,2.38-.18,2.8.93,2.1,5.49.05,11.87-5.15,15.03Z"/><path fill="#585858" d="M84.63,25.49c-3.08,5.25-9.43,7.4-14.95,5.39-1.12-.41-1.58-1.76-.98-2.79l10.43-17.78c.61-1.03,2.01-1.29,2.91-.5,4.45,3.84,5.67,10.43,2.58,15.68Z"/></g><g class="gh-arm gh-arm-l"><path fill="#999" d="M12.72,40.45c6.08-.28,10.94-4.89,11.74-10.72.16-1.18-.82-2.22-2.01-2.17l-20.59.95c-1.19.05-2.07,1.18-1.8,2.34,1.33,5.73,6.59,9.87,12.67,9.59Z"/><path fill="#666" d="M8.32,32.95c5.2,3.17,11.81,2.06,15.72-2.33.8-.89.56-2.3-.46-2.92L5.97,16.98c-1.02-.62-2.38-.18-2.8.93-2.1,5.49-.05,11.87,5.15,15.03Z"/><path fill="#585858" d="M8.34,25.49c3.08,5.25,9.43,7.4,14.95,5.39,1.12-.41,1.58-1.76.98-2.79L13.84,10.32c-.61-1.03-2.01-1.29-2.91-.5-4.45,3.84-5.67,10.43-2.58,15.68Z"/></g></svg><p class="fsc-t" id="fscT">Do you really want to close findSTRATEGIES?</p><p class="fsc-s">Your Best Practice Catalogue and Shoebox Simulations won't be saved. You can download a Handout of the session.</p><div class="fsc-b"><button type="button" class="fs-btn" id="fscNo">cancel</button><button type="button" class="fs-btn" id="fscYes">close findSTRATEGIES</button></div></div></div>
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v436</span>
+    <span class="vf-version">v440</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2407,7 +2438,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacularfutures</span>
   <span class="win-controls">
-    <span class="vf-version">v436</span>
+    <span class="vf-version">v440</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -4041,9 +4072,31 @@ const COLMAP_DEF={
   nhr00:[h=>h.startsWith('nhr')&&(h.includes('_00')||h.includes('_present'))],
   nhr50:[h=>h.startsWith('nhr')&&(h.includes('_50')||h.includes('_2050'))],
   nhr80:[h=>h.startsWith('nhr')&&(h.includes('_80')||h.includes('_2080'))],
-  topMean00:[h=>h.includes('t_op_mean')&&(h.includes('_00')||h.includes('_present'))],
-  topMean50:[h=>h.includes('t_op_mean')&&(h.includes('_50')||h.includes('_2050'))],
-  topMean80:[h=>h.includes('t_op_mean')&&(h.includes('_80')||h.includes('_2080'))],
+  topMean00:[h=>h.includes('t_op_mean')&&!h.includes('warm')&&(h.includes('_00')||h.includes('_present'))],
+  topMean50:[h=>h.includes('t_op_mean')&&!h.includes('warm')&&(h.includes('_50')||h.includes('_2050'))],
+  topMean80:[h=>h.includes('t_op_mean')&&!h.includes('warm')&&(h.includes('_80')||h.includes('_2080'))],
+  /* v437: per-zone columns (one value per living zone, bottom -> top, "a / b / c") */
+  topW00:[h=>h.includes('t_op_mean_warm')&&h.includes('_00')],
+  topW50:[h=>h.includes('t_op_mean_warm')&&h.includes('_50')],
+  topW80:[h=>h.includes('t_op_mean_warm')&&h.includes('_80')],
+  kh00:[h=>h.startsWith('kh_above_28')&&!h.includes('warm')&&h.includes('_00')],
+  kh50:[h=>h.startsWith('kh_above_28')&&!h.includes('warm')&&h.includes('_50')],
+  kh80:[h=>h.startsWith('kh_above_28')&&!h.includes('warm')&&h.includes('_80')],
+  h28_00:[h=>h.startsWith('h_above_28')&&!h.includes('warm')&&h.includes('_00')],
+  h28_50:[h=>h.startsWith('h_above_28')&&!h.includes('warm')&&h.includes('_50')],
+  h28_80:[h=>h.startsWith('h_above_28')&&!h.includes('warm')&&h.includes('_80')],
+  khw00:[h=>h.startsWith('kh_above_28')&&h.includes('warm')&&h.includes('_00')],
+  khw50:[h=>h.startsWith('kh_above_28')&&h.includes('warm')&&h.includes('_50')],
+  khw80:[h=>h.startsWith('kh_above_28')&&h.includes('warm')&&h.includes('_80')],
+  h28w00:[h=>h.startsWith('h_above_28')&&h.includes('warm')&&h.includes('_00')],
+  h28w50:[h=>h.startsWith('h_above_28')&&h.includes('warm')&&h.includes('_50')],
+  h28w80:[h=>h.startsWith('h_above_28')&&h.includes('warm')&&h.includes('_80')],
+  vlo00:[h=>h.startsWith('adaptive_below_10')&&h.includes('_00')],
+  vlo50:[h=>h.startsWith('adaptive_below_10')&&h.includes('_50')],
+  vlo80:[h=>h.startsWith('adaptive_below_10')&&h.includes('_80')],
+  vhi00:[h=>h.startsWith('adaptive_above_33')&&h.includes('_00')],
+  vhi50:[h=>h.startsWith('adaptive_above_33')&&h.includes('_50')],
+  vhi80:[h=>h.startsWith('adaptive_above_33')&&h.includes('_80')],
 };
 function findCol(headers,matchers){
   for(const m of matchers){for(let i=0;i<headers.length;i++){if(m((headers[i]||'').toString().trim().toLowerCase()))return i;}}
@@ -4094,6 +4147,15 @@ function parseWorkbookToCases(workbook){
     const m=String(v).match(/([0-9.]+)%\s*\|\s*([0-9]+)/);
     if(m)return{pct:parseFloat(m[1]),h:parseInt(m[2])};
     const n=parseFloat(v);return{pct:null,h:Number.isFinite(n)?n:null};
+  };
+  /* v437: one value per living zone, bottom -> top: "76.7 / 90.5 / 56.0" (a single number = one zone) */
+  const parseZ=v=>{
+    if(v==null||v==='')return null;
+    if(typeof v==='number')return Number.isFinite(v)?[v]:null;
+    const t=String(v);
+    if(t.includes('|')){const p=parseHSPCell(t);return p.pct!=null?[p.pct]:null;}
+    const a=t.split('/').map(x=>parseFloat(x)).filter(Number.isFinite);
+    return a.length?a:null;
   };
 const yearNum=v=>{if(!v)return 0;const m=String(v).match(/\d{3,4}/);return m?+m[0]:0;};
 
@@ -4191,7 +4253,18 @@ const PERIOD_RANGES={
        stratP:bpcSplitList(_spI>=0?row[_spI]:null),stratS:bpcSplitList(_ssI>=0?row[_ssI]:null),
       flags:[get('flags')||null,...approxFlags].filter(Boolean).join('; ')||null,
       notes:get('notes')||null,source:get('source')||null,
-      sim:(()=>{const _h0=parseHSPCell(get('oh00')),_h1=parseHSPCell(get('oh50')),_h2=parseHSPCell(get('oh80'));return{oh:[_h0.h,_h1.h,_h2.h],oh_pct:[_h0.pct,_h1.pct,_h2.pct],oh_raw:[get('oh00'),get('oh50'),get('oh80')],comfort:[numOf(get('cf00')),numOf(get('cf50')),numOf(get('cf80'))],ndp:[numOf(get('ndp00')),numOf(get('ndp50')),numOf(get('ndp80'))],topMean:[numOf(get('topMean00')),numOf(get('topMean50')),numOf(get('topMean80'))],csp:[parseHSPCell(get('csp00')).pct,parseHSPCell(get('csp50')).pct,parseHSPCell(get('csp80')).pct],csp_h:[parseHSPCell(get('csp00')).h,parseHSPCell(get('csp50')).h,parseHSPCell(get('csp80')).h],nhr:[numOf(get('nhr00')),numOf(get('nhr50')),numOf(get('nhr80'))]}})(),
+      sim:(()=>{
+        /* v437: z = per-zone arrays per scenario; scalar arrays (comfort, oh, ...) = TOP living zone */
+        const Z=k=>[get(k+'00'),get(k+'50'),get(k+'80')].map(parseZ);
+        const z={tcp:Z('cf'),hsp:Z('oh'),csp:Z('csp'),top:Z('topMean'),topW:Z('topW'),nhr:Z('nhr'),
+          kh28:Z('kh'),h28:Z('h28_'),kh28w:Z('khw'),h28w:Z('h28w'),ndp:Z('ndp')};
+        const last=a=>a&&a.length?a[a.length-1]:null,T=k=>z[k].map(last);
+        const hsp=T('hsp'),csp=T('csp'),hrs=v=>v!=null?Math.round(v*87.6):null;
+        return{z,oh:hsp.map(hrs),oh_pct:hsp,oh_raw:[get('oh00'),get('oh50'),get('oh80')],comfort:T('tcp'),ndp:T('ndp'),
+          topMean:T('top'),topMeanW:T('topW'),csp,csp_h:csp.map(hrs),nhr:T('nhr'),kh28:T('kh28'),h28:T('h28'),
+          kh28w:T('kh28w'),h28w:T('h28w'),
+          validity:['00','50','80'].map(y=>({below_10:numOf(get('vlo'+y)),above_33p5:numOf(get('vhi'+y))}))};
+      })(),
       wallType:wallTypeFromStructure(structure),
       hasGeom:numOf(get('psi'))!=null,
       hasCoord:lat!=null,
@@ -6594,16 +6667,66 @@ const SIM_CACHE={};          /* cid > fetched full sim JSON */
 const SIM_VIZ_CACHE={};       /* cid > {present,ssp585_2050,ssp585_2080} viz JSONs */
 
 /* Convert viz JSON cache to simInterp-compatible format */
-function vizCacheToSimData(vc){
-  /* every metric the simulation writes; ndp_h is the all-year value (older JSONs: ndp_summer_h) */
-  function m(d){if(!d||!d.metrics)return{};const t=d.metrics;
-    return{tcp:t.tcp,hsp_hours:t.hsp_hours,hsp_pct:t.hsp,csp:t.csp,csp_hours:t.csp_hours,
-      ndp_hours:(t.ndp_h!=null?t.ndp_h:t.ndp_summer_h),t_op_mean:t.t_op_mean,nhr:t.nhr,
-      t_air_mean_year:t.t_air_mean_year,t_air_mean_warm:t.t_air_mean_warm,t_air_peak_warm:t.t_air_peak_warm,
-      vent_loss:t.vent_loss_kwh,vent_gain:t.vent_gain_kwh,ach_night:t.ach_night_mean_warm,
-      warm_season:t.warm_season||(d.meta&&d.meta.warm_season)||null};}
-  return{present:m(vc.present),ssp585_2050:m(vc.ssp585_2050),ssp585_2080:m(vc.ssp585_2080)};
+/* v437: every scenario = flat object of the selected zone; .zones = all living zones bottom -> top.
+   hsp_pct / csp in % of the year (8760 h); hours = % x 87.6 */
+function simFlat(z,warm){
+  if(!z)return{};const n=v=>(v!=null&&isFinite(v))?+v:null,h=v=>n(v)!=null?n(v)*87.6:null;
+  return{name:z.name,tcp:n(z.tcp),hsp_pct:n(z.hsp),hsp_hours:h(z.hsp),csp:n(z.csp),csp_hours:h(z.csp),
+    t_op_mean:n(z.t_op_mean),t_op_mean_warm:n(z.t_op_mean_warm),h28:n(z.h28),kh28:n(z.kh28),h28_warm:n(z.h28_warm),
+    kh28_warm:n(z.kh28_warm),warm_hours:n(z.warm_hours),nhr:n(z.nhr),t_air_mean_year:n(z.t_air_mean_year),
+    t_air_mean_warm:n(z.t_air_mean_warm),t_air_peak_warm:n(z.t_air_peak_warm),vent_loss:n(z.vent_loss_kwh),
+    vent_gain:n(z.vent_gain_kwh),ach_night:n(z.ach_night_mean_warm),warm_season:warm||null};
 }
+function simScenFrom(d){
+  if(!d)return null;
+  const warm=d.warm_season||(d.meta&&d.meta.warm_season)||(d.metrics&&d.metrics.warm_season)||null;
+  const zs=(d.zones||[]).filter(z=>(!z.kind||z.kind==='living')&&(z.tcp!=null||z.t_op_mean!=null));
+  if(zs.length){const fl=zs.map(z=>simFlat(z,warm));return Object.assign({},fl[fl.length-1],{zones:fl,validity:d.validity||(d.meta&&d.meta.validity)||null});}
+  if(d.metrics){const t=d.metrics;   /* pre-v10 viz JSON */
+    return{tcp:t.tcp,hsp_hours:t.hsp_hours,hsp_pct:t.hsp,csp:t.csp,csp_hours:t.csp_hours,t_op_mean:t.t_op_mean,nhr:t.nhr,
+      t_air_mean_year:t.t_air_mean_year,t_air_mean_warm:t.t_air_mean_warm,t_air_peak_warm:t.t_air_peak_warm,
+      vent_loss:t.vent_loss_kwh,vent_gain:t.vent_gain_kwh,ach_night:t.ach_night_mean_warm,warm_season:warm};}
+  if(d.tcp!=null||d.hsp_hours!=null||d.t_op_mean!=null)return d;
+  return null;
+}
+function vizCacheToSimData(vc){
+  vc=vc||{};
+  return{present:simScenFrom(vc.present)||{},ssp585_2050:simScenFrom(vc.ssp585_2050)||{},ssp585_2080:simScenFrom(vc.ssp585_2080)||{}};
+}
+/* Excel yellow columns (per zone, bottom -> top) in the same shape */
+function simDataFromExcel(c){
+  const z=c&&c.sim&&c.sim.z;if(!z)return null;
+  const out={},S=['present','ssp585_2050','ssp585_2080'];let any=false;
+  S.forEach((sc,i)=>{
+    const n=Math.max(...['tcp','hsp','csp','top'].map(k=>(z[k]&&z[k][i]?z[k][i].length:0)));
+    if(!n){out[sc]={};return;}any=true;
+    const g=(k,j)=>z[k]&&z[k][i]&&z[k][i][j]!=null?z[k][i][j]:null;
+    const zones=[];for(let j=0;j<n;j++)zones.push(simFlat({name:'living_'+String(j+1).padStart(2,'0'),tcp:g('tcp',j),hsp:g('hsp',j),
+      csp:g('csp',j),t_op_mean:g('top',j),t_op_mean_warm:g('topW',j),h28:g('h28',j),kh28:g('kh28',j),h28_warm:g('h28w',j),
+      kh28_warm:g('kh28w',j),nhr:g('nhr',j)},null));
+    out[sc]=Object.assign({},zones[zones.length-1],{zones,validity:c.sim.validity?c.sim.validity[i]:null});
+  });
+  return any?out:null;
+}
+const SIM_ZONE={A:null,B:null};   /* selected living zone index per slot; null = top living zone */
+function simZoneSel(d,slot){
+  const p=(d&&(d.present&&d.present.zones?d.present:d.ssp585_2050&&d.ssp585_2050.zones?d.ssp585_2050:d.ssp585_2080))||{};
+  const names=(p.zones||[]).map(z=>z.name);const n=names.length;
+  let i=SIM_ZONE[slot];if(i==null||i>=n)i=n-1;
+  return{i,n,names,name:n?names[i]:null,top:!n||i===n-1};
+}
+function simZoneData(d,slot){
+  if(!d)return d;const sel=simZoneSel(d,slot);if(!sel.n)return d;
+  const pick=s=>s&&s.zones&&s.zones.length?Object.assign({},s.zones[Math.min(sel.i,s.zones.length-1)],{warm_season:s.warm_season,validity:s.validity}):s;
+  return{present:pick(d.present),ssp585_2050:pick(d.ssp585_2050),ssp585_2080:pick(d.ssp585_2080)};
+}
+function simCaseData(c){
+  if(!c)return null;
+  if(SIM_VIZ_CACHE[c.id]){const d=vizCacheToSimData(SIM_VIZ_CACHE[c.id]);if(d.present.tcp!=null||d.ssp585_2050.tcp!=null)return d;}
+  if(SIM_CACHE[c.id]){const d=vizCacheToSimData(SIM_CACHE[c.id]);if(d.present.tcp!=null)return d;}
+  return simDataFromExcel(c);
+}
+function setSimZone(slot,i){SIM_ZONE[slot]=i;const v=VIEWERS[slot];if(v&&v._setStep)v._setStep(SIM_STEP[slot]||0);}
 const SIM_STEP={A:0,B:0};   /* continuous slider 0-8 per slot */
 let _simDrivingSlot=null;    /* set to 'A'|'B' while small slider is driving, prevents snap-back */
 const NDP_THRESHOLD=1000;   /* Artmann et al. 2007 h/yr */
@@ -6691,7 +6814,7 @@ function simInterp(d,step){
     ndp:L(lo.ndp_hours,hi.ndp_hours,f),t_op:L(lo.t_op_mean,hi.t_op_mean,f),nhr:L(lo.nhr,hi.nhr,f),
     tair_y:L(lo.t_air_mean_year,hi.t_air_mean_year,f),tair_w:L(lo.t_air_mean_warm,hi.t_air_mean_warm,f),
     tair_p:L(lo.t_air_peak_warm,hi.t_air_peak_warm,f),vloss:L(lo.vent_loss,hi.vent_loss,f),vgain:L(lo.vent_gain,hi.vent_gain,f),
-    ach:L(lo.ach_night,hi.ach_night,f),warm:(p.warm_season||s5.warm_season||s8.warm_season||null)};
+    ach:L(lo.ach_night,hi.ach_night,f),top_w:L(lo.t_op_mean_warm,hi.t_op_mean_warm,f),h28:L(lo.h28,hi.h28,f),kh28:L(lo.kh28,hi.kh28,f),h28w:L(lo.h28_warm,hi.h28_warm,f),kh28w:L(lo.kh28_warm,hi.kh28_warm,f),warmH:L(lo.warm_hours,hi.warm_hours,f),warm:(p.warm_season||s5.warm_season||s8.warm_season||null)};
 }
 function simNorm(v,metric){
   if(v==null)return 0.5;
@@ -6703,32 +6826,19 @@ function simNorm(v,metric){
 }
 const SIM_YEAR_LABELS=['TMYx','~2030','~2040','2050','~2057','~2064','~2070','~2075','2080'];
 
+function simMV(c){const sl=c===byId(selectedId)?'A':'B';const d=simCaseData(c);return d?simInterp(simZoneData(d,sl),SIM_STEP[sl]||0):null;}
 DIAGRAM_META={
-  tcp:{label:'Thermal comfort %',caption:c=>{
-    const step=SIM_STEP[c===byId(selectedId)?'A':'B']||0;
-    const m=simInterp(SIM_CACHE[c.id]||SIM_VIZ_CACHE[c.id]&&vizCacheToSimData(SIM_VIZ_CACHE[c.id]),step);
-    if(m&&m.tcp!=null)return `${m.tcp.toFixed(1)}% thermal comfort percent (ASHRAE 55-2020 adaptive).`;
-    const si=step<=4?0:1;const xl=c.sim&&c.sim.comfort?c.sim.comfort[step<=0?0:step<=4?1:2]:null;
-    if(xl!=null)return `${xl.toFixed(1)}% thermal comfort percent (ASHRAE 55-2020 adaptive).`;
-    return 'Simulation not yet run.';
-  }},
-  hsp:{label:'Heat stress %',caption:c=>{
-    const step=SIM_STEP[c===byId(selectedId)?'A':'B']||0;
-    const m=simInterp(SIM_CACHE[c.id]||SIM_VIZ_CACHE[c.id]&&vizCacheToSimData(SIM_VIZ_CACHE[c.id]),step);
-    if(m&&m.hsp!=null)return `${Math.round(m.hsp)} h/yr overheating hours.`;
-    const xl=c.sim&&c.sim.oh?c.sim.oh[step<=0?0:step<=4?1:2]:null;
-    if(xl!=null)return `${Math.round(xl)} h/yr overheating hours.`;
-    return 'Simulation not yet run.';
-  }},
+  tcp:{label:'Thermal comfort %',caption:c=>{const m=simMV(c);
+    return m&&m.tcp!=null?`${m.tcp.toFixed(1)} % of the year inside the ASHRAE 55-2020 adaptive comfort band (80 %).`:'Simulation not yet run.';}},
+  hsp:{label:'Heat stress %',caption:c=>{const m=simMV(c);
+    return m&&m.hsp_pct!=null?`${m.hsp_pct.toFixed(1)} % of the year above the adaptive upper limit (≈ ${Math.round(m.hsp_pct*87.6)} h).`:'Simulation not yet run.';}},
+  csp:{label:'Cold stress %',caption:c=>{const m=simMV(c);
+    return m&&m.csp!=null?`${m.csp.toFixed(1)} % of the year below the adaptive lower limit (≈ ${Math.round(m.csp*87.6)} h).`:'Simulation not yet run.';}},
+  t_op:{label:'T_op',caption:c=>{const m=simMV(c);
+    return m&&m.t_op!=null?`${m.t_op.toFixed(1)} °C mean operative temperature (year)`+(m.h28!=null?`, ${Math.round(m.h28)} h above 28 °C, ${Math.round(m.kh28||0)} Kh.`:'.'):'Simulation not yet run.';}},
+  t_op_warm:{label:'T_op warm months',caption:c=>{const m=simMV(c);
+    return m&&m.top_w!=null?`${m.top_w.toFixed(1)} °C mean operative temperature in the warm season${m.warm?' ('+m.warm+')':''}`+(m.h28w!=null?`, ${Math.round(m.h28w)} of ${Math.round(m.warmH||0)} h above 28 °C, ${Math.round(m.kh28w||0)} Kh.`:'.'):'Simulation not yet run.';}},
 };
-DIAGRAM_META.csp={label:'Cold stress %',caption:c=>{
-    const step=SIM_STEP[c===byId(selectedId)?'A':'B']||0;
-    const m=simInterp(SIM_CACHE[c.id]||SIM_VIZ_CACHE[c.id]&&vizCacheToSimData(SIM_VIZ_CACHE[c.id]),step);
-    if(m&&m.csp!=null)return `${m.csp.toFixed(1)}% of applicable hours below the ASHRAE 55-2020 adaptive lower limit (overcooling).`;
-    const xl=c.sim&&c.sim.csp?c.sim.csp[step<=0?0:step<=4?1:2]:null;
-    if(xl!=null)return `${xl.toFixed(1)}% of applicable hours below the ASHRAE 55-2020 adaptive lower limit (overcooling).`;
-    return 'Simulation not yet run.';
-}};
 let currentDiagram={A:'tcp',B:'tcp'};
 let shapeShiftOn={A:false,B:false};
 let bigBrotherActive=false,bbLine=null,bbResultId=null;
@@ -6955,26 +7065,16 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
      - vizCache {present:{building,apertures,metrics,sensor_grid}, ssp585_2050:..., ssp585_2080:...}
      - old simData {present:{tcp,hsp_hours,...}, ssp585_2050:..., ssp585_2080:...}
      Detect by checking if first available scenario has a 'building' key */
+  /* v437: viz JSON (v10 zones or older), full JSON (zones) or Excel per-zone columns */
+  simDataOrVizCache=simDataOrVizCache||{};
   const _first=simDataOrVizCache.present||simDataOrVizCache.ssp585_2050||simDataOrVizCache.ssp585_2080||{};
-  const _isViz=!!(_first.building||_first.apertures||_first.metrics);
-  const simData=_isViz?vizCacheToSimData(simDataOrVizCache):simDataOrVizCache;
-  const vizCache=_isViz?simDataOrVizCache:null;
-  /* if viz JSON has no metrics, fall back to Excel c.sim data before giving up */
-  const _m0=simData.present||{};
-  if(_m0.tcp==null&&_m0.hsp_hours==null&&_m0.ndp_hours==null&&_m0.t_op_mean==null){
-    if(c&&c.sim&&(c.sim.comfort[0]!=null||c.sim.ndp[0]!=null||c.sim.oh[0]!=null)){
-      /* Inject Excel metrics into simData, viz JSON geometry used, Excel metrics for display */
-      ['present','ssp585_2050','ssp585_2080'].forEach((scn,i)=>{
-        if(!simData[scn]) simData[scn]={};
-        if(simData[scn].tcp==null) simData[scn].tcp=c.sim.comfort?c.sim.comfort[i]:null;
-        if(simData[scn].hsp_hours==null) simData[scn].hsp_hours=c.sim.oh?c.sim.oh[i]:null;
-        if(simData[scn].ndp_hours==null) simData[scn].ndp_hours=c.sim.ndp?c.sim.ndp[i]:null;
-        if(simData[scn].t_op_mean==null) simData[scn].t_op_mean=c.sim.topMean?c.sim.topMean[i]:null;
-      });
-    } else {
-      createNoDataCube(container,slot);return;
-    }
+  const vizCache=(_first.building||_first.apertures)?simDataOrVizCache:null;
+  let simData=vizCacheToSimData(simDataOrVizCache);
+  if(simData.present.tcp==null&&simData.ssp585_2050.tcp==null&&simData.ssp585_2080.tcp==null){
+    const xl=simDataFromExcel(c);if(xl)simData=xl;
   }
+  const _m0=simData.present||{};
+  if(_m0.tcp==null&&_m0.t_op_mean==null&&!vizCache){createNoDataCube(container,slot);return;}
   try{
     const dark=document.documentElement.getAttribute('data-theme')==='dark';
     const w=container.clientWidth||300,h=container.clientHeight||210;
@@ -6998,6 +7098,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     const _pxs=poly.map(q=>q[0]),_pys=poly.map(q=>q[1]);
     const SW=_vizPoly?Math.max(..._pxs)-Math.min(..._pxs):W,SD=_vizPoly?Math.max(..._pys)-Math.min(..._pys):D;
     const eH=_vizBld&&_vizBld.building&&_vizBld.building.eave_height||Math.max(2.4,Math.min(7,H));
+    const bZ=(_vizBld&&_vizBld.building&&_vizBld.building.base_z)||0;   /* lowest floor (negative below ground, >0 elevated) */
     const ridgeH=_vizBld&&_vizBld.building&&_vizBld.building.ridge_height||eH+( (Math.min(W,D)/2)*Math.tan(pitch*Math.PI/180) );
     const rise=ridgeH-eH;
     const wc=dark?0xffffff:0x111111;
@@ -7006,17 +7107,17 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     const mkL=pts=>new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wm());
     const group=new THREE.Group();scene.add(group);
     /* floor + eave outlines + vertical edges */
-    const fPts=poly.map(([x,y])=>new THREE.Vector3(x,0,-y));fPts.push(fPts[0]);
+    const fPts=poly.map(([x,y])=>new THREE.Vector3(x,bZ,-y));fPts.push(fPts[0]);
     const ePts=poly.map(([x,y])=>new THREE.Vector3(x,eH,-y));ePts.push(ePts[0]);
     group.add(mkL(fPts));group.add(mkL(ePts));
-    poly.forEach(([x,y])=>group.add(mkL([new THREE.Vector3(x,0,-y),new THREE.Vector3(x,eH,-y)])));
+    poly.forEach(([x,y])=>group.add(mkL([new THREE.Vector3(x,bZ,-y),new THREE.Vector3(x,eH,-y)])));
     /* courtyards: the walls facing the courtyard are exterior walls, drawn like the outer ones */
     const _holes=(_vizBld&&_vizBld.building&&_vizBld.building.holes_2d)||[];
     _holes.forEach(hr=>{
-      const fp2=hr.map(([x,y])=>new THREE.Vector3(x,0,-y));fp2.push(fp2[0]);
+      const fp2=hr.map(([x,y])=>new THREE.Vector3(x,bZ,-y));fp2.push(fp2[0]);
       const ep2=hr.map(([x,y])=>new THREE.Vector3(x,eH,-y));ep2.push(ep2[0]);
       group.add(mkL(fp2));group.add(mkL(ep2));
-      hr.forEach(([x,y])=>group.add(mkL([new THREE.Vector3(x,0,-y),new THREE.Vector3(x,eH,-y)])));
+      hr.forEach(([x,y])=>group.add(mkL([new THREE.Vector3(x,bZ,-y),new THREE.Vector3(x,eH,-y)])));
     });
     /* roof wireframe, read pre-computed segments from viz JSON.
        Coordinates are already in Three.js space (Python _to3: [x, ridge_h, -y_dxf]).
@@ -7059,7 +7160,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       const _wt=(_vizBld.building.wall_thick_m||0);
       const _iMat=new THREE.LineBasicMaterial({color:dark?0xDDCC99:0x222222,transparent:true,opacity:0.9});
       /* inner wall outline at floor level */
-      const _iPtsF=_innerPoly.map(([x,y])=>new THREE.Vector3(x,0.01,-y));
+      const _iPtsF=_innerPoly.map(([x,y])=>new THREE.Vector3(x,bZ+0.01,-y));
       _iPtsF.push(_iPtsF[0]);
       group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(_iPtsF),_iMat));
       /* inner wall outline at eave level */
@@ -7069,9 +7170,14 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       /* vertical inner wall edges at each vertex */
       _innerPoly.forEach(([x,y])=>{
         group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(x,0,  -y),
+          new THREE.Vector3(x,bZ,  -y),
           new THREE.Vector3(x,eH,-y)
         ]),_iMat));
+      });
+      /* inner face of the courtyard walls */
+      ((_vizBld.building.inner_holes_2d)||[]).forEach(hr=>{
+        [bZ+0.01,eH].forEach(zz=>{const q=hr.map(([x,y])=>new THREE.Vector3(x,zz,-y));q.push(q[0]);group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(q),_iMat));});
+        hr.forEach(([x,y])=>group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,bZ,-y),new THREE.Vector3(x,eH,-y)]),_iMat)));
       });
     }
     /* window apertures from viz JSON, opening_w layer only */
@@ -7122,10 +7228,41 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     _nbs.forEach(nb=>{
       const bg=new THREE.BoxGeometry(nb.size[0],nb.height,nb.size[1]);
       const bm=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:dark?0x888888:0x999999,transparent:true,opacity:0.10,depthWrite:false}));
-      bm.position.set(nb.center[0],nb.height/2,-nb.center[1]);group.add(bm);
+      bm.position.set(nb.center[0],nb.height/2,-nb.center[1]);
+      if(nb.axis)bm.rotation.y=Math.atan2(nb.axis[1],nb.axis[0]);   /* aligned with the long axis of the house */
+      group.add(bm);
       const bl=new THREE.LineSegments(new THREE.EdgesGeometry(bg),new THREE.LineBasicMaterial({color:dark?0x777777:0x888888,transparent:true,opacity:0.5}));
-      bl.position.copy(bm.position);group.add(bl);
+      bl.position.copy(bm.position);bl.rotation.copy(bm.rotation);group.add(bl);
     });
+    /* v437: slabs (ground slab / exposed floor / interior slabs) as two outlines + faint fill */
+    const _slabRing=(_vizBld&&_vizBld.building&&_vizBld.building.inner_polygon_2d)||poly;
+    const _slabHoles=(_vizBld&&_vizBld.building&&_vizBld.building.inner_holes_2d&&_vizBld.building.inner_holes_2d.length)?_vizBld.building.inner_holes_2d:_holes;
+    ((_vizBld&&_vizBld.slabs)||[]).forEach(sl=>{
+      const col=sl.kind==='interior'?(dark?0xC9B48A:0x8a6a44):(sl.kind==='exposed_floor'?0x9a7a50:(dark?0x9a8a70:0x6b5a45));
+      const ring=sl.kind==='interior'?_slabRing:poly;
+      [sl.z,sl.z-sl.t].forEach(zz=>{const q=ring.map(([x,y])=>new THREE.Vector3(x,zz,-y));q.push(q[0]);
+        group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(q),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:0.7})));});
+      const shp=new THREE.Shape(ring.map(([x,y])=>new THREE.Vector2(x,y)));
+      _slabHoles.forEach(hr=>shp.holes.push(new THREE.Path(hr.map(([x,y])=>new THREE.Vector2(x,y)))));
+      const sm=new THREE.Mesh(new THREE.ShapeGeometry(shp),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.07,side:THREE.DoubleSide,depthWrite:false}));
+      sm.rotation.x=-Math.PI/2;sm.position.y=sl.z-sl.t/2;group.add(sm);
+    });
+    /* v437: posts under an elevated house */
+    const _elev=(_vizBld&&_vizBld.building&&_vizBld.building.elevated_h)||0;
+    ((_vizBld&&_vizBld.posts)||[]).forEach(([x,y])=>{
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,0,-y),new THREE.Vector3(x,_elev,-y)]),new THREE.LineBasicMaterial({color:0x8a6a44})));
+    });
+    /* v437: eave panels (the shades of the simulation) */
+    ((_vizBld&&_vizBld.eaves)||[]).forEach(P=>{
+      const q=P.map(v=>new THREE.Vector3(v[0],v[1],v[2]));
+      const pos=[];for(let i=1;i<q.length-1;i++)[q[0],q[i],q[i+1]].forEach(v=>pos.push(v.x,v.y,v.z));
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      group.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:dark?0xaaaaaa:0x8a7a6a,transparent:true,opacity:0.18,side:THREE.DoubleSide,depthWrite:false})));
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(q.concat([q[0]])),rm()));
+    });
+    /* zone labels: rebuilt in updateScene (selected zone highlighted) */
+    const labelGroup=new THREE.Group();group.add(labelGroup);
+    const _vZones=(_vizBld&&_vizBld.zones)||[];
     /* legend of what is drawn (only the items this case has) */
     (function(){
       const items=[];
@@ -7134,6 +7271,8 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       if(_shs.length)items.push(['#8a6a44','shutters']);
       if(_rop)items.push(['#F0A030','roof opening']);
       if(_nbs.length)items.push(['#999999','neighbours ('+((_vizBld&&_vizBld.context)||'')+')']);
+      if(_vizBld&&_vizBld.slabs&&_vizBld.slabs.length)items.push(['#8a6a44','slabs']);
+      if(_elev>0)items.push(['#8a6a44','elevated '+_elev.toFixed(1)+' m (posts)']);
       if(!items.length)return;
       const lg=document.createElement('div');lg.className='sim-legend-ov';
       lg.style.cssText='position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:2px;font-family:var(--mono);font-size:9px;color:var(--ink-soft);pointer-events:none;';
@@ -7141,75 +7280,62 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       if(getComputedStyle(container).position==='static')container.style.position='relative';container.appendChild(lg);
     })();
     /* ground plane */
-    const gd=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({color:dark?0x111113:0xe8e4de,transparent:true,opacity:0.35}));
+    const gd=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({color:dark?0x111113:0xe8e4de,transparent:true,opacity:bZ<-0.05?0.18:0.35,depthWrite:false}));
     gd.rotation.x=-Math.PI/2;scene.add(gd);
     /* metric floor plane (replaced on metric/step change) */
-    let floorMesh=null,ndpGroup=new THREE.Group();group.add(ndpGroup);
+    let floorMesh=null;
+    function _zoneLabel(txt,col,bold){
+      const cv=document.createElement('canvas');cv.width=256;cv.height=48;const x=cv.getContext('2d');
+      x.font=(bold?'bold ':'')+'24px monospace';x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,24);
+      return new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+    }
     function updateScene(step){
       if(floorMesh){if(floorMesh.isGroup){floorMesh.traverse(m=>{m.geometry&&m.geometry.dispose();m.material&&m.material.dispose();});group.remove(floorMesh);}else{group.remove(floorMesh);floorMesh.geometry&&floorMesh.geometry.dispose();floorMesh.material&&floorMesh.material.dispose();}floorMesh=null;}
-      while(ndpGroup.children.length){const m=ndpGroup.children[0];ndpGroup.remove(m);m.geometry&&m.geometry.dispose();m.material&&m.material.dispose();}
-      const mv=simInterp(simData,step);if(!mv)return;
+      while(labelGroup.children.length){const m=labelGroup.children[0];labelGroup.remove(m);m.material&&m.material.map&&m.material.map.dispose();m.material&&m.material.dispose();}
+      const zsel=simZoneSel(simData,slot);
+      /* zone labels at the centre of each zone; selected living zone highlighted */
+      const _sp=Math.max(SW||5,SD||5);
+      _vZones.forEach(z=>{
+        const sel=z.kind==='living'&&z.name===zsel.name;
+        const lab=_zoneLabel(z.name,sel?'#C0582F':(z.kind==='living'?(dark?'#ddd':'#333'):'#999'),sel);
+        lab.position.set(pcx,(z.z0+z.z1)/2,-pcy);lab.scale.set(_sp*0.28,_sp*0.28*48/256,1);labelGroup.add(lab);
+      });
+      const mv=simInterp(simZoneData(simData,slot),step);if(!mv)return;
       const metric=currentDiagram[slot]||'tcp';
-      const metricVal=metric==='t_op'?mv.t_op:metric==='hsp'?mv.hsp:metric==='csp'?mv.csp_pct_for_norm??mv.csp:metric==='ndp'?mv.ndp:mv.tcp;
-      const norm=simNorm(metricVal,metric);
-      /* use viz JSON sensor grid if available, else solid floor */
+      const metricVal=metric==='t_op'?mv.t_op:metric==='t_op_warm'?mv.top_w:metric==='hsp'?mv.hsp:metric==='csp'?mv.csp:mv.tcp;
+      const norm=simNorm(metricVal,metric==='t_op_warm'?'t_op':metric);
+      const _zi=_vZones.find(z=>z.name===zsel.name);
+      const fz=(_zi?_zi.z0:bZ)+0.02;
+      /* Radiance grid: only for the TOP living zone (where it was computed) and only TCP / HSP / CSP */
       const nearest=step<=2?'present':step<=6?'ssp585_2050':'ssp585_2080';
       const nearData=vizCache&&vizCache[nearest];
       const grid=nearData&&nearData.sensor_grid;
-      /* sensor grid only valid for tcp/hsp, those have real spatial proximity data.
-         t_op and ndp are zone-averaged only; showing a grid would imply per-cell
-         EnergyPlus data we don't have. */
-      const gridApplies=grid&&grid.cells&&grid.cells.length>0&&(metric==='tcp'||metric==='hsp'||(metric==='csp'&&grid.method==='radiance_adaptive_comfort_map'));
+      const gridApplies=grid&&grid.cells&&grid.cells.length>0&&zsel.top&&(metric==='tcp'||metric==='hsp'||metric==='csp');
       if(gridApplies){
-        const res=(grid.res||0.5)*1.01; /* 1% overlap eliminates seams */
-        /* Local histogram stretch: find min/max of cell.n in THIS grid so the full
-           colour spectrum is always used regardless of how clustered the raw proxy
-           scores are (circular plans give nearly equal distances, without stretch
-           every cell maps to almost the same hue).
-           Blend: 70% zone norm (so the overall hue strongly reflects the actual
-           metric value and changes visibly as the slider moves) + 30% local
-           stretch (preserves spatial variation within the floor plan). */
+        const res=(grid.res||0.5)*1.01;
         const nArr=grid.cells.map(c=>metric==='tcp'?(c.n_tcp??c.n):metric==='csp'?(c.n_csp??c.n):c.n);
         const nMin=Math.min(...nArr),nMax=Math.max(...nArr);
-        const nR=Math.max(nMax-nMin,0.02); /* guard against degenerate flat grid */
+        const nR=Math.max(nMax-nMin,0.02);
         const cg=new THREE.Group();cg.isGroup=true;
         const hasRadiance=grid.method==='radiance_adaptive_comfort_map';
         grid.cells.forEach(cell=>{
           const cellN=metric==='tcp'?(cell.n_tcp??cell.n):metric==='csp'?(cell.n_csp??cell.n):cell.n;
-          const stretched=(cellN-nMin)/nR;          /* 0=best cell, 1=worst */
-          /* 60 % zone-level norm + 40 % local stretch > richer colour variance
-             while still showing the true metric magnitude across buildings     */
+          const stretched=(cellN-nMin)/nR;
           const t=Math.max(0,Math.min(1,norm*0.60+stretched*0.40));
           const[r,g,b]=simCmap(t,metric);
-          const geo=new THREE.PlaneGeometry(res,res);
-          const mat=new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),transparent:true,opacity:0.88,side:THREE.DoubleSide});
-          const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(cell.x,0.02,-cell.y);
-          mesh.userData.cellVal=t;
-          mesh.userData.cellN=cellN;          /* per-cell metric fraction 0-1 */
-          mesh.userData.cellTemp=cell.t;      /* actual T_op in °C            */
-          mesh.userData.hasRadiance=hasRadiance;
+          const mesh=new THREE.Mesh(new THREE.PlaneGeometry(res,res),new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),transparent:true,opacity:0.88,side:THREE.DoubleSide}));
+          mesh.rotation.x=-Math.PI/2;mesh.position.set(cell.x,fz,-cell.y);
+          mesh.userData.cellVal=t;mesh.userData.cellN=cellN;mesh.userData.cellTemp=cell.t;mesh.userData.hasRadiance=hasRadiance;
           cg.add(mesh);
         });
         floorMesh=cg;group.add(floorMesh);
       }else{
-        /* solid floor colour, zone-averaged metric (also fallback for t_op/ndp) */
-        const[r,g,b]=simCmap(norm,metric);
-        const shape2d=new THREE.Shape(poly.map(([x,y])=>new THREE.Vector2(x,-y)));
-        _holes.forEach(hr=>shape2d.holes.push(new THREE.Path(hr.map(([x,y])=>new THREE.Vector2(x,-y)))));
+        /* solid floor of the selected zone, zone value (EnergyPlus) */
+        const[r,g,b]=simCmap(norm,metric==='t_op_warm'?'t_op':metric);
+        const shape2d=new THREE.Shape(_slabRing.map(([x,y])=>new THREE.Vector2(x,y)));
+        _slabHoles.forEach(hr=>shape2d.holes.push(new THREE.Path(hr.map(([x,y])=>new THREE.Vector2(x,y)))));
         floorMesh=new THREE.Mesh(new THREE.ShapeGeometry(shape2d),new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),transparent:true,opacity:0.55,side:THREE.DoubleSide}));
-        floorMesh.rotation.x=-Math.PI/2;floorMesh.position.y=0.02;group.add(floorMesh);
-      }
-      /* NDP wall tint */
-      const ndpVal=mv.ndp;
-      if(ndpVal!=null){
-        const crossed=ndpVal<NDP_THRESHOLD,near=ndpVal<1200;
-        const col=crossed?0xE24B4A:near?0xEF9F27:0x1D9E75,op=crossed?0.30:near?0.18:0.08;
-        const mat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide});
-        for(let i=0;i<poly.length;i++){const j=(i+1)%poly.length,[x0,y0]=poly[i],[x1,y1]=poly[j];
-          const v=new Float32Array([x0,0,-y0,x1,0,-y1,x1,eH,-y1,x0,0,-y0,x1,eH,-y1,x0,eH,-y0]);
-          const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.BufferAttribute(v,3));
-          ndpGroup.add(new THREE.Mesh(wg,mat.clone()));
-        }
+        floorMesh.rotation.x=-Math.PI/2;floorMesh.position.y=fz;group.add(floorMesh);
       }
     }
     /* orbit + scroll zoom + hover tooltip */
@@ -7256,7 +7382,8 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       _nsp.scale.set(bspan*0.12,bspan*0.12,1);
       group.add(_nsp);
     }
-    function place(){camera.position.set(pcx+rad*Math.sin(pol)*Math.sin(az),rad*Math.cos(pol)+eH*0.6,-pcy+rad*Math.sin(pol)*Math.cos(az));camera.lookAt(pcx,eH*0.5,-pcy);renderer.render(scene,camera);}
+    const _midZ=(bZ+eH)/2;
+    function place(){camera.position.set(pcx+rad*Math.sin(pol)*Math.sin(az),rad*Math.cos(pol)+_midZ+(eH-bZ)*0.1,-pcy+rad*Math.sin(pol)*Math.cos(az));camera.lookAt(pcx,_midZ,-pcy);renderer.render(scene,camera);}
     place();
     const onDown=e=>{drag=true;lx=e.clientX;ly=e.clientY;};
     const onMove=e=>{if(!drag)return;az-=(e.clientX-lx)*0.006;pol=Math.max(0.15,Math.min(1.45,pol-(e.clientY-ly)*0.006));lx=e.clientX;ly=e.clientY;place();};
@@ -7286,7 +7413,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
           const cellN=obj.userData.cellN;
           const cellTemp=obj.userData.cellTemp;
           const hasRad=obj.userData.hasRadiance;
-          const mv=simInterp(simData,SIM_STEP[slot]||0);
+          const mv=simInterp(simZoneData(simData,slot),SIM_STEP[slot]||0);
           let disp;
           if(cellN!=null&&hasRad){
             /* Radiance path: show real per-cell values */
@@ -7368,75 +7495,51 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
 }
 function updateSimGrid(slot,step,simData){
   const el=document.getElementById('simGrid-'+slot);
-  const m=simInterp(simData,step);
-  updateLegendGradient(slot,currentDiagram[slot]||'tcp');
-  /* NDP bar */
-  const ndpBar=document.getElementById('simNdpBar-'+slot);
-  const ndpState=document.getElementById('simNdpState-'+slot);
-  if(m&&m.ndp!=null){
-    const ndpVal=m.ndp;
-    const crossed=ndpVal<NDP_THRESHOLD,near=ndpVal<1200;
-    const col=crossed?'#E24B4A':near?'#EF9F27':'#1D9E75';
-    const pct=Math.min(100,ndpVal/2000*100).toFixed(1)+'%';
-    if(ndpBar){ndpBar.style.width=pct;ndpBar.style.background=col;}
-    if(ndpState){
-      ndpState.style.color=col;
-      ndpState.textContent=crossed?`${Math.round(ndpVal)} h/yr, ⚠ Artmann threshold crossed (< 1000 h/yr)`:near?`${Math.round(ndpVal)} h/yr, approaching Artmann threshold`:`${Math.round(ndpVal)} h/yr, thermal mass effective`;
-    }
-  }
+  const metric=currentDiagram[slot]||'tcp';
+  updateLegendGradient(slot,metric);
   if(!el)return;
+  const zsel=simZoneSel(simData,slot);
+  const m=simInterp(simZoneData(simData,slot),step)||{};
   const nd='<span class="nodata" style="font-size:11px">NO_DATA</span>';
-  const tcp=m&&m.tcp!=null?m.tcp.toFixed(1):null;
-  /* Get case object for Excel fallbacks */
   const _cslot=slot==='A'?selectedId:compareId;const _ccase=byId&&byId(_cslot);
-  const _sidx=step<=2?0:step<=6?1:2;
-  /* hspH: viz JSON first, then Excel c.sim.oh (hours parsed from '0.2% | 8 h/y') */
-  const hspH=(m&&m.hsp!=null)?Math.round(m.hsp):
-             (_ccase&&_ccase.sim&&_ccase.sim.oh&&_ccase.sim.oh[_sidx]!=null)?Math.round(_ccase.sim.oh[_sidx]):null;
-  const hspPct=_ccase&&_ccase.sim&&_ccase.sim.oh_pct&&_ccase.sim.oh_pct[_sidx]!=null
-    ?_ccase.sim.oh_pct[_sidx].toFixed(1)
-    :(hspH!=null?(hspH/8760*100).toFixed(1):null);
-  /* hspDisp: separate pct and hours for split-cell layout */
-  const ndp=m&&m.ndp!=null?Math.round(m.ndp):null;
-  const top=m&&m.t_op!=null?m.t_op.toFixed(1):null;
+  const _sidx=step<=2?0:step<=6?1:2,_scn=['present','ssp585_2050','ssp585_2080'][_sidx];
+  const _vc=_ccase&&SIM_VIZ_CACHE[_ccase.id],_vs=_vc&&_vc[_scn];
+  const grid=_vs&&_vs.sensor_grid;
   const f1=(v,d=1)=>v!=null?(+v).toFixed(d):null;
-  const cspPct=f1(m&&m.csp),cspH=m&&m.csp_h!=null?Math.round(m.csp_h):null;
-  const nhr=f1(m&&m.nhr),tairY=f1(m&&m.tair_y),tairW=f1(m&&m.tair_w),tairP=f1(m&&m.tair_p);
-  const vloss=m&&m.vloss!=null?Math.round(m.vloss):null,vgain=m&&m.vgain!=null?Math.round(m.vgain):null;
-  const ach=f1(m&&m.ach,2);
-  const warmTxt=m&&m.warm?` (warm season: ${m.warm})`:'';
-  const ndpWarn=ndp!=null&&ndp<NDP_THRESHOLD?` <span style="color:var(--rust)">⚠</span>`:'';
-  /* Citation helper (reuse AR refs if available) */
+  const top=f1(m.t_op),topW=f1(m.top_w);
+  const nhr=f1(m.nhr),tairY=f1(m.tair_y),tairW=f1(m.tair_w),tairP=f1(m.tair_p);
+  const vloss=m.vloss!=null?Math.round(m.vloss):null,vgain=m.vgain!=null?Math.round(m.vgain):null;
+  const ach=f1(m.ach,2);
+  const warmTxt=m.warm?` (warm season: ${m.warm})`:'';
   const _c=(k,abbr)=>typeof arShowCite==='function'?`<button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'${k}')" style="font-size:8px;vertical-align:middle;margin-left:3px">${abbr}</button>`:'' ;
-
-  /* ASHRAE 55 validity warning.
-     Triggers when mean T_op > 25°C (T_pma frequently > 33.5°C)
-     OR when TCP counterintuitively improves from present > 2080. */
-  const _topVal=m&&m.t_op!=null?m.t_op:null;
-  const _simFull=SIM_CACHE[_cslot]||null;
+  /* zone switcher (bottom -> top) */
+  const zoneRow=zsel.n?`<div class="sim-zone-row"><span class="sim-zone-lab">zone</span>${zsel.names.map((n,i)=>`<button class="sim-zone-btn ${i===zsel.i?'active':''}" onclick="setSimZone('${slot}',${i})" ${i===zsel.n-1&&grid?'title="Radiance grid on this zone"':''}>${n}${i===zsel.n-1&&grid?' · grid':''}</button>`).join('')}</div>`:'';
+  /* validity of the adaptive model: hours with the prevailing outdoor temperature outside 10-33.5 C */
+  const _sd=simCaseData(_ccase);const _val=(_sd&&_sd[_scn]&&_sd[_scn].validity)||(_vs&&_vs.meta&&_vs.meta.validity)||(_ccase&&_ccase.sim&&_ccase.sim.validity?_ccase.sim.validity[_sidx]:null);
   let _tcpReversal=false;
-  if(_simFull&&_simFull.present&&_simFull.ssp585_2080){
-    const _tcp0=_simFull.present.tcp;const _tcp2=_simFull.ssp585_2080.tcp;
-    if(_tcp0!=null&&_tcp2!=null&&_tcp2>_tcp0+1)_tcpReversal=true;
-  }
-  const _showWarn=(_topVal!=null&&_topVal>29)||_tcpReversal;
-  const _warnId='simTcpWarn'+slot;
+  if(_sd&&_sd.present&&_sd.ssp585_2080&&_sd.present.tcp!=null&&_sd.ssp585_2080.tcp!=null&&_sd.ssp585_2080.tcp>_sd.present.tcp+1)_tcpReversal=true;
+  const _showWarn=(m.t_op!=null&&m.t_op>29)||_tcpReversal||(_val&&_val.above_33p5>0);
   const _warnCard=_showWarn?`<div class="sim-ashrae-warn" style="grid-column:1/-1;cursor:pointer;" onclick="(function(el){el.classList.toggle('sim-ashrae-warn-open');el.querySelector('.saw-body').style.display=el.classList.contains('sim-ashrae-warn-open')?'block':'none';})(this)">
     <b>Watch out with the TCP values here.</b><span class="action-info-icon" style="margin-left:6px;font-size:11px;vertical-align:middle;">ⓘ</span>
-    <div class="saw-body" style="display:none;margin-top:8px;"> ASHRAE 55 only runs the comfort calculation for hours when outdoor temperatures are between 10 and 33.5 degrees. In very hot climates, a lot of summer hours are already above that ceiling and get dropped from the count entirely. Under warming, even more hours fall outside this range, so the formula is working with a smaller and smaller slice of the year. This can make TCP look like it is getting better when things are actually getting worse. The building is not becoming more comfortable the metric is just measuring fewer of the bad hours. Look at HSP and T_op for a more honest picture of what warming means for this building.</div>
+    <div class="saw-body" style="display:none;margin-top:8px;">ASHRAE 55 defines the adaptive model only for prevailing outdoor temperatures between 10 and 33.5 °C. Here, hours outside that range are not dropped: the prevailing temperature is clamped to the range, so the comfort band stops moving up. In very hot climates the band is then lower than the outdoor conditions would suggest and HSP is still somewhat underestimated.${_val?` This scenario has ${Math.round(_val.above_33p5||0)} h above 33.5 °C and ${Math.round(_val.below_10||0)} h below 10 °C.`:''} Look at T_op and the hours above 28 °C for a second view on warming.</div>
   </div>`:'';
-
-  el.innerHTML=_warnCard+`
-    ${simPieHTML(slot,{tcp:m&&m.tcp,hsp:hspPct!=null?+hspPct:null,csp:m&&m.csp,hspH,cspH,cite1:_c('ashrae55','ⓘ')+_c('dear2002','ⓘ'),cite2:_c('ashrae55','ⓘ')})}
-    <div class="sim-cell">
-      <div class="k">Night Discharge Potential ${_c('artmann2007','ⓘ')}</div>
-      <div class="v">${ndp??nd}${ndpWarn}<span class="u">${ndp!=null?' h/y':''}</span></div>
-      <div class="ksub">all year, zone air temperature: hours with T_out &lt; T_in and T_out &lt; 22°C (Artmann et al. 2007)</div>
-    </div>
+  let pie;
+  if(metric==='t_op'||metric==='t_op_warm'){
+    const w=metric==='t_op_warm';
+    pie=simTopPieHTML(slot,{above:w?m.h28w:m.h28,total:w?m.warmH:8760,kh:w?m.kh28w:m.kh28,tmean:w?m.top_w:m.t_op,warm:w,season:m.warm});
+  }else{
+    pie=simPieHTML(slot,{tcp:m.tcp,hsp:m.hsp_pct,csp:m.csp,cite1:_c('ashrae55','ⓘ')+_c('dear2002','ⓘ'),cite2:_c('ashrae55','ⓘ'),
+      grid:(zsel.top&&grid&&grid.avg)?grid:null,zone:zsel.name});
+  }
+  el.innerHTML=zoneRow+_warnCard+pie+`
     <div class="sim-cell">
       <div class="k">Mean Operative Temperature ${_c('dear2002','ⓘ')}</div>
-      <div class="v">${top??nd}<span class="u">${top!=null?' °C':''}</span></div>
-      <div class="ksub">Annual mean; T_op = (T_air + T_MRT) / 2, ISO 7726:1998</div>
+      <div class="hsp-split">
+        <div class="hsp-half"><div class="v">${top??nd}<span class="u">${top!=null?' °C':''}</span></div><div class="hsp-sublabel">year</div></div>
+        <div class="hsp-divider"></div>
+        <div class="hsp-half"><div class="v">${topW??nd}<span class="u">${topW!=null?' °C':''}</span></div><div class="hsp-sublabel">warm season</div></div>
+      </div>
+      <div class="ksub">EnergyPlus zone operative temperature${zsel.name?', '+zsel.name:''}${warmTxt}</div>
     </div>
     <div class="sim-cell">
       <div class="k">Night Heat Removed</div>
@@ -7460,24 +7563,21 @@ function updateSimGrid(slot,step,simData){
         <div class="hsp-half"><div class="v">${vgain??nd}<span class="u">${vgain!=null?' kWh':''}</span></div><div class="hsp-sublabel">gain, year</div></div>
       </div>
       <div class="ksub">night ventilation ${ach!=null?ach+' ACH (warm season mean)':'rate n/a'}</div>
+    </div>
+    <div class="sim-cell">
+      <div class="k">Adaptive model range ${_c('ashrae55','ⓘ')}</div>
+      <div class="hsp-split">
+        <div class="hsp-half"><div class="v">${_val&&_val.below_10!=null?Math.round(_val.below_10):nd}<span class="u">${_val&&_val.below_10!=null?' h':''}</span></div><div class="hsp-sublabel">below 10 °C</div></div>
+        <div class="hsp-divider"></div>
+        <div class="hsp-half"><div class="v">${_val&&_val.above_33p5!=null?Math.round(_val.above_33p5):nd}<span class="u">${_val&&_val.above_33p5!=null?' h':''}</span></div><div class="hsp-sublabel">above 33.5 °C</div></div>
+      </div>
+      <div class="ksub">hours with the prevailing outdoor temperature outside the ASHRAE 55 range (clamped)</div>
     </div>`;
 }
 
 /* v436: TCP / HSP / CSP as one pie (slices = percentages, light dot hatching, hours per slice) */
-const SIM_PIE_COL={tcp:'#1E6B3C',hsp:'#E8821E',csp:'#2E6FD6'};
-function simPieHTML(slot,o){
-  const num=v=>(v!=null&&isFinite(v))?+v:null;
-  const tcp=num(o.tcp),hsp=num(o.hsp),csp=num(o.csp);
-  const hspH=num(o.hspH),cspH=num(o.cspH);
-  /* applicable hours from whichever stress metric has both percent and hours; TCP hours derived from it */
-  let app=null;
-  if(hspH!=null&&hsp>0)app=hspH/hsp*100;else if(cspH!=null&&csp>0)app=cspH/csp*100;
-  const tcpH=(tcp!=null&&app!=null)?Math.round(tcp/100*app):null;
-  const items=[
-    {k:'tcp',n1:'Thermal Comfort',n2:'Percent',pct:tcp,h:tcpH,approx:true},
-    {k:'hsp',n1:'Heat Stress',n2:'Percent',pct:hsp,h:hspH},
-    {k:'csp',n1:'Cold Stress',n2:'Percent',pct:csp,h:cspH}
-  ];
+const SIM_PIE_COL={tcp:'#1E6B3C',hsp:'#E8821E',csp:'#2E6FD6',above:'#C8402A',below:'#4A86B0'};
+function simPieSVG(slot,items){
   const W=640,H=430,cx=W/2,cy=H/2,R=200,LN='var(--line)';
   const sum=items.reduce((t,i)=>t+(i.pct||0),0),sc=sum>100?100/sum:1;
   const P=(a,r=R)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];
@@ -7486,10 +7586,9 @@ function simPieHTML(slot,o){
   items.forEach(i=>{svg+=`<pattern id="pie-${slot}-${i.k}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="${SIM_PIE_COL[i.k]}" fill-opacity=".6"/></pattern>`;});
   svg+='</defs>';
   let slices='',labels='',a0=0;
-  const anyData=items.some(i=>i.pct!=null);
   items.forEach(i=>{
     const frac=(i.pct!=null&&i.pct>0)?Math.min(1,i.pct*sc/100):0,a1=a0+frac*2*Math.PI,am=(a0+a1)/2;
-    const tt=`${i.n1} ${i.n2}: ${i.pct!=null?i.pct.toFixed(1)+' %':'no data'}`+(i.h!=null?`, ${i.approx?'about ':''}${i.h} h/y`:'');
+    const tt=`${i.n1} ${i.n2}: ${i.pct!=null?i.pct.toFixed(1)+' %':'no data'}`+(i.h!=null?`, ${i.h} h/y`:'');
     if(frac>0){
       let d;
       if(frac>=0.9999)d=`M${cx} ${cy-R}A${R} ${R} 0 1 1 ${cx} ${cy+R}A${R} ${R} 0 1 1 ${cx} ${cy-R}Z`;
@@ -7497,20 +7596,44 @@ function simPieHTML(slot,o){
       slices+=`<path d="${d}" fill="url(#pie-${slot}-${i.k})" stroke="${LN}" stroke-width="1" stroke-linejoin="round"><title>${tt}</title></path>`;
     }
     const pctTxt=i.pct!=null?f(i.pct,1)+' %':'NO_DATA';
-    const hTxt=i.h!=null?(i.approx?'≈ ':'')+f(i.h)+' h/y':'n/a';
+    const hTxt=i.h!=null?f(i.h)+' h/y':'n/a';
     if(frac>=0.12){
       const [tx,ty]=P(am,R*0.56);
       labels+=`<g class="sp-lab"><text x="${tx}" y="${ty-36}" text-anchor="middle" class="sp-n">${i.n1}</text><text x="${tx}" y="${ty-23}" text-anchor="middle" class="sp-n">${i.n2}</text><text x="${tx}" y="${ty+10}" text-anchor="middle" class="sp-v">${pctTxt}</text><text x="${tx}" y="${ty+30}" text-anchor="middle" class="sp-h">${hTxt}</text></g>`;
     }else{
-      /* thin or empty slice: label sits just outside, at the slice (or where it would be) */
       const [tx,ty]=P(am,R+18),sn=Math.sin(am),anc=sn>0.15?'start':sn<-0.15?'end':'middle';
       labels+=`<g class="sp-lab"><text x="${tx}" y="${ty-14}" text-anchor="${anc}" class="sp-n">${i.n1} ${i.n2}</text><text x="${tx}" y="${ty+6}" text-anchor="${anc}" class="sp-v sp-vs">${pctTxt}</text><text x="${tx}" y="${ty+21}" text-anchor="${anc}" class="sp-h">${hTxt}</text></g>`;
     }
     a0=a1;
   });
-  svg+=slices+`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${LN}" stroke-width="1"/>`+labels+'</svg>';
-  const note=`<div class="sim-pie-note"><span>TCP: occupied hours within ASHRAE 55-2020 adaptive comfort bounds ${o.cite1||''}</span><span>HSP: above the adaptive upper limit, T_pma 10-33.5°C range only ${o.cite2||''}</span><span>CSP: below the adaptive lower limit</span></div>`;
+  return svg+slices+`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${LN}" stroke-width="1"/>`+labels+'</svg>';
+}
+/* TCP / HSP / CSP: % of the year (8760 h, they add up to 100 %), hours = % x 87.6 */
+function simPieHTML(slot,o){
+  const num=v=>(v!=null&&isFinite(v))?+v:null,hrs=v=>v!=null?Math.round(v*87.6):null;
+  const tcp=num(o.tcp),hsp=num(o.hsp),csp=num(o.csp);
+  const svg=simPieSVG(slot,[
+    {k:'tcp',n1:'Thermal Comfort',n2:'Percent',pct:tcp,h:hrs(tcp)},
+    {k:'hsp',n1:'Heat Stress',n2:'Percent',pct:hsp,h:hrs(hsp)},
+    {k:'csp',n1:'Cold Stress',n2:'Percent',pct:csp,h:hrs(csp)}]);
+  const g=o.grid,ga=g&&g.avg;
+  const cmp=ga?`<span class="sim-grid-cmp" title="${(g.note||'').replace(/"/g,'&quot;')}">grid avg (Radiance, ${g.zone||'top zone'}, City terrain): TCP ${ga.tcp!=null?ga.tcp.toFixed(1):'–'} % · HSP ${ga.hsp!=null?ga.hsp.toFixed(1):'–'} % · CSP ${ga.csp!=null?ga.csp.toFixed(1):'–'} %, compare: zone (EnergyPlus) ${tcp!=null?tcp.toFixed(1):'–'} / ${hsp!=null?hsp.toFixed(1):'–'} / ${csp!=null?csp.toFixed(1):'–'} %</span>`:'';
+  const note=`<div class="sim-pie-note"><span>${o.zone?o.zone+', ':''}EnergyPlus zone values, % of the year (8760 h)</span><span>TCP: inside the ASHRAE 55-2020 adaptive comfort band, 80 % acceptability ${o.cite1||''}</span><span>HSP: above the upper limit, CSP: below the lower limit (prevailing temperature clamped to 10-33.5 °C) ${o.cite2||''}</span>${cmp}</div>`;
   return `<div class="sim-pie" style="grid-column:1/-1;">${svg}${note}</div>`;
+}
+/* T_op tabs: hours above / at or below 28 C (year or warm season) + degree-hours */
+function simTopPieHTML(slot,o){
+  const num=v=>(v!=null&&isFinite(v))?+v:null;
+  const ab=num(o.above),tot=num(o.total);
+  const be=(ab!=null&&tot!=null)?Math.max(0,tot-ab):null;
+  const pa=(ab!=null&&tot)?ab/tot*100:null,pb=(be!=null&&tot)?be/tot*100:null;
+  const svg=simPieSVG(slot,[
+    {k:'above',n1:'Above',n2:'28 °C',pct:pa,h:ab!=null?Math.round(ab):null},
+    {k:'below',n1:'28 °C',n2:'or below',pct:pb,h:be!=null?Math.round(be):null}]);
+  const kh=num(o.kh),tm=num(o.tmean);
+  const khRow=`<div class="sim-pie-kh"><b>${kh!=null?Math.round(kh).toLocaleString('en-US'):'NO_DATA'}</b><span>Kh above 28 °C${o.warm?' (warm season)':' (year)'}</span>${tm!=null?`<span>· mean T_op ${tm.toFixed(1)} °C</span>`:''}</div>`;
+  const note=`<div class="sim-pie-note"><span>${o.warm?`warm season${o.season?' ('+o.season+', 3 warmest months of the present-day weather file, kept for 2050 / 2080)':''}: ${tot!=null?Math.round(tot):'–'} h`:'whole year: 8760 h'}</span><span>T_op = zone operative temperature (EnergyPlus); Kh = sum of (T_op - 28 °C) over the hours above 28 °C</span></div>`;
+  return `<div class="sim-pie" style="grid-column:1/-1;">${svg}${khRow}${note}</div>`;
 }
 function createViewer(container,c,slot){
   if(typeof THREE==='undefined'){container.innerHTML='<div class="viewer3d-fallback">3D preview unavailable (three.js did not load)</div>';return;}
@@ -7703,6 +7826,7 @@ const LEGEND_GRADIENTS={
   ndp: cmapToGradient(SIM_CMAPS.ndp),   /* deep red > forest green */
   csp: cmapToGradient(SIM_CMAPS.csp),   /* pale > deep blue        */
   t_op:cmapToGradient(SIM_CMAPS.t_op),  /* indigo > crimson        */
+  t_op_warm:cmapToGradient(SIM_CMAPS.t_op),
 };
 function updateLegendGradient(slot,metric){
   const bar=document.getElementById('simLegendBar-'+slot);
@@ -7715,7 +7839,7 @@ function switchDiagramTab(slot,key,c){
     disposeViewer(slot);
     createViewer(document.getElementById('viewer3d-'+slot),c,slot);
   }else if(VIEWERS[slot]&&VIEWERS[slot]._updateScene){
-    VIEWERS[slot]._updateScene(SIM_STEP[slot]||0);
+    if(VIEWERS[slot]._setStep)VIEWERS[slot]._setStep(SIM_STEP[slot]||0);else VIEWERS[slot]._updateScene(SIM_STEP[slot]||0);
     const cap=document.getElementById('diagramCaption-'+slot);
     if(cap&&DIAGRAM_META[key])cap.textContent=DIAGRAM_META[key].caption(c);
   }else{
@@ -8437,14 +8561,6 @@ function caseDetailHTML(c,slot){
               <span>2080</span>
               <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Intermediate slider positions (2030-2075) are linearly interpolated between the three simulated snapshots: Present TMYx, 2050 SSP5-8.5 and 2080 SSP5-8.5. Only those three EPWs were morphed and simulated. Positions between them are estimates, not separate EnergyPlus runs. The interpolation is linear: a position halfway between Present and 2050 shows the arithmetic mean of those two results.')" style="font-size:8px;flex-shrink:0;">ⓘ</button>
             </div>
-            <div class="sim-ndp-wrap" style="padding:2px 0 4px;">
-              <div style="font-family:var(--mono);font-size:8.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">NDP night discharge potential</div>
-              <div style="position:relative;height:7px;background:var(--line);border-radius:0;overflow:visible;">
-                <div id="simNdpBar-${slot}" style="height:100%;border-radius:0;transition:width .35s,background .35s;width:0%;background:#1D9E75;"></div>
-                <div style="position:absolute;top:-3px;left:${(NDP_THRESHOLD/2000*100).toFixed(1)}%;width:2px;height:13px;background:rgba(255,180,0,.85);border-radius:1px;" title="Artmann 2007: 1000 h/yr"></div>
-              </div>
-              <div id="simNdpState-${slot}" style="font-family:var(--mono);font-size:8.5px;margin-top:3px;min-height:12px;color:var(--ink-faint);"></div>
-            </div>
             <div class="heat-legend"><div class="heat-legend-bar" id="simLegendBar-${slot}"></div><div class="heat-legend-labels"><span>low</span><span>high</span></div></div>
             <div class="diagram-caption" id="diagramCaption-${slot}"></div>
             </div><!-- /sim-fs-controls -->
@@ -8458,7 +8574,7 @@ function caseDetailHTML(c,slot){
         <div class="sim-grid" id="simGrid-${slot}" style="margin-top:10px;">
           <div class="sim-cell"><div class="k">Thermal Comfort Percent</div><div class="v"><span class="nodata" style="font-size:11px">NO_DATA</span></div></div>
           <div class="sim-cell"><div class="k">Heat Stress Percent</div><div class="v"><span class="nodata" style="font-size:11px">NO_DATA</span></div></div>
-          <div class="sim-cell"><div class="k">NDP, night discharge</div><div class="v"><span class="nodata" style="font-size:11px">NO_DATA</span></div></div>
+          <div class="sim-cell"><div class="k">Cold Stress Percent</div><div class="v"><span class="nodata" style="font-size:11px">NO_DATA</span></div></div>
           <div class="sim-cell"><div class="k">T_op, mean operative temp</div><div class="v"><span class="nodata" style="font-size:11px">NO_DATA</span></div></div>
         </div>
         <button class="rec-toggle-btn" id="recToggleBtn-${slot}" style="margin-top:14px;">&gt;adaptive<em>RECOMMENDATIONS</em></button>
@@ -13588,6 +13704,51 @@ function fsFit(c,typ){
   return ideal>0?Math.min(1,score/ideal):0;
 }
 
+/* ---------- shoebox (local tool) as step 2 of findSTRATEGIES ---------- */
+/* Live only after the atlas was opened once with ?shoebox (kept in localStorage; ?shoebox=off removes it), so visitors keep the
+   placeholder and the browser never asks them for local network access. */
+function sbEnabled(){
+  try{
+    const q=new URLSearchParams(location.search).get('shoebox');
+    if(q==='off')localStorage.removeItem('vfShoebox');
+    else if(q!==null)localStorage.setItem('vfShoebox','1');
+    return localStorage.getItem('vfShoebox')==='1';
+  }catch(e){return false;}
+}
+const SB_PORT=(function(){const p=parseInt(new URLSearchParams(location.search).get('sbport')||'',10);return p>0?p:5050;})();
+const SB={src:null};
+function sbBase(){return 'http://localhost:'+SB_PORT;}
+async function sbPing(){
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),2500);
+    await fetch(sbBase()+'/api/config',{mode:'no-cors',cache:'no-store',signal:ctl.signal});   /* opaque answer = the server is there */
+    clearTimeout(t);return true;
+  }catch(e){return false;}
+}
+async function fsShoeboxStage(){
+  if(!sbEnabled())return;                       /* placeholder stays */
+  const host=document.getElementById('fsStage2');if(!host)return;
+  const ll=FS.res&&FS.res.ll?FS.res.ll:(FS.pin?FS.pin.getLatLng().wrap():null);   /* the pin of findSTRATEGIES */
+  let url=sbBase()+'/';
+  if(ll)url+='?lat='+ll.lat.toFixed(4)+'&lon='+ll.lng.toFixed(4);
+  if(SB.src===url&&host.querySelector('iframe'))return;   /* same pin: keep the running shoebox */
+  host.innerHTML='<div class="sb-msg">looking for the shoebox server on this computer...</div>';
+  const ok=await sbPing();
+  if(!ok){
+    SB.src=null;
+    host.innerHTML='<div class="sb-msg"><b>The shoebox server is not running.</b><br>It runs on your own computer (it needs EnergyPlus through the ladybug-tools Python). Start it in a terminal:'+
+      '<pre>cd /Volumes/T7_work01/_uni/m_II/shft/_run/single_scripts\n~/ladybug_tools/python/bin/python3 shoebox_server.py</pre>'+
+      'then press retry. Other port: add <code>--port 5051</code> to the command and open the atlas with <code>?sbport=5051</code>.<br>'+
+      '<button class="avgt-launch-btn" id="sbRetry">retry</button> <a class="sb-tab" href="'+url+'" target="_blank" rel="noopener">open in new tab</a></div>';
+    document.getElementById('sbRetry').addEventListener('click',fsShoeboxStage);
+    return;
+  }
+  SB.src=url;
+  host.innerHTML='';
+  const fr=document.createElement('iframe');fr.className='sb-frame';fr.src=url;fr.title='shoebox';
+  host.appendChild(fr);
+}
+
 /* ---------- pin climate: nearest EPW station within 150 m of the pin elevation ---------- */
 const FS_ELEV_BAND=150;
 const FS_SCN=['present','2050','2080'];
@@ -13831,7 +13992,13 @@ function fsDrawLines(kind){
     try{map.fitBounds(bounds,{paddingTopLeft:[wpx,90],paddingBottomRight:[50,50],maxZoom:Math.max(map.getZoom(),5),animate:true});}catch(e){}
   }
 }
+function fsAskClose(){
+  const w=document.getElementById('fsWin');if(!w||w.classList.contains('fs-hidden'))return;
+  const c=document.getElementById('fsConfirm');c.hidden=false;document.getElementById('fscNo').focus();
+}
+function fsConfirmHide(){const c=document.getElementById('fsConfirm');if(c)c.hidden=true;}
 function fsCloseWin(){
+  fsConfirmHide();
   document.getElementById('fsWin').classList.add('fs-hidden');fsCloseModal();
   fsClearLines();
   fsRemovePin();
@@ -13844,10 +14011,11 @@ function fsGoStep(n,sub){
   w.classList.toggle('fs-sub-cs',n===1&&FS.sub==='cs');
   w.classList.toggle('fs-sub-bpc',n===1&&FS.sub==='bpc');
   [1,2,3].forEach(i=>{document.getElementById('fsStage'+i).hidden=(i!==n);});
-  document.getElementById('fsBack').hidden=(n===1&&FS.sub==='cs');
-  document.getElementById('fsNextTxt').textContent=(n===3)?'close find strategies':'further';
+  document.getElementById('fsBack').style.visibility=(n===1&&FS.sub==='cs')?'hidden':'visible';
+  document.getElementById('fsNext').style.visibility=(n===3)?'hidden':'visible';
   document.getElementById('fsStepLbl').textContent=n===1?(FS.sub==='cs'?'case studies':'best practice cases'):('step '+n+' of 3');
   if(n===1)fsDrawLines(FS.sub==='cs'?'cs':'bpc');else fsClearLines();
+  if(n===2)fsShoeboxStage();
 }
 function fsDonut(p,size){
   const r=size/2-4,c=2*Math.PI*r,d=c*Math.max(0,Math.min(1,p));
@@ -13992,12 +14160,14 @@ function initFindStrategies(){
   if(window.VF_MOCKUP){document.querySelectorAll('.fs-mock').forEach(x=>x.hidden=false);}
   if(!map)return;
   map.on('click',fsOnMapClick);
-  document.getElementById('fsCloseBtn').addEventListener('click',fsCloseWin);
+  document.getElementById('fsCloseBtn').addEventListener('click',fsAskClose);
+  document.getElementById('fscNo').addEventListener('click',fsConfirmHide);
+  document.getElementById('fscYes').addEventListener('click',fsCloseWin);
+  document.getElementById('fsConfirm').addEventListener('click',e=>{if(e.target.id==='fsConfirm')fsConfirmHide();});
   document.getElementById('fsSizeBtn').addEventListener('click',()=>document.getElementById('fsWin').classList.toggle('fs-full'));
-  document.getElementById('fsNext').addEventListener('click',()=>{if(FS.step>=3){fsCloseWin();}else if(FS.step===1&&FS.sub==='cs')fsGoStep(1,'bpc');else fsGoStep(FS.step+1);});
-  document.getElementById('fsBigArrow').addEventListener('click',()=>fsGoStep(1,'bpc'));
+  document.getElementById('fsNext').addEventListener('click',()=>{if(FS.step>=3){return;}else if(FS.step===1&&FS.sub==='cs')fsGoStep(1,'bpc');else fsGoStep(FS.step+1);});
   document.getElementById('fsBack').addEventListener('click',()=>{if(FS.step===1)fsGoStep(1,'cs');else if(FS.step===2)fsGoStep(1,'bpc');else fsGoStep(FS.step-1);});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const w=document.getElementById('fsWin');const m=document.getElementById('fsModal');if(w&&!w.classList.contains('fs-hidden')&&(!m||m.classList.contains('fs-hidden')))fsCloseWin();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const w=document.getElementById('fsWin');const m=document.getElementById('fsModal');const c=document.getElementById('fsConfirm');if(c&&!c.hidden){fsConfirmHide();return;}if(w&&!w.classList.contains('fs-hidden')&&(!m||m.classList.contains('fs-hidden')))fsAskClose();}});
   document.getElementById('fsModalX').addEventListener('click',fsCloseModal);
   document.getElementById('fsModal').addEventListener('click',e=>{if(e.target.id==='fsModal')fsCloseModal();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('fsModal');if(m&&!m.classList.contains('fs-hidden'))fsCloseModal();}});
