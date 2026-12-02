@@ -2024,6 +2024,9 @@ html[data-theme="dark"] .fs-ufo .bs{stop-color:#e6e6e6;}
 #fsWin .win-titlebar{flex:none;}
 .fs-title{font-size:11px;font-weight:600;letter-spacing:.04em;}
 .fs-sub{font-size:10px;color:var(--ink-faint);margin-left:12px;}
+.fs-scn{display:inline-flex;margin-left:12px;vertical-align:middle;}
+.fs-scn-b{font-family:var(--mono);font-size:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);padding:2px 8px;margin-left:-1px;cursor:pointer;}
+.fs-scn-b.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
 .fs-stage{flex:1;min-height:0;display:flex;}
 .fs-stage[hidden]{display:none;}
 .fs-left{flex:0 0 48%;min-width:0;overflow-y:auto;padding:18px 22px 40px;border-right:1px solid var(--line-strong);}
@@ -2398,7 +2401,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div id="fsWin" class="fs-hidden fs-full">
   <button type="button" class="fs-xbtn fs-xfloat" id="fsCloseBtn" title="Close findSTRATEGIES" aria-label="Close findSTRATEGIES"><svg viewBox="0 0 14 14" width="13" height="13"><path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
   <div class="win-titlebar">
-    <div><span class="fs-title">_find<span style="color:var(--terracotta)">STRATEGIES</span></span><span class="fs-sub" id="fsSub"></span><span class="fs-mock" hidden>mockup: strategies of the case studies are fake</span></div>
+    <div><span class="fs-title">_find<span style="color:var(--terracotta)">STRATEGIES</span></span><span class="fs-sub" id="fsSub"></span><span class="fs-scn" id="fsScn"></span><span class="fs-mock" hidden>mockup: strategies of the case studies are fake</span></div>
     <span class="win-controls"><button type="button" class="avgt-launch-btn fs-allbtn" data-fs-all>view all strategies</button>
       <span class="c-fetch" id="fsSizeBtn" title="Toggle fullscreen" style="display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1 L1 1 L1 4 M7 1 L10 1 L10 4 M1 7 L1 10 L4 10 M10 7 L10 10 L7 10"/></svg></span>
     </span>
@@ -2423,7 +2426,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v441</span>
+    <span class="vf-version">v442</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2438,7 +2441,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacularfutures</span>
   <span class="win-controls">
-    <span class="vf-version">v441</span>
+    <span class="vf-version">v442</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -8819,6 +8822,7 @@ function renderSlider(){
     /* if BB was showing and we're still on a future scenario, recompute it
        for the newly selected year (2050 <-> 2080). */
     if(bbWasActive&&scn!==0&&selectedId){rerunBigBrotherForScenario();}
+    if(typeof fsOnScenario==='function')fsOnScenario();   /* v442: findSTRATEGIES follows the slider */
     /* triple-RAF ensures scroll is restored after all synchronous reflows + first async paints */
     if(panel&&_preserveScroll){
       const s=_preserveScroll;
@@ -13757,7 +13761,7 @@ async function fsPinClimate(lat,lon){
   const elev=await fsPinElevation(lat,lon);out.elevPin=elev;
   const cands=CASES.filter(c=>c.hasCoord&&c.koppen&&c.koppen[scn]).map(c=>({c:c,d:haversineKm(lat,lon,c.lat,c.lon)})).sort((a,b)=>a.d-b.d);
   if(!cands.length){out.basis='No case study has a Köppen zone for this scenario yet.';out.warn=true;return out;}
-  const pick=(x,basis,warn)=>{out.zone=x.c.koppen[scn];out.basis=basis;out.warn=!!warn;out.dist=x.d;return out;};
+  const pick=(x,basis,warn)=>{out.zone=x.c.koppen[scn];out.zones=[0,1,2].map(i=>x.c.koppen&&x.c.koppen[i]?x.c.koppen[i]:null);out.basis=basis;out.warn=!!warn;out.dist=x.d;return out;};
   const withEpw=cands.filter(x=>x.c.epw).slice(0,24);
   if(withEpw.length&&elev!=null){
     let best=null;
@@ -13931,17 +13935,24 @@ async function fsStart(mode){
   let err=null;
   const work=(async()=>{
     try{
-      let pool,meta={};
-      if(mode==='around'){
-        meta={r:FS.radius};
-        pool=CASES.filter(c=>c.hasCoord).map(c=>({c:c,d:haversineKm(ll.lat,ll.lng,c.lat,c.lon)})).filter(x=>x.d<=FS.radius).sort((a,b)=>a.d-b.d).map(x=>x.c);
-      }else{
-        meta=await fsPinClimate(ll.lat,ll.lng);
-        pool=meta.zone?CASES.filter(c=>c.koppen&&c.koppen[scn]===meta.zone):[];
-      }
-      const typ=fsTypicality(pool);
-      const bpcs=BPCS.map(c=>({c:c,fit:fsFit(c,typ)})).sort((a,b)=>(b.fit==null?-1:b.fit)-(a.fit==null?-1:a.fit)||a.c.id.localeCompare(b.c.id));
-      FS.res={mode:mode,ll:ll,meta:meta,pool:pool,typ:typ,bpcs:bpcs};
+      /* v442: present / 2050 / 2080 are computed at once; the climate time maschine slider switches between them.
+         Future = climate analogue: the case studies whose PRESENT Köppen zone is the pin's zone in that scenario
+         (how people already build for that climate today). */
+      const clim=await fsPinClimate(ll.lat,ll.lng);
+      const zones=clim.zones||[clim.zone,null,null];
+      const near=CASES.filter(c=>c.hasCoord).map(c=>({c:c,d:haversineKm(ll.lat,ll.lng,c.lat,c.lon)})).filter(x=>x.d<=FS.radius).sort((a,b)=>a.d-b.d).map(x=>x.c);
+      const k0=c=>c.koppen&&c.koppen[0];
+      FS.all=[0,1,2].map(s=>{
+        const z=zones[s],analog=s>0;
+        let pool;
+        if(mode==='around'&&s===0)pool=near;
+        else pool=z?CASES.filter(c=>k0(c)===z):[];
+        const meta=Object.assign({},clim,{zone:z,scn:s,r:FS.radius,analog:analog,zone0:zones[0]});
+        const typ=fsTypicality(pool);
+        const bpcs=BPCS.map(c=>({c:c,fit:fsFit(c,typ)})).sort((a,b)=>(b.fit==null?-1:b.fit)-(a.fit==null?-1:a.fit)||a.c.id.localeCompare(b.c.id));
+        return {mode:mode,ll:ll,meta:meta,pool:pool,typ:typ,bpcs:bpcs,s:s};
+      });
+      FS.res=FS.all[scn];
     }catch(e){err=e;console.error(e);}
   })();
   await Promise.all([anim,work]);
@@ -14021,16 +14032,39 @@ function fsCardHTML(r,i,big){
   return '<div class="'+cls+'"><span class="fs-rank">'+(i+1)+'</span>'+stratIconHTML(k,big?(i===0?150:124):96)+
     '<div class="fs-donut">'+fsDonut(r.score,big?(i===0?54:46):40)+'<span>typicality in '+(FS.res.mode==='climate'?'this climate':'this area')+'</span></div></div>';
 }
+/* v442: present / 2050 / 2080 inside findSTRATEGIES = the climate time maschine slider */
+function fsScnButtons(){
+  const el=document.getElementById('fsScn');if(!el)return;
+  el.innerHTML=['present','2050','2080'].map((l,i)=>'<button type="button" class="fs-scn-b'+(i===scn?' on':'')+'" data-i="'+i+'">'+l+'</button>').join('');
+  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const sl=document.getElementById('scenarioSlider');   /* same path as dragging the climate time maschine slider */
+    if(sl){sl.value=b.dataset.i;sl.dispatchEvent(new Event('input'));}
+  }));
+}
+function fsOnScenario(){
+  const w=document.getElementById('fsWin');
+  if(!FS.all||!w||w.classList.contains('fs-hidden'))return;
+  FS.res=FS.all[scn]||FS.all[0];
+  fsRender();
+  if(FS.step===1)fsDrawLines(FS.sub==='cs'?'cs':'bpc');
+}
 function fsRender(){
   const R=FS.res;if(!R)return;
   const here=R.mode==='climate'?'this climate':'this area';
   /* title line */
-  document.getElementById('fsSub').textContent=R.mode==='around'
-    ?R.ll.lat.toFixed(2)+'°, '+R.ll.lng.toFixed(2)+'°, radius '+R.meta.r+' km, '+R.pool.length+' case stud'+(R.pool.length===1?'y':'ies')
-    :(R.meta.zone?'Köppen '+R.meta.zone+' ('+FS_SCN[R.meta.scn]+'), '+R.pool.length+' case stud'+(R.pool.length===1?'y':'ies'):'climate not found');
+  const nCs=R.pool.length+' case stud'+(R.pool.length===1?'y':'ies');
+  document.getElementById('fsSub').textContent=(R.mode==='around'&&!R.meta.analog)
+    ?R.ll.lat.toFixed(2)+'°, '+R.ll.lng.toFixed(2)+'°, radius '+R.meta.r+' km, '+nCs
+    :(R.meta.zone?'Köppen '+R.meta.zone+' ('+FS_SCN[R.meta.scn]+(R.meta.analog?', climate analogue':'')+'), '+nCs:'climate not found');
+  fsScnButtons();
   /* left: typical strategies, then catalogue */
   let info='';
-  if(R.mode==='climate'){
+  if(R.meta.analog){
+    const ch=R.meta.zone0&&R.meta.zone&&R.meta.zone0!==R.meta.zone;
+    info='<div class="fs-info'+(R.meta.warn||!R.meta.zone?' warn':'')+'">'+aqEsc(FS_SCN[R.meta.scn])+': the pin climate becomes <b>'+(R.meta.zone?aqEsc(R.meta.zone):'unknown')+'</b>'+
+      (R.meta.zone0?' (present: '+aqEsc(R.meta.zone0)+(ch?'':', no change')+')':'')+'. '+
+      'Shown are the case studies whose <b>present-day</b> climate is '+(R.meta.zone?aqEsc(R.meta.zone):'that zone')+': they show how people already build for this climate today (climate analogue). '+aqEsc(R.meta.basis)+'</div>';
+  }else if(R.mode==='climate'){
     info='<div class="fs-info'+(R.meta.warn?' warn':'')+'">Pin climate: <b>'+(R.meta.zone?aqEsc(R.meta.zone):'unknown')+'</b>, '+aqEsc(FS_SCN[R.meta.scn])+' scenario. '+aqEsc(R.meta.basis)+'<br>For now all case studies in the same Köppen zone are used.</div>';
   }
   const typ=R.typ,top=typ.ranked.slice(0,3),rest=typ.ranked.slice(3,8),more=typ.ranked.slice(8);
@@ -14045,12 +14079,12 @@ function fsRender(){
     if(more.length)typHTML+='<div class="fs-more"><b>Also found</b> (hover for name and share)'+'<div class="fs-chips" style="margin-top:8px">'+more.map(r=>'<span class="fs-chip">'+stratIconHTML(r.key,52,Math.round(r.score*100)+'%')+'</span>').join('')+'</div></div>';
   }
   typHTML+='</div>';
-  let csHTML='<div class="fs-sec"><h2 class="fs-h">Case studies that fit</h2><p class="fs-note">'+R.pool.length+' vernacular case stud'+(R.pool.length===1?'y':'ies')+(R.mode==='around'?' within '+R.meta.r+' km, nearest first.':' in the same Köppen zone.')+' Primary strategies are solid, secondary strategies dashed.</p>';
+  let csHTML='<div class="fs-sec"><h2 class="fs-h">Case studies that fit</h2><p class="fs-note">'+R.pool.length+' vernacular case stud'+(R.pool.length===1?'y':'ies')+(R.mode==='around'&&!R.meta.analog?' within '+R.meta.r+' km, nearest first.':(R.meta.analog?' with '+aqEsc(R.meta.zone||'')+' as their present-day climate.':' in the same Köppen zone.'))+' Primary strategies are solid, secondary strategies dashed.</p>';
   if(!R.pool.length)csHTML+='<div class="fs-none">No case studies found.</div>';
   else csHTML+=R.pool.map(c=>{
     const m=fsStratMap(c),srt=(arr)=>arr.sort((a,b)=>stratOrder(a[0])-stratOrder(b[0])),
       P=srt([...m.entries()].filter(x=>x[1]===1)),S=srt([...m.entries()].filter(x=>x[1]<1));
-    const kc=c.koppen&&c.koppen[scn]?'<span class="fs-kc">'+aqEsc(c.koppen[scn])+'</span>':'';
+    const kc=c.koppen&&c.koppen[0]?'<span class="fs-kc" title="present-day Köppen zone">'+aqEsc(c.koppen[0])+'</span>':'';
     return '<div class="fs-cs-row" data-id="'+aqEsc(c.id)+'"><div class="fs-bpc-img fs-cs-img">no photo yet</div><div class="fs-cs-b">'+
       '<div class="fs-cs-n">'+aqEsc(c.name||c.id)+'</div><div class="fs-cs-m">'+aqEsc(c.id)+(c.country?', '+aqEsc(c.country):'')+kc+'</div>'+
       (P.length?'<div class="fs-lbl">primary</div><div class="fs-chips">'+P.map(x=>fsChip(x[0],1)).join('')+'</div>':'')+
