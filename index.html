@@ -2,23 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta property="og:title" content="vernacularfutures _morphing_typologies_for_future_climates">
+<meta property="og:title" content="vernacularFUTURES _morphing_typologies_for_future_climates">
 <meta property="og:description" content="An interactive atlas of vernacular building morphology across climate zones, projected onto future climate scenarios (SSP5-8.5, 2050/2080).">
 <meta property="og:url" content="https://yorckvondietze.github.io/VernacularFutures/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="vernacularfutures _morphing_typologies_for_future_climates">
+<meta name="twitter:title" content="vernacularFUTURES _morphing_typologies_for_future_climates">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="vernacularFutures: interactive atlas of vernacular building morphology across climate zones, projected onto future climate scenarios (SSP5-8.5, 2050/2080). By Moritz Saul, Sinem Vatansever, Yorck von Dietze, Toprak Tilic, Lukas Gruenwald, TU München.">
+<meta name="description" content="vernacularFUTURES: interactive atlas of vernacular building morphology across climate zones, projected onto future climate scenarios (SSP5-8.5, 2050/2080). By Moritz Saul, Sinem Vatansever, Yorck von Dietze, Toprak Tilic, Lukas Gruenwald, TU München.">
 <meta name="google-site-verification" content="xnYASQ7Os3C7YM0fwRNFVvng1cFdo8Z_BfSX8P9iBqc" />
 <meta name="author" content="Yorck von Dietze">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://yorckvondietze.github.io/VernacularFutures/">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://yorckvondietze.github.io/VernacularFutures/#yorck","name":"Yorck von Dietze","url":"https://yorckvondietze.github.io/VernacularFutures/","sameAs":["https://github.com/yorckvondietze"],"affiliation":{"@type":"CollegeOrUniversity","name":"Technische Universität München"}},{"@type":"WebSite","name":"vernacularFutures","url":"https://yorckvondietze.github.io/VernacularFutures/","author":{"@id":"https://yorckvondietze.github.io/VernacularFutures/#yorck"}}]}</script>
-<title>vernacularfutures _morphing_typologies_for_future_climates</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://yorckvondietze.github.io/VernacularFutures/#yorck","name":"Yorck von Dietze","url":"https://yorckvondietze.github.io/VernacularFutures/","sameAs":["https://github.com/yorckvondietze"],"affiliation":{"@type":"CollegeOrUniversity","name":"Technische Universität München"}},{"@type":"WebSite","name":"vernacularFUTURES","url":"https://yorckvondietze.github.io/VernacularFutures/","author":{"@id":"https://yorckvondietze.github.io/VernacularFutures/#yorck"}}]}</script>
+<title>vernacularFUTURES _morphing_typologies_for_future_climates</title>
 <script>(function(){try{if(localStorage.getItem('atlasTheme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -2345,6 +2345,9 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 .fs-xfloat{position:absolute;top:10px;right:12px;z-index:8;margin:0;background:var(--paper);}
 #fsConfirm{position:fixed;inset:0;z-index:1700;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;}
 #fsConfirm[hidden]{display:none;}
+#methConfirm{position:fixed;inset:0;z-index:1700;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;}
+#methConfirm[hidden]{display:none;}
+#methConfirm .fsc-b{flex-wrap:wrap;}
 .fsc-card{background:var(--paper);border:1px solid var(--line-strong);width:min(460px,92vw);padding:26px 28px 22px;text-align:center;box-shadow:0 14px 52px rgba(0,0,0,.4);font-family:var(--mono);color:var(--ink);}
 .fsc-guy{width:84px;height:auto;display:block;margin:0 auto 14px;overflow:visible;}
 .fsc-guy .gh-arm{animation:ghShake .5s ease-in-out infinite alternate;transform-box:view-box;}
@@ -2423,25 +2426,26 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 </div>
 <div id="fsModal" class="fs-modal fs-hidden"><div class="fs-modal-card"><button class="fs-modal-x" id="fsModalX" title="Close">&times;</button><div id="fsModalBody"></div></div></div>
 <div id="fsConfirm" hidden><div class="fsc-card" role="dialog" aria-modal="true" aria-labelledby="fscT"><svg class="fsc-guy" viewBox="0 0 92.97 84.63" aria-hidden="true"><g fill="#585858"><path d="M29.07,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/><path d="M65.14,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/><path d="M69.69,49.06l-8.07-36.61h-.02c-1.21-7.07-7.35-12.45-14.77-12.45s-13.55,5.38-14.77,12.45h-.01l-7.74,37.52c-.03.13-.05.27-.08.4l-.03.14h0c-.15.87-.23,1.75-.23,2.65,0,10.57,10.35,19.15,23.12,19.15s23.12-8.57,23.12-19.15c0-1.41-.19-2.78-.54-4.1ZM47.11,25.21c-5.8,0-10.5-4.7-10.5-10.5s4.7-10.5,10.5-10.5,10.5,4.7,10.5,10.5-4.7,10.5-10.5,10.5Z"/></g><g class="gh-arm gh-arm-r"><path fill="#999" d="M80.25,40.45c-6.08-.28-10.94-4.89-11.74-10.72-.16-1.18.82-2.22,2.01-2.17l20.59.95c1.19.05,2.07,1.18,1.8,2.34-1.33,5.73-6.59,9.87-12.67,9.59Z"/><path fill="#666" d="M84.65,32.95c-5.2,3.17-11.81,2.06-15.72-2.33-.8-.89-.56-2.3.46-2.92l17.61-10.72c1.02-.62,2.38-.18,2.8.93,2.1,5.49.05,11.87-5.15,15.03Z"/><path fill="#585858" d="M84.63,25.49c-3.08,5.25-9.43,7.4-14.95,5.39-1.12-.41-1.58-1.76-.98-2.79l10.43-17.78c.61-1.03,2.01-1.29,2.91-.5,4.45,3.84,5.67,10.43,2.58,15.68Z"/></g><g class="gh-arm gh-arm-l"><path fill="#999" d="M12.72,40.45c6.08-.28,10.94-4.89,11.74-10.72.16-1.18-.82-2.22-2.01-2.17l-20.59.95c-1.19.05-2.07,1.18-1.8,2.34,1.33,5.73,6.59,9.87,12.67,9.59Z"/><path fill="#666" d="M8.32,32.95c5.2,3.17,11.81,2.06,15.72-2.33.8-.89.56-2.3-.46-2.92L5.97,16.98c-1.02-.62-2.38-.18-2.8.93-2.1,5.49-.05,11.87,5.15,15.03Z"/><path fill="#585858" d="M8.34,25.49c3.08,5.25,9.43,7.4,14.95,5.39,1.12-.41,1.58-1.76.98-2.79L13.84,10.32c-.61-1.03-2.01-1.29-2.91-.5-4.45,3.84-5.67,10.43-2.58,15.68Z"/></g></svg><p class="fsc-t" id="fscT">Do you really want to close findSTRATEGIES?</p><p class="fsc-s">Your Best Practice Catalogue and Shoebox Simulations won't be saved. You can download a Handout of the session.</p><div class="fsc-b"><button type="button" class="fs-btn" id="fscNo">cancel</button><button type="button" class="fs-btn" id="fscYes">close findSTRATEGIES</button></div></div></div>
+<div id="methConfirm" hidden><div class="fsc-card" role="dialog" aria-modal="true" aria-labelledby="methT"><span id="methGuy"></span><p class="fsc-t" id="methT">Methodology tab wasn't updated since August 2026.</p><p class="fsc-s">Since then fundamental changes, especially in the simulations, have taken place.</p><div class="fsc-b"><button type="button" class="fs-btn" id="methView">view anyway</button><button type="button" class="fs-btn" id="methNo">ah ok nevermind then</button><button type="button" class="fs-btn" id="methGame">play game</button></div></div></div>
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v442</span>
+    <span class="vf-version">v445</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
   <div class="loader-inner">
     <div id="loaderSvgHost" class="loader-svg-host"></div>
-    <div class="loader-brand">vernacular<em>futures</em></div>
+    <div class="loader-brand">vernacular<em>FUTURES</em></div>
     <div class="loader-status" id="loaderStatus">initializing atlas...</div>
   </div>
 </div>
-<div class="mobile-banner">vernacularfutures mobile view &nbsp;&nbsp;<a href="#" id="mobileDesktopToggle" style="color:inherit;text-decoration:underline;">switch to desktop</a></div>
+<div class="mobile-banner">vernacular<em>FUTURES</em> mobile view &nbsp;&nbsp;<a href="#" id="mobileDesktopToggle" style="color:inherit;text-decoration:underline;">switch to desktop</a></div>
 <div class="chrome-stripe"></div>
 <div class="win-titlebar">
-  <span class="win-title">vernacularfutures</span>
+  <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v442</span>
+    <span class="vf-version">v445</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -2457,7 +2461,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
     
     <div>
       <div class="brand-eyebrow">SHI<span style="position:relative;bottom:5px;font-size:0.8em;">FT</span></div>
-      <div class="brand-title"><span class="brand-name"><span class="brand-hl">vernacular<em>futures</em></span></span></div>
+      <div class="brand-title"><span class="brand-name"><span class="brand-hl">vernacular<em>FUTURES</em></span></span></div>
       <div class="brand-subtitle">_morphing_typologies_for_future_climates</div>
     </div>
   </div>
@@ -2495,7 +2499,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <!-- ── hamburger navigation drawer ──────────────────────── -->
 <div id="hamburgerDrawer">
   <div class="hm-head">
-    <span style="font-family:var(--mono);font-size:11px;color:var(--ink-faint);">vernacularfutures</span>
+    <span style="font-family:var(--mono);font-size:11px;color:var(--ink-faint);">vernacular<em>FUTURES</em></span>
     <button id="hamburgerClose" style="background:none;border:none;cursor:pointer;font-family:var(--mono);font-size:13px;color:var(--ink-faint);padding:0;">×</button>
   </div>
   <nav class="hm-nav">
@@ -2640,10 +2644,10 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
   <section class="view" id="view-method">
     <div class="method-wrap">
       <div class="method-lead" id="siteAbstract">
-        <span style="font-size:13px;font-family:var(--mono);font-style:normal;letter-spacing:.08em;color:var(--ink-faint);display:block;margin-bottom:14px;">WHAT IS VERNACULARFUTURES?</span>
-        <span style="display:block;margin-bottom:1em;">vernacularfutures investigates whether vernacular buildings, buildings that climate has already tested and that already exist in the conditions that other regions are projected to reach under SSP5-8.5 projections, can serve as empirical analogues for future design decisions. It is an open atlas built on a corpus of vernacular case studies that makes these analogues and their simulation-backed recommendations accessible to researchers and practitioners, and refinable as data coverage expands.</span>
+        <span style="font-size:13px;font-family:var(--mono);font-style:normal;letter-spacing:.08em;color:var(--ink-faint);display:block;margin-bottom:14px;">WHAT IS vernacular<em>FUTURES</em>?</span>
+        <span style="display:block;margin-bottom:1em;">vernacular<em>FUTURES</em> investigates whether vernacular buildings, buildings that climate has already tested and that already exist in the conditions that other regions are projected to reach under SSP5-8.5 projections, can serve as empirical analogues for future design decisions. It is an open atlas built on a corpus of vernacular case studies that makes these analogues and their simulation-backed recommendations accessible to researchers and practitioners, and refinable as data coverage expands.</span>
         <span style="display:block;margin-bottom:1em;">If we hypothesize that vernacular building envelopes are a product of iterative climate-driven selection we can argue that they embody measurable morphological responses to climate stress. A geographically distributed corpus of measured morphological parameters, large enough to limit cultural influence, yields quantifiable adaptation thresholds that correspond to climate context within Köppen zones.</span>
-        <span style="display:block;margin-bottom:1em;">vernacularfutures tests this premise by extracting morphological parameters based on measured drawings from 44 vernacular case studies spanning the full range of global Köppen climate classifications.</span>
+        <span style="display:block;margin-bottom:1em;">vernacular<em>FUTURES</em> tests this premise by extracting morphological parameters based on measured drawings from 44 vernacular case studies spanning the full range of global Köppen climate classifications.</span>
         <span style="display:block;">Thermal simulations can verify these correlations and produce physically grounded evidence of how passive strategies perform under projected climates, identify where and by how much they fail, quantify the performance differential between a case study and its climate-adapted analogue, and generate concrete adaptation recommendations under EPW-morphed SSP5-8.5 future climate conditions for 2050 and 2080.</span>
       </div>
       <div class="corpus-stats" id="corpusStats"></div>
@@ -7362,7 +7366,9 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       /* north direction in Three.js space */
       const _nnx=Math.sin(_northRad),_nnz=-Math.cos(_northRad);
       /* tail: 1.3×span south of centroid; tip: 0.8×span south, both outside building */
-      const _ox=pcx-_nnx*bspan*1.3; const _oz=-pcy-_nnz*bspan*1.3;
+      /* v443: arrow on the NORTH side, pointing away from the house, N beyond the tip (it used to sit on the
+         south side pointing at the house, so the N label read as if that side were north) */
+      const _ox=pcx+_nnx*bspan*0.8; const _oz=-pcy+_nnz*bspan*0.8;
       const _tx=_ox+_nnx*arLen;  const _tz=_oz+_nnz*arLen;
       const _amat=new THREE.LineBasicMaterial({color:0x555555,transparent:true,opacity:0.75});
       /* body */
@@ -8833,6 +8839,26 @@ function renderSlider(){
   document.getElementById('scenarioSlider').oninput=e=>{scn=+e.target.value;renderSlider();onScenarioChange();};
   document.querySelectorAll('.scenario-tick').forEach(t=>t.addEventListener('click',()=>{scn=+t.dataset.idx;renderSlider();onScenarioChange();}));
 }
+/* v445: methodology disclaimer with the little guy (tab not updated since August 2026) */
+let METH_OK=false;
+(function(){
+  const dlg=document.getElementById('methConfirm');if(!dlg)return;
+  const guy=document.querySelector('#fsConfirm .fsc-guy');
+  if(guy)document.getElementById('methGuy').replaceWith(guy.cloneNode(true));
+  let pending=null;
+  const hide=()=>{dlg.hidden=true;};
+  document.addEventListener('click',e=>{
+    const b=e.target.closest?e.target.closest('.tab-btn[data-tab="method"]'):null;
+    if(!b||METH_OK)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    pending=b;dlg.hidden=false;document.getElementById('methNo').focus();
+  },true);
+  document.getElementById('methView').addEventListener('click',()=>{hide();METH_OK=true;if(pending)pending.click();});
+  document.getElementById('methNo').addEventListener('click',hide);
+  document.getElementById('methGame').addEventListener('click',()=>{hide();if(typeof openEggGame==='function')openEggGame();});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)hide();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden)hide();});
+})();
 document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
