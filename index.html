@@ -2430,7 +2430,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v445</span>
+    <span class="vf-version">v446</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2445,7 +2445,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v445</span>
+    <span class="vf-version">v446</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -5948,11 +5948,11 @@ function tempPrecipChart(c,s,epwData){
   const tLo=AX.T_MIN,tHi=AX.T_MAX;
   const plotW=W-padL-padR;
   const x=i=>padL+i*plotW/11,yT=v=>H-padB-((v-tLo)/(tHi-tLo))*(H-padB-padT),baseY=H-padB;
-  const barW=(plotW/11)*0.55;
+  const barW=(plotW/11)*0.16,hitW=(plotW/11)*0.9;
   let g='';
   /* left axis: temperature */
   for(let v=tLo;v<=tHi;v+=10){
-    g+=`<line x1="${padL}" y1="${yT(v)}" x2="${W-padR}" y2="${yT(v)}" stroke="var(--line-soft)" stroke-width="${v===0?1.5:1}"/>`
+    g+=`<line x1="${padL}" y1="${yT(v)}" x2="${W-padR}" y2="${yT(v)}" stroke="var(--line-soft)" stroke-width="${v===0?0.6:0.35}"/>`
       +`<text x="${padL-11}" y="${yT(v)+3}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="end">${v}°</text>`;
   }
   /* precipitation bars on their own (right) scale + right axis labels */
@@ -5963,18 +5963,18 @@ function tempPrecipChart(c,s,epwData){
     const pMax=Math.ceil(rawMax/step)*step;
     const yP=v=>baseY-(v/pMax)*(H-padB-padT);
     precip.forEach((p,i)=>{if(p==null)return;
-      g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${yP(p).toFixed(1)}" width="${barW.toFixed(1)}" height="${(baseY-yP(p)).toFixed(1)}" fill="var(--slate)" opacity="0.55" rx="0" data-tip="${MONTHS_FULL[i]}: ${p.toFixed(0)} mm precip" style="cursor:pointer;"/>`;});
+      g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${yP(p).toFixed(1)}" width="${barW.toFixed(1)}" height="${(baseY-yP(p)).toFixed(1)}" fill="var(--slate)" opacity="0.5" rx="0"/>`+`<rect x="${(x(i)-hitW/2).toFixed(1)}" y="${yP(p).toFixed(1)}" width="${hitW.toFixed(1)}" height="${(baseY-yP(p)).toFixed(1)}" fill="transparent" data-tip="${MONTHS_FULL[i]}: ${p.toFixed(0)} mm precip" style="cursor:pointer;"/>`;});
     /* right axis ticks + labels (mm) */
     for(let v=0;v<=pMax;v+=step){
       g+=`<text x="${W-padR+11}" y="${yP(v)+3}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="start">${v}</text>`
-        +`<line x1="${W-padR}" y1="${yP(v)}" x2="${W-padR+3}" y2="${yP(v)}" stroke="var(--line-soft)" stroke-width="1"/>`;
+        +`<line x1="${W-padR}" y1="${yP(v)}" x2="${W-padR+3}" y2="${yP(v)}" stroke="var(--line-soft)" stroke-width="0.35"/>`;
     }
   }
   g+=MONTHS.map((m,i)=>`<text x="${x(i)}" y="${H-6}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="middle">${m}</text>`).join('');
   const validPts=temp.map((v,i)=>({v,i})).filter(p=>p.v!=null);
   const path=validPts.map((p,pi)=>(pi?'L':'M')+x(p.i).toFixed(1)+' '+yT(p.v).toFixed(1)).join(' ');
-  g+=`<path d="${path}" fill="none" stroke="var(--terracotta)" stroke-width="2"/>`;
-  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${yT(p.v).toFixed(1)}" r="4" fill="var(--terracotta)" stroke="none" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(1)}°C" style="cursor:pointer;"/>`).join('');
+  g+=`<path d="${path}" fill="none" stroke="var(--terracotta)" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${yT(p.v).toFixed(1)}" r="1.5" fill="var(--paper)" stroke="var(--terracotta)" stroke-width="0.6" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(1)}°C" style="cursor:pointer;"/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly temperature and precipitation">${g}</svg>`;
 }
 function solarBreakdownChart(c,s,epwData){
@@ -5987,15 +5987,15 @@ function solarBreakdownChart(c,s,epwData){
     if(MOCK)return `<div class="admin-note" style="padding:8px;">DNI/DHI breakdown not available in demo mode.</div>`;
     return noDataChart(300,86,'direct/diffuse breakdown: no DNI/DHI data');
   }
-  const W=300,H=86,pad=34,maxG=AX.GHI_MAX,x=i=>pad+i*(W-pad-6)/11,barW=((W-pad-6)/11)*0.6,baseY=H-18;
+  const W=300,H=86,pad=34,maxG=AX.GHI_MAX,x=i=>pad+i*(W-pad-6)/11,barW=((W-pad-6)/11)*0.16,hitW=((W-pad-6)/11)*0.9,baseY=H-18;
   const DIRECT_COL='#D4880F';  /* warm amber, direct beam */
   const DIFF_COL='var(--slate)'; /* cool grey-blue, diffuse sky */
   let g='';
   /* y-axis: same kWh/m²/day scale as the GHI chart, with ticks + labels */
   [0,3,6,9].forEach(v=>{
     const yv=baseY-v/maxG*(H-34);
-    g+=`<line x1="${pad}" y1="${yv.toFixed(1)}" x2="${W-6}" y2="${yv.toFixed(1)}" stroke="var(--line-soft)" stroke-width="1"/>`
-      +`<line x1="${pad-3}" y1="${yv.toFixed(1)}" x2="${pad}" y2="${yv.toFixed(1)}" stroke="var(--line-soft)" stroke-width="1"/>`
+    g+=`<line x1="${pad}" y1="${yv.toFixed(1)}" x2="${W-6}" y2="${yv.toFixed(1)}" stroke="var(--line-soft)" stroke-width="0.35"/>`
+      +`<line x1="${pad-3}" y1="${yv.toFixed(1)}" x2="${pad}" y2="${yv.toFixed(1)}" stroke="var(--line-soft)" stroke-width="0.35"/>`
       +`<text x="${pad-6}" y="${(yv+3).toFixed(1)}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="end">${v}</text>`;
   });
   g+=MONTHS.map((m,i)=>`<text x="${x(i)}" y="${H-4}" font-family="IBM Plex Mono" font-size="7" fill="var(--ink-faint)" text-anchor="middle">${m}</text>`).join('');
@@ -6008,8 +6008,8 @@ function solarBreakdownChart(c,s,epwData){
     const dBar=Math.min(1,direct/maxG)*(H-34);
     const totalBar=dhBar+dBar;
     /* Draw DHI bottom, direct component on top */
-    g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-dhBar).toFixed(1)}" width="${barW.toFixed(1)}" height="${dhBar.toFixed(1)}" fill="${DIFF_COL}" opacity="0.7" rx="0" data-tip="${MONTHS_FULL[i]}: ${dhi.toFixed(1)} kWh/m²/day diffuse" style="cursor:pointer;"/>`;
-    if(dBar>0.5)g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-totalBar).toFixed(1)}" width="${barW.toFixed(1)}" height="${dBar.toFixed(1)}" fill="${DIRECT_COL}" opacity="0.85" rx="0" data-tip="${MONTHS_FULL[i]}: ${direct.toFixed(1)} kWh/m²/day direct" style="cursor:pointer;"/>`;
+    g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-dhBar).toFixed(1)}" width="${barW.toFixed(1)}" height="${dhBar.toFixed(1)}" fill="${DIFF_COL}" opacity="0.6" rx="0"/>`+`<rect x="${(x(i)-hitW/2).toFixed(1)}" y="${(baseY-dhBar).toFixed(1)}" width="${hitW.toFixed(1)}" height="${dhBar.toFixed(1)}" fill="transparent" data-tip="${MONTHS_FULL[i]}: ${dhi.toFixed(1)} kWh/m²/day diffuse" style="cursor:pointer;"/>`;
+    if(dBar>0.5)g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-totalBar).toFixed(1)}" width="${barW.toFixed(1)}" height="${dBar.toFixed(1)}" fill="${DIRECT_COL}" opacity="0.8" rx="0"/>`+`<rect x="${(x(i)-hitW/2).toFixed(1)}" y="${(baseY-totalBar).toFixed(1)}" width="${hitW.toFixed(1)}" height="${dBar.toFixed(1)}" fill="transparent" data-tip="${MONTHS_FULL[i]}: ${direct.toFixed(1)} kWh/m²/day direct" style="cursor:pointer;"/>`;
   });
   g+=`<text x="${pad}" y="10" font-family="IBM Plex Mono" font-size="7" fill="var(--ink-faint)">kWh/m²/day  ▮ direct  ▮ diffuse</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="direct vs diffuse solar radiation">${g}</svg>`;
@@ -6019,28 +6019,28 @@ function rhChart(c,s,epwData){
   const rh=epwData?epwData.rh:monthlyRH(c,s);
   const W=300,H=86,pad=30,x=i=>pad+i*(W-pad-6)/11,y=v=>H-18-((v-0)/100)*(H-34);
   let g='';
-  [0,20,40,60,80,100].forEach(v=>{g+=`<line x1="${pad}" y1="${y(v)}" x2="${W-6}" y2="${y(v)}" stroke="var(--line-soft)" stroke-width="1"/><text x="${pad-5}" y="${y(v)+3}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="end">${v}</text>`;});
+  [0,20,40,60,80,100].forEach(v=>{g+=`<line x1="${pad}" y1="${y(v)}" x2="${W-6}" y2="${y(v)}" stroke="var(--line-soft)" stroke-width="0.35"/><text x="${pad-5}" y="${y(v)+3}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="end">${v}</text>`;});
   g+=MONTHS.map((m,i)=>`<text x="${x(i)}" y="${H-4}" font-family="IBM Plex Mono" font-size="7" fill="var(--ink-faint)" text-anchor="middle">${m}</text>`).join('');
   const validPts=rh.map((v,i)=>({v,i})).filter(p=>p.v!=null);
   const path=validPts.map((p,pi)=>(pi?'L':'M')+x(p.i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
-  g+=`<path d="${path}" fill="none" stroke="var(--moss)" stroke-width="2"/>`;
-  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" fill="var(--moss)" stroke="none" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(0)}% RH" style="cursor:pointer;"/>`).join('');
+  g+=`<path d="${path}" fill="none" stroke="var(--moss)" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="1.5" fill="var(--paper)" stroke="var(--moss)" stroke-width="0.6" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(0)}% RH" style="cursor:pointer;"/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly relative humidity">${g}</svg>`;
 }
 function ghiChart(c,s,epwData){
   if(!MOCK&&!epwData)return noDataChart(300,86,'solar radiation: EPW not loaded');
   const ghi=epwData?epwData.ghi:monthlyGHI(c,s);
   const W=300,H=86,pad=34,maxG=AX.GHI_MAX;
-  const x=i=>pad+i*(W-pad-6)/11,barW=((W-pad-6)/11)*0.6,baseY=H-18;
+  const x=i=>pad+i*(W-pad-6)/11,barW=((W-pad-6)/11)*0.16,hitW=((W-pad-6)/11)*0.9,baseY=H-18;
   let g='';
   [0,3,6,9].forEach(v=>{
     const yv=baseY-v/maxG*(H-34);
-    g+=`<line x1="${pad}" y1="${yv.toFixed(1)}" x2="${W-6}" y2="${yv.toFixed(1)}" stroke="var(--line-soft)" stroke-width="1"/>`;
+    g+=`<line x1="${pad}" y1="${yv.toFixed(1)}" x2="${W-6}" y2="${yv.toFixed(1)}" stroke="var(--line-soft)" stroke-width="0.35"/>`;
     g+=`<text x="${pad-6}" y="${(yv+3).toFixed(1)}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="end">${v}</text>`;
   });
   g+=MONTHS.map((m,i)=>`<text x="${x(i)}" y="${H-4}" font-family="IBM Plex Mono" font-size="7" fill="var(--ink-faint)" text-anchor="middle">${m}</text>`).join('');
   ghi.forEach((v,i)=>{if(v==null)return;const bh=Math.min(1,v/maxG)*(H-34);
-    g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--ochre)" rx="0" data-tip="${MONTHS_FULL[i]}: ${v.toFixed(1)} kWh/m²/day" style="cursor:pointer;"/>`;});
+    g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--ochre)" opacity="0.85" rx="0"/>`+`<rect x="${(x(i)-hitW/2).toFixed(1)}" y="${(baseY-bh).toFixed(1)}" width="${hitW.toFixed(1)}" height="${bh.toFixed(1)}" fill="transparent" data-tip="${MONTHS_FULL[i]}: ${v.toFixed(1)} kWh/m²/day" style="cursor:pointer;"/>`;});
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly solar radiation">${g}</svg>`;
 }
 function psychroChart(c,s,epwData){
@@ -8401,7 +8401,7 @@ function morphologyHTML(c,slot){
   const flagsPage=METRIC_PAGES[METRIC_PAGES.length-1];
   const nFlags=c.flags?String(c.flags).split(';').filter(x=>x.trim()).length:0;
   return `<div class="block rd-block" id="rd-${slot}">
-    <details class="rd-basic" open><summary>BASIC INFO</summary>${rdTable(basic)}</details>
+    <details class="rd-basic"><summary>BASIC INFO</summary>${rdTable(basic)}</details>
     <div class="rd-head" style="margin-top:18px;">MORPHOLOGY RADAR <button type="button" class="rd-reset" id="rdreset-${slot}">reset</button> <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Same scale for all case studies: the outer and inner ring are the 5th and 95th percentile of all case studies, so single outliers do not squash the rest. Volume is on a log scale. Eave depth is relative to building height. Triangles mark values beyond the scale, drawn at the edge. Dashed grey: no data, drawn at the middle of the scale. Use the buttons in the lists below to swap a main metric for one of its sub metrics, reset puts all main metrics back.')">ⓘ</button></div>
     <div class="rd-wrap" id="rdwrap-${slot}">${radarSVG(c,slot)}<div class="rd-tip" id="rdtip-${slot}"></div></div>
     <div class="rd-groups">${RD_AXES.map(ax=>{
