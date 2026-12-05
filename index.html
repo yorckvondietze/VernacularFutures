@@ -2087,6 +2087,8 @@ html[data-theme="dark"] .fs-ufo .bs{stop-color:#e6e6e6;}
 .fs-box-hint{font-size:11px;color:var(--ink-faint);line-height:1.5;padding:14px 4px;}
 .fs-box-items{display:flex;flex-wrap:wrap;gap:8px;}
 .fs-pick{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);padding:3px 8px 3px 3px;font-size:10px;max-width:230px;cursor:grab;}
+.fs-fit-sub{font-family:var(--mono);font-size:9.5px;color:var(--ink-faint);margin:-2px 0 6px;}
+.fs-fit-sub span{opacity:.8;}
 .fs-pick img,.fs-pick .ph{width:34px;height:34px;object-fit:cover;background:var(--paper-dim);flex:none;}
 .fs-pick .x{cursor:pointer;color:var(--ink-faint);font-size:13px;line-height:1;}
 .fs-pick .x:hover{color:var(--rust);}
@@ -2495,7 +2497,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v449 alpha</span>
+    <span class="vf-version">v450 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2510,7 +2512,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v449 alpha</span>
+    <span class="vf-version">v450 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -6514,10 +6516,16 @@ function extremesTabHTML(c,epwData){
     const hot=new Uint8Array(days);
     for(let d=0;d<days;d++){if(tmax[d]>30){run++;if(run>=3){hot[d]=1;if(run===3){hot[d-1]=1;hot[d-2]=1;}}}else{run=0;}}
     for(let d=0;d<days;d++)if(hot[d])heatwaveDays++;
-    for(let d=0;d<days;d++)if(tmax[d]>=30)tropicalDays++;
+    /* tropical nights: minimum of the night (18-06 h) stays at or above 20 °C (DWD definition) */
+    for(let d=0;d+1<days;d++){
+      let mn=Infinity;
+      for(let h=18;h<24;h++)mn=Math.min(mn,epwData.hourlyTemp[d*24+h]);
+      for(let h=0;h<=6;h++)mn=Math.min(mn,epwData.hourlyTemp[(d+1)*24+h]);
+      if(mn>=20)tropicalDays++;
+    }
   }else{
     heatwaveDays=Math.max(0,Math.round((maxT-26)*2.6+(MOCK?rnd()*5:0)+scn*5));
-    tropicalDays=Math.max(0,Math.round(heatwaveDays*1.8));
+    tropicalDays=Math.max(0,Math.round(heatwaveDays*1.2));   /* no hourly data: rough estimate */
   }
 
   /* ── mean diurnal swing: annual mean of daily (Tmax − Tmin) ─
@@ -6607,10 +6615,10 @@ function extremesTabHTML(c,epwData){
     <div class="climate-stat-row" style="grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;">
       <div class="cstat" style="position:relative;">
         <div class="v">${tropicalDays}</div>
-        <div class="k">TROPICAL DAYS ≥30°C
+        <div class="k">TROPICAL NIGHTS ≥20°C
           <span class="action-info-icon" style="font-size:10px;vertical-align:middle;">ⓘ<div class="action-info-pop" style="bottom:calc(100% + 4px);top:auto;left:0;right:auto;width:280px;">
-            <div class="ai-head">_tropical days</div>
-            <div class="ai-body">Days per year with daily T<sub>max</sub> ≥ 30°C, counted individually (heatwave days only count runs of 3 or more).</div>
+            <div class="ai-head">_tropical nights</div>
+            <div class="ai-body">Nights per year in which the temperature does not drop below 20°C (minimum of 18:00-06:00 ≥ 20°C, DWD definition). Warm nights limit night ventilation and recovery from daytime heat.</div>
           </div></span>
         </div>
       </div>
@@ -14029,6 +14037,22 @@ function fsTypicality(pool){
 }
 /* fit of a best practice case: its strategies' typicality (primary x1, secondary x0.5)
    divided by the best it could score with the same number of primary and secondary slots */
+/* v450: climate similarity from the Köppen codes (for now). Pin zone in that scenario vs the bpc's PRESENT zone
+   (climate analogue, same logic as the case studies). Same zone 1, same main group + 2nd letter 0.6,
+   same main group 0.3, otherwise 0.05. Unknown -> null. */
+function fsClimSim(pinZone,c){
+  const b=c&&c.koppen&&c.koppen[0];
+  if(!pinZone||!b)return null;
+  const a=String(pinZone).trim(),q=String(b).trim();
+  if(a===q)return 1;
+  if(a[0]!==q[0])return 0.05;
+  return a[1]&&a[1]===q[1]?0.6:0.3;
+}
+/* overall fit = geometric mean of strategy fit and climate similarity: neither can make up for the other */
+function fsTotalFit(sf,cs){
+  if(sf==null)return null;
+  return Math.sqrt(sf*(cs==null?0.3:cs));   /* unknown climate ranks like a weak match, shown as n/a */
+}
 function fsFit(c,typ){
   const m=fsStratMap(c);if(!m.size||!typ.n)return null;
   let nP=0,nS=0,score=0;
@@ -14289,7 +14313,7 @@ async function fsStart(mode){
         else pool=z?CASES.filter(c=>k0(c)===z):[];
         const meta=Object.assign({},clim,{zone:z,scn:s,r:FS.radius,analog:analog,zone0:zones[0]});
         const typ=fsTypicality(pool);
-        const bpcs=BPCS.map(c=>({c:c,fit:fsFit(c,typ)})).sort((a,b)=>(b.fit==null?-1:b.fit)-(a.fit==null?-1:a.fit)||a.c.id.localeCompare(b.c.id));
+        const bpcs=BPCS.map(c=>{const sf=fsFit(c,typ),cs=fsClimSim(z,c);return {c:c,sf:sf,cs:cs,pz:z,fit:fsTotalFit(sf,cs)};}).sort((a,b)=>(b.fit==null?-1:b.fit)-(a.fit==null?-1:a.fit)||a.c.id.localeCompare(b.c.id));
         return {mode:mode,ll:ll,meta:meta,pool:pool,typ:typ,bpcs:bpcs,s:s};
       });
       FS.res=FS.all[scn];
@@ -14441,7 +14465,7 @@ function fsRender(){
   /* right: best practice cases */
   const noFit=!typ.n;
   document.getElementById('fsRightScroll').innerHTML=
-    '<h2 class="fs-h">Best practice cases</h2><p class="fs-note">'+(noFit?'The fit cannot be computed yet because the typical strategies above are empty. ':'Ranked by how well their strategy profile fits the typical strategies of '+here+'. ')+
+    '<h2 class="fs-h">Best practice cases</h2><p class="fs-note">'+(noFit?'The fit cannot be computed yet because the typical strategies above are empty. ':'Ranked by fit = √(strategy fit × climate similarity). Strategy fit: how well their strategies match the typical strategies of '+here+'. Climate similarity: Köppen zone of the pin in this scenario vs the case\'s present-day zone (same zone 100 %, same group and 2nd letter 60 %, same group 30 %, otherwise 5 %). ')+
     'Click a case to open it. Drag the ones you like into the box below.</p><div class="fs-bpc-grid" id="fsBpcGrid"></div>';
   const grid=document.getElementById('fsBpcGrid');
   R.bpcs.forEach(o=>{
@@ -14450,6 +14474,8 @@ function fsRender(){
     const el=document.createElement('div');el.className='fs-bpc';el.draggable=true;el.dataset.id=c.id;
     el.innerHTML='<div class="fs-bpc-img">no photo yet</div><div class="fs-bpc-b"><div class="fs-bpc-name">'+aqEsc(c.name||c.id)+'</div>'+
       '<div class="fs-fit"><i><b style="width:'+(o.fit==null?0:Math.round(o.fit*100))+'%"></b></i><span>'+(o.fit==null?'n/a':Math.round(o.fit*100)+'%')+'</span></div>'+
+      '<div class="fs-fit-sub">strategies '+(o.sf==null?'n/a':Math.round(o.sf*100)+'%')+' · climate '+(o.cs==null?'n/a':Math.round(o.cs*100)+'%')+
+        ' <span title="pin climate in this scenario vs the present-day climate of the case">('+aqEsc(o.c.koppen&&o.c.koppen[0]||'?')+' vs '+aqEsc(o.pz||'?')+')</span></div>'+
       (P.length?'<div class="fs-lbl">primary</div><div class="fs-chips">'+P.map(e=>fsChip(e[0],1)).join('')+'</div>':'')+
       (S.length?'<div class="fs-lbl">secondary</div><div class="fs-chips">'+S.map(e=>fsChip(e[0],0.5)).join('')+'</div>':'')+
       (!m.size?'<div class="fs-none">no strategies filled in yet</div>':'')+'</div>';
