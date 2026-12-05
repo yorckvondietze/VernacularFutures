@@ -2430,7 +2430,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v446</span>
+    <span class="vf-version">v448</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2445,7 +2445,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v446</span>
+    <span class="vf-version">v448</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -5948,7 +5948,7 @@ function tempPrecipChart(c,s,epwData){
   const tLo=AX.T_MIN,tHi=AX.T_MAX;
   const plotW=W-padL-padR;
   const x=i=>padL+i*plotW/11,yT=v=>H-padB-((v-tLo)/(tHi-tLo))*(H-padB-padT),baseY=H-padB;
-  const barW=(plotW/11)*0.16,hitW=(plotW/11)*0.9;
+  const barW=(plotW/11)*0.55;
   let g='';
   /* left axis: temperature */
   for(let v=tLo;v<=tHi;v+=10){
@@ -5963,7 +5963,7 @@ function tempPrecipChart(c,s,epwData){
     const pMax=Math.ceil(rawMax/step)*step;
     const yP=v=>baseY-(v/pMax)*(H-padB-padT);
     precip.forEach((p,i)=>{if(p==null)return;
-      g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${yP(p).toFixed(1)}" width="${barW.toFixed(1)}" height="${(baseY-yP(p)).toFixed(1)}" fill="var(--slate)" opacity="0.5" rx="0"/>`+`<rect x="${(x(i)-hitW/2).toFixed(1)}" y="${yP(p).toFixed(1)}" width="${hitW.toFixed(1)}" height="${(baseY-yP(p)).toFixed(1)}" fill="transparent" data-tip="${MONTHS_FULL[i]}: ${p.toFixed(0)} mm precip" style="cursor:pointer;"/>`;});
+      g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${yP(p).toFixed(1)}" width="${barW.toFixed(1)}" height="${(baseY-yP(p)).toFixed(1)}" fill="var(--slate)" opacity="0.55" rx="0" data-tip="${MONTHS_FULL[i]}: ${p.toFixed(0)} mm precip" style="cursor:pointer;"/>`;});
     /* right axis ticks + labels (mm) */
     for(let v=0;v<=pMax;v+=step){
       g+=`<text x="${W-padR+11}" y="${yP(v)+3}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="start">${v}</text>`
@@ -5974,7 +5974,7 @@ function tempPrecipChart(c,s,epwData){
   const validPts=temp.map((v,i)=>({v,i})).filter(p=>p.v!=null);
   const path=validPts.map((p,pi)=>(pi?'L':'M')+x(p.i).toFixed(1)+' '+yT(p.v).toFixed(1)).join(' ');
   g+=`<path d="${path}" fill="none" stroke="var(--terracotta)" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>`;
-  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${yT(p.v).toFixed(1)}" r="1.5" fill="var(--paper)" stroke="var(--terracotta)" stroke-width="0.6" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(1)}°C" style="cursor:pointer;"/>`).join('');
+  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${yT(p.v).toFixed(1)}" r="1.5" fill="var(--paper)" stroke="var(--terracotta)" stroke-width="0.6" pointer-events="none"/><circle cx="${x(p.i).toFixed(1)}" cy="${yT(p.v).toFixed(1)}" r="5" fill="transparent" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(1)}°C" style="cursor:pointer;"/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly temperature and precipitation">${g}</svg>`;
 }
 function solarBreakdownChart(c,s,epwData){
@@ -5987,7 +5987,7 @@ function solarBreakdownChart(c,s,epwData){
     if(MOCK)return `<div class="admin-note" style="padding:8px;">DNI/DHI breakdown not available in demo mode.</div>`;
     return noDataChart(300,86,'direct/diffuse breakdown: no DNI/DHI data');
   }
-  const W=300,H=86,pad=34,maxG=AX.GHI_MAX,x=i=>pad+i*(W-pad-6)/11,barW=((W-pad-6)/11)*0.16,hitW=((W-pad-6)/11)*0.9,baseY=H-18;
+  const W=300,H=86,pad=34,maxG=AX.GHI_MAX,x=i=>pad+i*(W-pad-6)/11,barW=((W-pad-6)/11)*0.6,baseY=H-18;
   const DIRECT_COL='#D4880F';  /* warm amber, direct beam */
   const DIFF_COL='var(--slate)'; /* cool grey-blue, diffuse sky */
   let g='';
@@ -6008,8 +6008,8 @@ function solarBreakdownChart(c,s,epwData){
     const dBar=Math.min(1,direct/maxG)*(H-34);
     const totalBar=dhBar+dBar;
     /* Draw DHI bottom, direct component on top */
-    g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-dhBar).toFixed(1)}" width="${barW.toFixed(1)}" height="${dhBar.toFixed(1)}" fill="${DIFF_COL}" opacity="0.6" rx="0"/>`+`<rect x="${(x(i)-hitW/2).toFixed(1)}" y="${(baseY-dhBar).toFixed(1)}" width="${hitW.toFixed(1)}" height="${dhBar.toFixed(1)}" fill="transparent" data-tip="${MONTHS_FULL[i]}: ${dhi.toFixed(1)} kWh/m²/day diffuse" style="cursor:pointer;"/>`;
-    if(dBar>0.5)g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-totalBar).toFixed(1)}" width="${barW.toFixed(1)}" height="${dBar.toFixed(1)}" fill="${DIRECT_COL}" opacity="0.8" rx="0"/>`+`<rect x="${(x(i)-hitW/2).toFixed(1)}" y="${(baseY-totalBar).toFixed(1)}" width="${hitW.toFixed(1)}" height="${dBar.toFixed(1)}" fill="transparent" data-tip="${MONTHS_FULL[i]}: ${direct.toFixed(1)} kWh/m²/day direct" style="cursor:pointer;"/>`;
+    g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-dhBar).toFixed(1)}" width="${barW.toFixed(1)}" height="${dhBar.toFixed(1)}" fill="${DIFF_COL}" opacity="0.7" rx="0" data-tip="${MONTHS_FULL[i]}: ${dhi.toFixed(1)} kWh/m²/day diffuse" style="cursor:pointer;"/>`;
+    if(dBar>0.5)g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-totalBar).toFixed(1)}" width="${barW.toFixed(1)}" height="${dBar.toFixed(1)}" fill="${DIRECT_COL}" opacity="0.85" rx="0" data-tip="${MONTHS_FULL[i]}: ${direct.toFixed(1)} kWh/m²/day direct" style="cursor:pointer;"/>`;
   });
   g+=`<text x="${pad}" y="10" font-family="IBM Plex Mono" font-size="7" fill="var(--ink-faint)">kWh/m²/day  ▮ direct  ▮ diffuse</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="direct vs diffuse solar radiation">${g}</svg>`;
@@ -6024,14 +6024,14 @@ function rhChart(c,s,epwData){
   const validPts=rh.map((v,i)=>({v,i})).filter(p=>p.v!=null);
   const path=validPts.map((p,pi)=>(pi?'L':'M')+x(p.i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
   g+=`<path d="${path}" fill="none" stroke="var(--moss)" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>`;
-  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="1.5" fill="var(--paper)" stroke="var(--moss)" stroke-width="0.6" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(0)}% RH" style="cursor:pointer;"/>`).join('');
+  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="1.5" fill="var(--paper)" stroke="var(--moss)" stroke-width="0.6" pointer-events="none"/><circle cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="5" fill="transparent" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(0)}% RH" style="cursor:pointer;"/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly relative humidity">${g}</svg>`;
 }
 function ghiChart(c,s,epwData){
   if(!MOCK&&!epwData)return noDataChart(300,86,'solar radiation: EPW not loaded');
   const ghi=epwData?epwData.ghi:monthlyGHI(c,s);
   const W=300,H=86,pad=34,maxG=AX.GHI_MAX;
-  const x=i=>pad+i*(W-pad-6)/11,barW=((W-pad-6)/11)*0.16,hitW=((W-pad-6)/11)*0.9,baseY=H-18;
+  const x=i=>pad+i*(W-pad-6)/11,barW=((W-pad-6)/11)*0.6,baseY=H-18;
   let g='';
   [0,3,6,9].forEach(v=>{
     const yv=baseY-v/maxG*(H-34);
@@ -6040,7 +6040,7 @@ function ghiChart(c,s,epwData){
   });
   g+=MONTHS.map((m,i)=>`<text x="${x(i)}" y="${H-4}" font-family="IBM Plex Mono" font-size="7" fill="var(--ink-faint)" text-anchor="middle">${m}</text>`).join('');
   ghi.forEach((v,i)=>{if(v==null)return;const bh=Math.min(1,v/maxG)*(H-34);
-    g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--ochre)" opacity="0.85" rx="0"/>`+`<rect x="${(x(i)-hitW/2).toFixed(1)}" y="${(baseY-bh).toFixed(1)}" width="${hitW.toFixed(1)}" height="${bh.toFixed(1)}" fill="transparent" data-tip="${MONTHS_FULL[i]}: ${v.toFixed(1)} kWh/m²/day" style="cursor:pointer;"/>`;});
+    g+=`<rect x="${(x(i)-barW/2).toFixed(1)}" y="${(baseY-bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--ochre)" rx="0" data-tip="${MONTHS_FULL[i]}: ${v.toFixed(1)} kWh/m²/day" style="cursor:pointer;"/>`;});
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly solar radiation">${g}</svg>`;
 }
 function psychroChart(c,s,epwData){
@@ -6325,12 +6325,12 @@ function windSpeedChart(c,s,epwData){
   const wind=epwData?epwData.windSpd:monthlyWind(c,s);
   const W=300,H=86,pad=30,maxW=AX.WIND_MAX,x=i=>pad+i*(W-pad-6)/11,y=v=>H-18-(v/maxW)*(H-34);
   let g='';
-  [0,5,10].forEach(v=>{g+=`<line x1="${pad}" y1="${y(v)}" x2="${W-6}" y2="${y(v)}" stroke="var(--line-soft)" stroke-width="1"/><text x="${pad-5}" y="${y(v)+3}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="end">${v}</text>`;});
+  [0,5,10].forEach(v=>{g+=`<line x1="${pad}" y1="${y(v)}" x2="${W-6}" y2="${y(v)}" stroke="var(--line-soft)" stroke-width="0.35"/><text x="${pad-5}" y="${y(v)+3}" font-family="IBM Plex Mono" font-size="7.5" fill="var(--ink-faint)" text-anchor="end">${v}</text>`;});
   g+=MONTHS.map((m,i)=>`<text x="${x(i)}" y="${H-4}" font-family="IBM Plex Mono" font-size="7" fill="var(--ink-faint)" text-anchor="middle">${m}</text>`).join('');
   const validPts=wind.map((v,i)=>({v,i})).filter(p=>p.v!=null);
   const path=validPts.map((p,pi)=>(pi?'L':'M')+x(p.i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
-  g+=`<path d="${path}" fill="none" stroke="var(--slate)" stroke-width="2"/>`;
-  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" fill="var(--slate)" stroke="none" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(1)} m/s" style="cursor:pointer;"/>`).join('');
+  g+=`<path d="${path}" fill="none" stroke="var(--slate)" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=validPts.map(p=>`<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="1.5" fill="var(--paper)" stroke="var(--slate)" stroke-width="0.6" pointer-events="none"/><circle cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="5" fill="transparent" data-tip="${MONTHS_FULL[p.i]}: ${p.v.toFixed(1)} m/s" style="cursor:pointer;"/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly average wind speed">${g}</svg>`;
 }
 
@@ -9493,6 +9493,17 @@ function yearNum(v){if(!v)return 0;const m=String(v).match(/\d{3,4}/);return m?+
 /* region helper reused below */
 function regionOf(c){return (c.region||c.country||'');}
 
+/* v448: Radiance counts come from sim_output/viz/_summary.json (written by generate_viz_data.py) */
+let _vizSummaryP=null;
+function fcFillVizSummary(){
+  if(MOCK)return;
+  if(!_vizSummaryP)_vizSummaryP=fetch(`${DATA_BASE}/sim_output/viz/_summary.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  _vizSummaryP.then(j=>{
+    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.innerHTML=dynV(v);};
+    const go=()=>{set('fcVizRad',j&&j.cases_with_grid!=null?j.cases_with_grid:'–');set('fcVizSens',j&&j.sensors_total!=null?j.sensors_total.toLocaleString('en-US'):'–');};
+    go();setTimeout(go,50);
+  });
+}
 /* ---- 1  CORPUS STATS (cheap, synchronous) ---- */
 function computeCorpusStats(){
   const n=CASES.length;
@@ -9507,7 +9518,11 @@ function computeCorpusStats(){
     const k=(c.koppen&&c.koppen[0])||null;if(k)kz[k]=(kz[k]||0)+1;
   });
   const years=CASES.map(c=>yearNum(c.year)).filter(y=>y);
-  return {n,withCoord,withGeom,withEpw,withSim,
+  /* v448: EnergyPlus runs and zones counted from the Excel yellow columns (one value per living zone, "a / b / c") */
+  let simRuns=0,simZones=0,simCases=0;
+  CASES.forEach(c=>{const z=c.sim&&c.sim.z&&c.sim.z.tcp;if(!z)return;let any=false;
+    z.forEach(a=>{if(a&&a.length){simRuns++;simZones+=a.length;any=true;}});if(any)simCases++;});
+  return {n,withCoord,withGeom,withEpw,withSim:simCases||withSim,simRuns,simZones,
     nCountries:Object.keys(countries).length,
     nRegions:Object.keys(regions).length,
     nKoppen:Object.keys(kz).length,
@@ -9951,13 +9966,18 @@ const FINDINGS=[
       +`<p style="line-height:1.7;margin-bottom:12px;">Selection for a case study required a minimum of one floor plan and one elevation as well as verifiable original site coordinates. Approximate coordinates are flagged. Therefore, the corpus inevitably carries a bias towards academically documented cases regardless of climatic relevance.</p>`
       +`<p style="line-height:1.7;margin-bottom:16px;">As the database is still growing, the current analysis is based on only ${dynV(s.withGeom??0)} case studies with geometric data. Therefore, the sample size is not yet sufficient for deriving definitive conclusions. Nevertheless, the simulations already provide meaningful insights and show clear trends regarding future climate performance. As the number and geographical/cultural distribution of case studies increase, the dynamic findings will become increasingly reliable and scientifically more substantial.</p>`
       +`<p style="margin:16px 0 6px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);">CORPUS AT A GLANCE `
-        +fcInfo('corpus stats','Counted live from the loaded corpus: total records and how many carry coordinates, extracted geometry and an assigned EPW station. K\u00f6ppen/country/region counts are distinct-value counts over the same set.')+`</p>`
+        +fcInfo('corpus stats','Counted live from the loaded corpus: total records and how many carry coordinates, extracted geometry and an assigned EPW station. Simulations and zones are counted from the Excel simulation columns (one EnergyPlus run per case and climate file; one zone per simulated living storey). Radiance cases and sensor points come from the viz summary written by step 5b, summed over present, 2050 and 2080. K\u00f6ppen and country counts are distinct-value counts over the same set.')+`</p>`
       +`<div class="fc-tmrow"><span class="tm-label">Case studies</span><span>${dynV(s.n??0)}</span></div>`
       +`<div class="fc-tmrow"><span class="tm-label">With coordinates</span><span>${dynV(s.withCoord??0)}</span></div>`
       +`<div class="fc-tmrow"><span class="tm-label">With extracted geometry</span><span>${dynV(s.withGeom??0)}</span></div>`
       +`<div class="fc-tmrow"><span class="tm-label">With assigned EPW station</span><span>${dynV(s.withEpw??0)}</span></div>`
       +`<div class="fc-tmrow"><span class="tm-label">With EnergyPlus simulations</span><span>${dynV(s.withSim??0)}</span></div>`
-      +`<div class="fc-tmrow"><span class="tm-label">Countries regions</span><span>${dynV(s.nCountries??0)} ${dynV(s.nRegions??0)}</span></div>`
+      +`<div class="fc-tmrow"><span class="tm-label">With Radiance simulations</span><span id="fcVizRad">${dynV('…')}</span></div>`
+      +`<div class="fc-tmrow"><span class="tm-label">Total simulations run (present, 2050, 2080)</span><span>${dynV(s.simRuns??0)}</span></div>`
+      +`<div class="fc-tmrow"><span class="tm-label">Total simulated zones (all storeys, all climates)</span><span>${dynV(s.simZones??0)}</span></div>`
+      +`<div class="fc-tmrow"><span class="tm-label">Total Radiance sensor points (all climates)</span><span id="fcVizSens">${dynV('…')}</span></div>`
+      +`<div class="fc-tmrow"><span class="tm-label">Countries</span><span>${dynV(s.nCountries??0)}</span></div>`
+      +(fcFillVizSummary(),'')
       +`<div class="fc-tmrow"><span class="tm-label">K\u00f6ppen zones represented</span><span>${dynV(s.nKoppen??0)}</span></div>`
       +`<div class="fc-tmrow"><span class="tm-label">Build-year range</span><span>${dynV(yr)}</span></div>`;
    }},
