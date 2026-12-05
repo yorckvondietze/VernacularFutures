@@ -2369,6 +2369,24 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 .bpcv-panel .sim2-vp{top:0;}
 .sim2-vp .sim2-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0;background:none;}
 .sim2 .sim-pie{margin-top:34px;}
+/* v451: simulation tab without case header; fullscreen viewport */
+#csPanel:has(.cs-panel.active[data-cspanel="simulation"]) .panel-toolbar,
+#csPanel:has(.cs-panel.active[data-cspanel="simulation"]) .panel-eyebrow,
+#csPanel:has(.cs-panel.active[data-cspanel="simulation"]) .cs-title{display:none!important;}
+.sim2-fsbtn{position:absolute;top:10px;right:12px;z-index:4;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;padding:0;border-radius:0;}
+.sim2-fsbtn:hover{background:var(--ink);color:var(--paper);}
+.sim2-fsbtn .i-off{display:none;}
+.sim2.sim-fullscreen .sim2-fsbtn .i-on{display:none;}.sim2.sim-fullscreen .sim2-fsbtn .i-off{display:block;}
+.sim2.sim-fullscreen{position:fixed!important;inset:0!important;z-index:99997!important;background:var(--paper);margin:0!important;padding:0!important;width:auto!important;height:auto!important;}
+.sim2.sim-fullscreen .sim2-vp{position:absolute;inset:0;height:auto;top:0;margin:0;border:0;}
+.sim2.sim-fullscreen .sim2-body{position:absolute;left:16px;bottom:62px;width:min(460px,36vw);max-height:calc(100vh - 320px);overflow:auto;z-index:8;background:color-mix(in srgb,var(--paper) 94%,transparent);border:1px solid var(--line-strong);padding:10px 12px 12px;}
+.sim2.sim-fullscreen .sim2-tablewrap,.sim2.sim-fullscreen .rec-toggle-btn,.sim2.sim-fullscreen .rec-wrap,.sim2.sim-fullscreen .sim-legend-ov{display:none!important;}
+.sim2.sim-fullscreen .sim2-left{top:130px;transform:none;}
+.sim2.sim-fullscreen .sim2-bottom{left:16px;right:16px;bottom:14px;}
+.sim2.sim-fullscreen .sim2-leg{bottom:62px;right:16px;}
+.sim2.sim-fullscreen .sim2-tl{top:14px;left:16px;}
+.sim2.sim-fullscreen .sim-pie{margin-top:26px;}
+
 .sim2 .sim-pie-svg{overflow:visible;}
 .sim2-ov{position:absolute;z-index:3;font-family:var(--mono);font-size:10px;color:var(--ink-soft);pointer-events:none;}
 .sim2-ov button,.sim2-ov input,.sim2-ov .sim2-tip{pointer-events:auto;}
@@ -2497,7 +2515,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v450 alpha</span>
+    <span class="vf-version">v451 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2512,7 +2530,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v450 alpha</span>
+    <span class="vf-version">v451 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -6982,51 +7000,39 @@ function makeHeatTexture(intensity,seedStr){
 
 let VIEWERS={A:null,B:null};
 /* ── Simulation viewer fullscreen ──────────────────────────────────────── */
-function toggleSimFullscreen(slot){
-  const wrap=document.getElementById('simFsWrap-'+slot);
-  const box=document.getElementById('viewer3d-'+slot);
-  if(!wrap)return;
-  const entering=!wrap.classList.contains('sim-fullscreen');
-  const grid=document.getElementById('simGrid-'+slot);
-  const leftCol=document.getElementById('simLeftCol-'+slot);
-  const recBtn=document.getElementById('recToggleBtn-'+slot);
-  if(entering){
-    /* reparent to body so no ancestor transform/overflow can trap or hide it */
-    wrap._vfHome=wrap.parentNode;
-    wrap._vfNext=wrap.nextSibling;
-    document.body.appendChild(wrap);
-    wrap.classList.add('sim-fullscreen');
-    if(grid&&leftCol)leftCol.appendChild(grid);
-    if(!wrap.querySelector('.sim-fs-x')){
-      const x=document.createElement('button');
-      x.className='sim-fs-x';x.type='button';x.setAttribute('aria-label','close fullscreen');
-      x.innerHTML='<svg viewBox="0 0 14 14" width="14" height="14"><path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="square"/></svg>';
-      x.addEventListener('click',ev=>{ev.stopPropagation();toggleSimFullscreen(slot);});
-      wrap.appendChild(x);
-    }
-    const onEsc=e=>{if(e.key==='Escape'){toggleSimFullscreen(slot);}};
-    document.addEventListener('keydown',onEsc);
-    wrap._escHandler=onEsc;
-  }else{
-    if(wrap._escHandler){document.removeEventListener('keydown',wrap._escHandler);wrap._escHandler=null;}
-    wrap.classList.remove('sim-fullscreen');
-    if(grid&&recBtn&&recBtn.parentNode)recBtn.parentNode.insertBefore(grid,recBtn);
-    if(wrap._vfHome&&wrap._vfHome.isConnected){wrap._vfHome.insertBefore(wrap,wrap._vfNext&&wrap._vfNext.parentNode===wrap._vfHome?wrap._vfNext:null);}
-  }
-  document.body.style.overflow=entering?'hidden':'';
-  const v=VIEWERS[slot];
-  if(v&&v.renderer){
-    const fit=()=>{
-      if(!box)return;
-      const nw=box.clientWidth||(entering?window.innerWidth:400);
-      const nh=box.clientHeight||(entering?window.innerHeight*0.6:210);
-      v.renderer.setSize(nw,nh);
-      v.camera.aspect=nw/nh;
-      v.camera.updateProjectionMatrix();
-    };
-    requestAnimationFrame(fit);setTimeout(fit,120);
-  }
+/* v451: fullscreen = viewport over the whole screen, the open tab's diagram floats bottom left, table hidden.
+   The wrap is moved to <body> so no ancestor transform / overflow traps it. SIM_FS survives a panel rebuild
+   (climate change re-renders the case panel): buildSimViewer re-enters fullscreen for the new wrap. */
+const SIM_FS={A:false,B:false};
+function _simFsFit(slot){
+  const v=VIEWERS[slot],box=document.getElementById('viewer3d-'+slot);
+  if(!v||!v.renderer||!box)return;
+  const fit=()=>{const nw=box.clientWidth||window.innerWidth,nh=box.clientHeight||window.innerHeight;
+    v.renderer.setSize(nw,nh);v.camera.aspect=nw/nh;v.camera.updateProjectionMatrix();v.renderer.render(v.scene,v.camera);};
+  requestAnimationFrame(fit);setTimeout(fit,150);
 }
+function _simFsEnter(slot){
+  const wrap=document.getElementById('simFsWrap-'+slot);if(!wrap)return;
+  document.querySelectorAll('body > .sim2.sim-fullscreen').forEach(w=>{if(w!==wrap)w.remove();});
+  if(wrap.parentNode!==document.body){wrap._vfHome=wrap.parentNode;wrap._vfNext=wrap.nextSibling;document.body.appendChild(wrap);}
+  wrap.classList.add('sim-fullscreen');document.body.style.overflow='hidden';
+  _simFsFit(slot);
+}
+function _simFsLeave(slot){
+  const wrap=document.getElementById('simFsWrap-'+slot);
+  if(wrap){
+    wrap.classList.remove('sim-fullscreen');
+    if(wrap._vfHome&&wrap._vfHome.isConnected)wrap._vfHome.insertBefore(wrap,wrap._vfNext&&wrap._vfNext.parentNode===wrap._vfHome?wrap._vfNext:null);
+    else if(wrap.parentNode===document.body)wrap.remove();
+  }
+  document.body.style.overflow='';
+  _simFsFit(slot);
+}
+function toggleSimFullscreen(slot){
+  SIM_FS[slot]=!SIM_FS[slot];
+  if(SIM_FS[slot])_simFsEnter(slot);else _simFsLeave(slot);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['A','B'].forEach(sl=>{if(SIM_FS[sl])toggleSimFullscreen(sl);});});
 function disposeViewer(slot){
   const v=VIEWERS[slot];
   if(!v)return;
@@ -7883,6 +7889,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     (function tick(){VIEWERS[slot].raf=requestAnimationFrame(tick);renderer.render(scene,camera);})();
     /* populate metrics grid and clear caption immediately on first build */
     simRender(slot);
+    if(SIM_FS[slot])setTimeout(()=>_simFsEnter(slot),0);
   }catch(err){console.warn('buildSimViewer error:',err);createNoDataCube(container,slot);}
 }
 function updateSimGrid(slot){simRender(slot);}   /* v449: replaced by simRender */
@@ -8862,6 +8869,7 @@ function caseDetailHTML(c,slot){
             </div>
             <div class="sim2-persub" id="simPerSub-${slot}"></div>
           </div>
+          <button class="sim2-fsbtn" type="button" onclick="toggleSimFullscreen('${slot}')" title="fullscreen (Esc to leave)" aria-label="toggle fullscreen"><svg class="i-on" width="14" height="14" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1 L1 1 L1 4 M7 1 L10 1 L10 4 M1 7 L1 10 L4 10 M10 7 L10 10 L7 10"/></svg><svg class="i-off" width="14" height="14" viewBox="0 0 14 14"><path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
           <div class="sim2-ov sim2-left" id="simMetOv-${slot}"></div>
           <div class="sim2-ov sim2-right" id="simZoneOv-${slot}"></div>
           <div class="sim2-ov sim2-leg" id="simLegOv-${slot}"></div>
@@ -14804,7 +14812,12 @@ initFindStrategies();
     if(!sb||!tr||!sb.offsetWidth)return;
     const vw=window.innerWidth,cs=getComputedStyle(document.body);
     const fw=parseFloat(getComputedStyle(document.body).getPropertyValue('--vf-fw'))||0;
-    const cw=document.body.classList.contains('cs-open')?(document.querySelector('.explorer-grid > .card-window')?document.querySelector('.explorer-grid > .card-window').getBoundingClientRect().width:0):0;
+    /* v451: right edge of whatever window covers the left half (case / bpc window, findSTRATEGIES), measured live */
+    let cw=0;
+    [document.body.classList.contains('cs-open')?document.querySelector('.explorer-grid > .card-window'):null,document.getElementById('fsWin')].forEach(el=>{
+      if(!el||el.classList.contains('fs-hidden'))return;const b=el.getBoundingClientRect();
+      if(b.width>0&&b.height>0&&b.left<vw*0.5&&b.right<vw*0.8)cw=Math.max(cw,b.right-fw);
+    });
     const trL=tr.getBoundingClientRect().left;
     const tlR=tl?tl.getBoundingClientRect().right:0;
     const w=sb.offsetWidth+16;
@@ -14816,6 +14829,11 @@ initFindStrategies();
   window.addEventListener('resize',place);
   if(window.MutationObserver)new MutationObserver(()=>{place();setTimeout(place,260);}).observe(document.body,{attributes:true,attributeFilter:['class','style']});
   [300,900,2000].forEach(t=>setTimeout(place,t));
+  /* v451: follow width changes of the half-screen windows (open animation, resize handle) */
+  if(window.ResizeObserver){const ro=new ResizeObserver(()=>place());
+    const watch=()=>{document.querySelectorAll('.explorer-grid > .card-window, #fsWin').forEach(el=>{if(!el._vfSboxRO){el._vfSboxRO=1;ro.observe(el);}});};
+    watch();setTimeout(watch,1500);setTimeout(watch,4000);}
+  document.addEventListener('transitionend',e=>{if(e.target&&e.target.matches&&e.target.matches('.card-window, #fsWin'))place();},true);
 })();
 </script>
 </body>
