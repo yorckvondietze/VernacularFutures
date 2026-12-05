@@ -1141,7 +1141,7 @@ body.atlas-active:not(.map-fullscreen) .map-col{
   transition:left .22s cubic-bezier(.4,0,.2,1),right .22s cubic-bezier(.4,0,.2,1);
 }
 body.atlas-active.filter-open:not(.map-fullscreen) .map-col{left:calc(20vw + 40px);min-left:calc(260px + 40px);}
-body.atlas-active.cs-open:not(.map-fullscreen) .map-col{right:calc(var(--cs-width, 40vw) + 40px);}
+body.atlas-active.cs-open:not(.map-fullscreen) .map-col{right:calc(var(--cs-width, 50vw) + 40px);}
 body.atlas-active:not(.map-fullscreen) .map-card{
   position:absolute;inset:0;border:none;
 }
@@ -1202,7 +1202,7 @@ body.map-fullscreen .explorer-grid > .card-window{
   z-index:9002;transition:width .22s cubic-bezier(.4,0,.2,1);
 }
 body.map-fullscreen.cs-open .explorer-grid > .card-window{
-  width:var(--cs-width, 40vw)!important;min-width:340px!important;max-width:85vw!important;
+  width:var(--cs-width, 50vw)!important;min-width:340px!important;max-width:85vw!important;
 }
 
 /* Fullscreen: hide header, show floating slider */
@@ -1233,7 +1233,7 @@ body.map-fullscreen .scenario-slider::-moz-range-track{height:11px!important;}
 /* keep the slider centred on the visible map area, not the full
    viewport, as the filter/case-study drawers shift the map's bounds */
 body.map-fullscreen.filter-open .scenario-slider-wrap{left:calc(20vw + 40px);}
-body.map-fullscreen.cs-open .scenario-slider-wrap{right:calc(var(--cs-width, 40vw) + 40px);}
+body.map-fullscreen.cs-open .scenario-slider-wrap{right:calc(var(--cs-width, 50vw) + 40px);}
 body.map-fullscreen .scenario-ticks{display:flex!important;}
 
 body.map-fullscreen .scenario-label{
@@ -1308,7 +1308,7 @@ body.atlas-active:not(.map-fullscreen) .explorer-grid > .card-window{
 }
 body.atlas-active.cs-open .explorer-grid > .card-window{border-left:1px solid var(--line-strong)!important;}
 body.atlas-active.cs-open .explorer-grid > .card-window{
-  width:var(--cs-width, 40vw);min-width:340px;max-width:85vw;
+  width:var(--cs-width, 50vw);min-width:340px;max-width:85vw;
 }
 /* left-edge drag handle to resize the case study drawer horizontally */
 .cs-resize-handle{
@@ -1373,7 +1373,7 @@ body.map-fullscreen .cs-search-row{
 /* search bar sits next to the case study column, slides with it,
    same right-anchor formula as the map titlebar above it */
 body.map-fullscreen.cs-open .cs-search-row{
-  right:calc(var(--cs-width, 40vw) + 52px);
+  right:calc(var(--cs-width, 50vw) + 52px);
 }
 body.map-fullscreen .cs-search-input{
   background:color-mix(in srgb, var(--paper) 92%, transparent);
@@ -1389,7 +1389,7 @@ body.map-fullscreen .map-col{
   transition:left .22s cubic-bezier(.4,0,.2,1),right .22s cubic-bezier(.4,0,.2,1);
 }
 body.map-fullscreen.filter-open .map-col{left:calc(20vw + 40px);}
-body.map-fullscreen.cs-open .map-col{right:calc(var(--cs-width, 40vw) + 40px);}
+body.map-fullscreen.cs-open .map-col{right:calc(var(--cs-width, 50vw) + 40px);}
 body.map-fullscreen .map-card{
   position:absolute;
   top:0;left:0;right:0;bottom:0;
@@ -1411,7 +1411,7 @@ body.map-fullscreen .map-card .card-titlebar{
 /* when the case study drawer is open, slide the map header left so it
    sits just beside the drawer edge instead of underneath it */
 body.map-fullscreen.cs-open .map-card .card-titlebar{
-  right:calc(var(--cs-width, 40vw) + 52px);
+  right:calc(var(--cs-width, 50vw) + 52px);
 }
 body.map-fullscreen #map{
   position:absolute;
@@ -2146,7 +2146,7 @@ body.mobile-mode .fs-pop,body.mobile-mode #fsWin{font-size:12px;}
 .vf-ui,.vf-legend-info{display:none;}
 body.atlas-active:not(.mobile-mode):not(.map-fullscreen){--deck-top:0px;--vf-top:58px;--vf-fw:0px;--vf-cw:0px;}
 body.atlas-active.filter-open:not(.mobile-mode){--vf-fw:max(20vw,260px);}
-body.atlas-active.cs-open:not(.mobile-mode){--vf-cw:clamp(340px,var(--cs-width,40vw),85vw);}
+body.atlas-active.cs-open:not(.mobile-mode){--vf-cw:clamp(340px,var(--cs-width,50vw),85vw);}
 
 /* remove: top bars, header, sidebars, strips, map titlebar, zoom control */
 body.atlas-active:not(.mobile-mode) .chrome-stripe,
@@ -2244,7 +2244,7 @@ body.atlas-active:not(.mobile-mode):not(.map-fullscreen) .explorer-grid > .card-
   z-index:499;}
 body.atlas-active.cs-open:not(.mobile-mode):not(.map-fullscreen) .explorer-grid > .card-window{
   border-left:none!important;border-right:1px solid var(--line-strong)!important;
-  width:clamp(340px,var(--cs-width,40vw),85vw);min-width:0;max-width:none;box-shadow:4px 0 18px rgba(0,0,0,.10);}
+  width:clamp(340px,var(--cs-width,50vw),85vw);min-width:0;max-width:none;box-shadow:4px 0 18px rgba(0,0,0,.10);}
 body.atlas-active:not(.mobile-mode) .cs-resize-handle{left:auto;right:0;}
 body.atlas-active:not(.mobile-mode) .cs-resize-handle::after{left:auto;right:0;}
 body.atlas-active:not(.mobile-mode) .filter-bar{box-shadow:none;}
@@ -2361,6 +2361,71 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 #fsWin .win-controls .c-close{display:none;}
 @media (max-width:900px){#fsWin,#fsWin.fs-full,#fsWin:not(.fs-full){left:0;width:100vw;}}
 .fs-used-ring{pointer-events:none;}
+
+/* v449 simulation tab: big sticky viewport with floating controls, 3 tabs, full table */
+.sim2-vp{position:sticky;top:-20px;z-index:6;height:clamp(300px,50vh,560px);margin:10px 0 0;border:1px solid var(--line);background:linear-gradient(to bottom,var(--paper),var(--paper-dim));}
+.bpcv-panel .sim2-vp{top:0;}
+.sim2-vp .sim2-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0;background:none;}
+.sim2 .sim-pie{margin-top:34px;}
+.sim2 .sim-pie-svg{overflow:visible;}
+.sim2-ov{position:absolute;z-index:3;font-family:var(--mono);font-size:10px;color:var(--ink-soft);pointer-events:none;}
+.sim2-ov button,.sim2-ov input,.sim2-ov .sim2-tip{pointer-events:auto;}
+.sim2-tl{top:10px;left:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:55%;}
+.sim2-name{font-size:13px;font-weight:600;color:var(--ink);line-height:1.25;}
+.sim2-name span{display:block;font-size:9.5px;font-weight:400;color:var(--ink-faint);letter-spacing:.04em;}
+.sim2-btn{font-size:10px!important;padding:3px 8px!important;}
+.sim2-seg{display:inline-flex;border:1px solid var(--line-strong);background:var(--paper);}
+.sim2-seg button{font-family:var(--mono);font-size:10px;line-height:1;padding:5px 9px;border:0;border-right:1px solid var(--line);background:none;color:var(--ink-soft);cursor:pointer;border-radius:0;}
+.sim2-seg button:last-child{border-right:0;}
+.sim2-seg button.on{background:var(--ink);color:var(--paper);}
+.sim2-seg button:disabled{color:var(--ink-faint);opacity:.45;cursor:not-allowed;}
+.sim2-seg.sim2-col{flex-direction:column;}
+.sim2-seg.sim2-col button{border-right:0;border-bottom:1px solid var(--line);text-align:left;}
+.sim2-seg.sim2-col button:last-child{border-bottom:0;}
+.sim2-persub{font-size:9px;color:var(--ink-faint);}
+.sim2-left{left:12px;top:50%;transform:translateY(-50%);}
+.sim2-right{right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.sim2-ovlab{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:3px;}
+.sim2-right .sim2-seg button{text-align:right;}
+.sim2-leg{right:12px;bottom:44px;width:190px;text-align:right;}
+.sim2-leg .bar{height:6px;border:1px solid var(--line);margin:3px 0 2px;}
+.sim2-leg .lab{display:flex;justify-content:space-between;font-size:9px;color:var(--ink-faint);}
+.sim2-bottom{left:12px;right:12px;bottom:8px;display:flex;align-items:center;gap:8px;font-size:9px;color:var(--ink-faint);background:color-mix(in srgb,var(--paper) 80%,transparent);padding:4px 8px;border:1px solid var(--line);}
+.sim2-bottom input[type=range]{flex:1;accent-color:var(--ink);cursor:pointer;}
+.sim2-year{color:var(--ink);font-weight:600;min-width:34px;text-align:right;}
+.sim2-vp .sim-legend-ov{top:auto!important;bottom:48px!important;left:12px!important;}
+.sim2-vp .viewer3d-hint,.sim2-vp .viewer3d-fs-btn{display:none;}
+.sim2-body{margin-top:0!important;}
+.sim2-tabs{display:flex;border-bottom:1px solid var(--line-strong);margin:0 0 12px;}
+.sim2-tabs button{flex:1;font-family:var(--mono);font-size:11px;padding:9px 6px;border:1px solid var(--line);border-bottom:0;margin-right:-1px;background:var(--paper-dim);color:var(--ink-soft);cursor:pointer;border-radius:0;}
+.sim2-tabs button.on{background:var(--paper);color:var(--ink);font-weight:600;position:relative;top:1px;border-color:var(--line-strong);}
+.sim2-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px;font-family:var(--mono);font-size:10px;color:var(--ink-soft);}
+.sim2-head .c{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+.sim2-head .r{align-items:flex-end;text-align:right;margin-left:auto;}
+.sim2-k{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);}
+.sim2-kv{font-size:11px;color:var(--ink);}
+.sim2-kv b{font-size:15px;font-weight:600;}
+.sim2-range{display:flex;align-items:center;gap:5px;}
+.sim2-range input{width:54px;font-family:var(--mono);font-size:11px;padding:4px 5px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);border-radius:0;}
+.sim2-note{font-family:var(--mono);font-size:9.5px;line-height:1.55;color:var(--ink-faint);margin-top:6px;}
+.sim2-note b{color:var(--ink-soft);font-weight:600;}
+.sim2-miss{font-family:var(--mono);font-size:10px;color:var(--ink-faint);border:1px dashed var(--line-strong);padding:10px;margin:8px 0;text-align:center;}
+.sim2-big{display:flex;justify-content:center;gap:42px;margin:14px 0 4px;font-family:var(--mono);text-align:center;}
+.sim2-big .v{font-size:30px;font-weight:600;color:var(--ink);line-height:1.1;}
+.sim2-big .v small{font-size:11px;font-weight:400;color:var(--ink-soft);margin-left:3px;}
+.sim2-big .k{font-size:10px;color:var(--ink-soft);margin-top:2px;}
+.sim2-big .s{font-size:9px;color:var(--ink-faint);}
+.sim2-big .off{opacity:.35;}
+.sim2-vbars{width:100%;height:auto;display:block;font-family:var(--mono);}
+.sim2-tablewrap{margin-top:22px;overflow-x:auto;border-top:1px solid var(--line-strong);padding-top:10px;}
+.sim2-table{border-collapse:collapse;font-family:var(--mono);font-size:9.5px;width:100%;}
+.sim2-table th,.sim2-table td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;}
+.sim2-table th:first-child,.sim2-table td:first-child{text-align:left;position:sticky;left:0;background:var(--paper);z-index:1;}
+.sim2-table thead th{color:var(--ink-soft);font-weight:600;border-bottom:1px solid var(--line-strong);}
+.sim2-table tr.grp td{font-weight:700;color:var(--ink);padding-top:12px;border-bottom:1px solid var(--line-strong);text-transform:uppercase;letter-spacing:.05em;}
+.sim2-table td.na{color:var(--ink-faint);}
+.sim2-table .gcol{background:color-mix(in srgb,var(--paper-dim) 60%,transparent);}
+.sim2-table .cur{box-shadow:inset 0 -2px 0 var(--ink);}
 </style>
 <style>
 .sim-zone-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin-bottom:2px;}
@@ -2430,7 +2495,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v448</span>
+    <span class="vf-version">v449 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2445,7 +2510,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v448</span>
+    <span class="vf-version">v449 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -7030,6 +7095,7 @@ function createNoDataCube(container,slot,label){
     lbl.textContent=label||'simulation not yet run';
     container.appendChild(lbl);
     container.querySelectorAll('.sim-legend-ov').forEach(n=>n.remove());
+    if(typeof simRender==='function')setTimeout(()=>simRender(slot),0);
 
     /* orbit controls, same pattern as regular viewer */
     const radius=22;let az=Math.PI*0.28,pol=Math.PI*0.36,dragging=false,lastX=0,lastY=0;
@@ -7067,7 +7133,321 @@ function createNoDataCube(container,slot,label){
   }
 }
 
+/* ── v449 simulation tab: state, data access, viewport state, graphs, table ───────────────────────────
+   One shared UI state for both slots (compare mode stays aligned); the zone stays per slot (SIM_ZONE).
+   Data: viz JSON zones (all values, bottom -> top) > old full JSON > Excel per-zone columns (reduced view). */
+const SIM_UI={per:'s',tab:'comfort',ash:80,src:'grid',met:'hsp',lo:15,hi:28,tv:'op',ts:'mean'};
+const SIM_CASE={A:null,B:null};
+const SIM_CAM={A:null,B:null};
+const SIM_SCN_LAB={present:'present',ssp585_2050:'2050',ssp585_2080:'2080'};
+const SIM_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+SIM_CMAPS.ach=[[0.94,0.95,0.93],[0.78,0.86,0.90],[0.55,0.72,0.84],[0.30,0.53,0.74],[0.13,0.33,0.58],[0.05,0.17,0.38]];
+function simSet(k,v){
+  if(k==='lo'||k==='hi'){v=Math.round(parseFloat(v)*2)/2;if(!isFinite(v))return;}
+  SIM_UI[k]=v;
+  if(SIM_UI.lo>SIM_UI.hi){const t=SIM_UI.lo;SIM_UI.lo=SIM_UI.hi;SIM_UI.hi=t;}
+  ['A','B'].forEach(sl=>{const V=VIEWERS[sl];if(V&&V._setStep)V._setStep(SIM_STEP[sl]||0);else simRender(sl);});
+}
+function simNearest(step){return step<=2?'present':step<=6?'ssp585_2050':'ssp585_2080';}
+function simRaw(c){
+  if(!c)return null;
+  const out={};let any=false;
+  const vc=SIM_VIZ_CACHE[c.id];
+  if(vc&&(vc.present||vc.ssp585_2050||vc.ssp585_2080)){
+    SCN_KEYS.forEach(s=>{
+      const d=vc[s];if(!d){out[s]=null;return;}
+      let zs=(d.zones||[]).filter(z=>(!z.kind||z.kind==='living')&&(z.tcp!=null||z.t_op_mean!=null));
+      if(!zs.length&&d.metrics&&d.metrics.tcp!=null)zs=[Object.assign({name:(d.meta&&d.meta.top_living)||'zone'},d.metrics)];
+      out[s]=zs.length?{zones:zs,grid:(d.sensor_grid&&d.sensor_grid.cells&&d.sensor_grid.cells.length)?d.sensor_grid:null,meta:d.meta||{},all:d.zones||[]}:null;
+      if(zs.length)any=true;
+    });
+    if(any)return out;
+  }
+  const fj=SIM_CACHE[c.id];
+  if(fj){
+    SCN_KEYS.forEach(s=>{const d=fj[s];const zs=d&&d.zones?d.zones.filter(z=>z.tcp!=null||z.t_op_mean!=null):[];
+      out[s]=zs.length?{zones:zs,grid:null,meta:{warm_season:d.warm_season,warm_months:d.warm_months,validity:d.validity,validity_warm:d.validity_warm,wind_night_warm:d.wind_night_warm}}:null;if(zs.length)any=true;});
+    if(any)return out;
+  }
+  const z=c.sim&&c.sim.z;if(!z)return null;
+  SCN_KEYS.forEach((s,i)=>{
+    const n=Math.max(...['tcp','hsp','csp','top'].map(k=>(z[k]&&z[k][i]?z[k][i].length:0)));
+    if(!n){out[s]=null;return;}any=true;
+    const g=(k,j)=>z[k]&&z[k][i]&&z[k][i][j]!=null?z[k][i][j]:null;const zs=[];
+    for(let j=0;j<n;j++)zs.push({name:'living_'+String(j+1).padStart(2,'0'),tcp:g('tcp',j),hsp:g('hsp',j),csp:g('csp',j),
+      t_op_mean:g('top',j),t_op_mean_warm:g('topW',j),h28:g('h28',j),kh28:g('kh28',j),h28_warm:g('h28w',j),kh28_warm:g('kh28w',j),nhr:g('nhr',j)});
+    out[s]={zones:zs,grid:null,meta:{validity:c.sim.validity?c.sim.validity[i]:null},excel:true};
+  });
+  return any?out:null;
+}
+function simSel(slot,R){
+  const first=R&&SCN_KEYS.map(s=>R[s]).find(x=>x&&x.zones&&x.zones.length);
+  const names=first?first.zones.map(z=>z.name):[];const n=names.length;
+  let i=SIM_ZONE[slot];if(i==null||i>=n)i=n-1;
+  const g=R&&SCN_KEYS.map(s=>R[s]&&R[s].grid).find(Boolean);
+  return{i,n,names,name:n?names[i]:null,gridName:g?g.zone:null,isGridZone:!!g&&n>0&&names[i]===g.zone};
+}
+function simZoneOf(sc,sel){
+  if(!sc||!sc.zones||!sc.zones.length)return null;
+  return sc.zones.find(z=>z.name===sel.name)||sc.zones[Math.min(sel.i,sc.zones.length-1)];
+}
+function simInterpVals(v,step){
+  const t=step/8;let lo,hi,f;
+  if(t<=0.5){lo=v[0];hi=v[1];f=t*2;}else{lo=v[1];hi=v[2];f=(t-0.5)*2;}
+  if(f<1e-9)return lo;if(f>1-1e-9)return hi;
+  if(lo==null||hi==null)return null;return lo+f*(hi-lo);
+}
+function simAt(slot,step,fn){
+  const R=simRaw(SIM_CASE[slot]);if(!R)return null;const sel=simSel(slot,R);
+  return simInterpVals(SCN_KEYS.map(s=>{const sc=R[s];if(!sc)return null;const v=fn(sc,simZoneOf(sc,sel),sel);return(v!=null&&isFinite(v))?+v:null;}),step);
+}
+function simCK(base,U){U=U||SIM_UI;return base+(U.ash===90?'90':'')+(U.per==='s'?'_s':'');}
+function simUseGrid(sc,sel){return SIM_UI.src==='grid'&&sel&&sel.isGridZone&&sc&&sc.grid;}
+function simComfortVal(sc,z,sel,met){
+  const k=simCK(met);
+  if(simUseGrid(sc,sel)){const a=sc.grid.avg||{};return a[k]!=null?a[k]:null;}
+  return z?z[k]:null;
+}
+function simTKey(U){
+  U=U||SIM_UI;const w=U.per==='s';
+  if(U.tv==='op')return 't_op_'+U.ts+(w?'_warm':'');
+  return U.ts==='mean'?(w?'t_air_mean_warm':'t_air_mean_year'):(w?'t_air_peak_warm':'t_air_peak');
+}
+function simTempVal(sc,z,sel,key){
+  const k=key||simTKey();
+  if(SIM_UI.tv==='op'&&simUseGrid(sc,sel)){const a=sc.grid.avg||{};return a[k]!=null?a[k]:null;}
+  return z?z[k]:null;
+}
+/* hours below / inside / above [lo, hi) from a 0.5 K histogram */
+function simHistRange(h,which,lo,hi){
+  if(!h||!h[which]||!h[which].length)return null;
+  let b=0,i=0,a=0;
+  h[which].forEach((n,k)=>{const e=h.t0+k*h.w;if(e+h.w<=lo+1e-9)b+=n;else if(e>=hi-1e-9)a+=n;else i+=n;});
+  const t=b+i+a;return t?{below:b,inside:i,above:a,total:t}:null;
+}
+function simRangeOf(sc,z,sel,tv,per){
+  const which=(tv==='op'?'op':'air')+(per==='s'?'_s':'_y');
+  const h=(tv==='op'&&simUseGrid(sc,sel))?sc.grid.hist:(z&&z.hist);
+  return simHistRange(h,which,SIM_UI.lo,SIM_UI.hi);
+}
+/* what the viewport shows: colour scale, value, grid values (nearest snapshot) */
+function simVPState(slot,step){
+  const c=SIM_CASE[slot],R=simRaw(c);if(!R)return null;
+  const sel=simSel(slot,R),U=SIM_UI,near=simNearest(step);
+  const sc=R[near];const st={R,sel,near,sc,tab:U.tab,per:U.per==='s'?'summer':'year'};
+  if(U.tab==='comfort'){
+    const met=U.met,k=simCK(met);
+    st.cmap=met;st.norm=v=>v==null?0.5:Math.max(0,Math.min(1,met==='tcp'?v/100:v/60));
+    st.range=met==='tcp'?['0 %','100 %']:['0 %','60 % +'];
+    st.label=`${met.toUpperCase()}, ${st.per}, ASHRAE 55 ${U.ash} %`;
+    st.val=simAt(slot,step,(s,z,se)=>simComfortVal(s,z,se,met));
+    if(simUseGrid(sc,sel)){
+      const g=sc.grid,arr=g.fields&&g.fields[k]?g.fields[k]:(k===met?g.cells.map(q=>q[met]):null);
+      if(arr){st.grid=g;st.arr=arr;}else st.gridMissing=true;
+    }
+  }else if(U.tab==='temp'){
+    const k=simTKey();st.cmap='t_op';st.norm=v=>v==null?0.5:Math.max(0,Math.min(1,(v-10)/30));st.range=['10 °C','40 °C'];
+    st.label=`${U.tv==='op'?'T_op':'T_air'} ${U.ts}, ${st.per}`;
+    st.val=simAt(slot,step,(s,z,se)=>simTempVal(s,z,se));
+    if(U.tv==='op'&&simUseGrid(sc,sel)){const g=sc.grid;if(g.fields&&g.fields[k]){st.grid=g;st.arr=g.fields[k];}else st.gridMissing=true;}
+  }else{
+    const k=U.per==='s'?'ach_night_mean_warm':'ach_mean_year';
+    st.cmap='ach';st.norm=v=>v==null?0.5:Math.max(0,Math.min(1,v/8));st.range=['0 ACH','8 ACH +'];
+    st.label=U.per==='s'?'air changes per hour, warm-season nights':'air changes per hour, year mean';
+    st.val=simAt(slot,step,(s,z)=>z?z[k]:null);
+    st.wind=sc&&sc.meta&&sc.meta.wind_night_warm;
+  }
+  st.src=st.grid?`grid, ${st.grid.cells.length} sensors (Radiance + EnergyPlus)`:`zone ${sel.name||''} (EnergyPlus)`;
+  return st;
+}
+const _f=(v,d=1)=>v!=null&&isFinite(v)?(+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):null;
+function simSegHTML(key,opts,cur,col,disabledFn){
+  return `<div class="sim2-seg${col?' sim2-col':''}">${opts.map(([v,l,t])=>{const dis=disabledFn&&disabledFn(v);
+    return `<button class="${String(cur)===String(v)&&!dis?'on':''}" ${dis?'disabled':''} ${t?`title="${t}"`:''} onclick="simSet('${key}',${typeof v==='number'?v:`'${v}'`})">${l}</button>`;}).join('')}</div>`;
+}
+function simOverlays(slot,R,sel,st){
+  const c=SIM_CASE[slot];
+  const per=document.getElementById('simPer-'+slot);
+  if(per)per.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.per===SIM_UI.per));
+  const sc0=R&&SCN_KEYS.map(s=>R[s]).find(Boolean),meta=(sc0&&sc0.meta)||{};
+  const ps=document.getElementById('simPerSub-'+slot);
+  if(ps)ps.textContent=SIM_UI.per==='s'?`warm season ${meta.warm_season||''} (3 warmest months of the present-day file, kept for 2050 / 2080)`:'whole year, 8760 h';
+  /* zones on the right, top -> bottom; living zones clickable */
+  const zo=document.getElementById('simZoneOv-'+slot);
+  if(zo){
+    if(!R||!sel.n){zo.innerHTML='';}
+    else{
+      const all=(sc0&&sc0.all&&sc0.all.length)?sc0.all:sel.names.map(n=>({name:n,kind:'living'}));
+      const items=all.slice().reverse().map(z=>{
+        const li=z.kind==='living'||!z.kind?sel.names.indexOf(z.name):-1;
+        const g=sel.gridName&&z.name===sel.gridName?' · grid':'';
+        return li>=0?`<button class="${li===sel.i?'on':''}" onclick="setSimZone('${slot}',${li})">${z.name}${g}</button>`
+                    :`<button disabled title="not simulated as a living zone">${z.name}</button>`;
+      }).join('');
+      zo.innerHTML=`<div class="sim2-ovlab">zones</div><div class="sim2-seg sim2-col">${items}</div>`;
+    }
+  }
+  const mo=document.getElementById('simMetOv-'+slot);
+  if(mo)mo.innerHTML=SIM_UI.tab==='comfort'&&R?`<div class="sim2-ovlab">show</div>`+simSegHTML('met',[['tcp','TCP','thermal comfort percent'],['hsp','HSP','heat stress percent'],['csp','CSP','cold stress percent']],SIM_UI.met,true):'';
+  const lo=document.getElementById('simLegOv-'+slot);
+  if(lo){
+    if(!st){lo.innerHTML='';return;}
+    const grad=cmapToGradient(SIM_CMAPS[st.cmap]||SIM_CMAPS.t_op);
+    lo.innerHTML=`<div>${st.label}</div><div class="bar" style="background:${grad}"></div><div class="lab"><span>${st.range[0]}</span><span>${st.range[1]}</span></div><div style="font-size:9px;color:var(--ink-faint)">${st.src}${st.gridMissing?'<br>grid: no values for this option in the data, zone shown':''}${st.tab!=='vent'&&st.val!=null?'<br>'+(st.grid?'grid avg ':'value ')+_f(st.val,1)+(st.tab==='temp'?' °C':' %'):''}${st.tab==='vent'&&st.val!=null?'<br>'+_f(st.val,2)+' ACH':''}</div>`;
+  }
+}
+function simCompareLine(slot,step,R,sel,fn,unit,d){
+  /* zone vs grid side by side when the grid exists on this zone */
+  if(!sel.isGridZone)return '';
+  const src=SIM_UI.src;
+  SIM_UI.src='zone';const zv=simAt(slot,step,fn);
+  SIM_UI.src='grid';const gv=simAt(slot,step,fn);
+  SIM_UI.src=src;
+  if(zv==null&&gv==null)return '';
+  return `<div class="sim2-note">compare: zone (EnergyPlus) <b>${_f(zv,d)??'–'}${unit}</b> · grid avg (Radiance + EnergyPlus) <b>${_f(gv,d)??'–'}${unit}</b></div>`;
+}
+function simRender(slot){
+  const el=document.getElementById('simGrid-'+slot);if(!el)return;
+  const c=SIM_CASE[slot],R=simRaw(c),U=SIM_UI,step=SIM_STEP[slot]||0;
+  document.querySelectorAll('#simTabs-'+slot+' button').forEach(b=>b.classList.toggle('on',b.dataset.t===U.tab));
+  const tb=document.getElementById('simTable-'+slot);
+  if(!R){el.innerHTML='<div class="sim2-miss">no simulation results for this case yet</div>';if(tb)tb.innerHTML='';simOverlays(slot,null,{n:0},null);return;}
+  const sel=simSel(slot,R),near=simNearest(step),sc=R[near];
+  const st=simVPState(slot,step);
+  simOverlays(slot,R,sel,st);
+  const per=U.per==='s',perTxt=per?'summer':'year';
+  const anySc=SCN_KEYS.map(s=>R[s]).find(Boolean)||{},meta=(sc&&sc.meta)||anySc.meta||{};
+  const miss=t=>`<div class="sim2-miss">${t||'not in this data yet: needs the new simulation outputs (rerun 5a and 5b)'}</div>`;
+  const gridDis=()=>!sel.isGridZone;
+  const srcSeg=(dis)=>simSegHTML('src',[['zone','zone (EnergyPlus)'],['grid','grid avg (EnergyPlus + Radiance)']],(simUseGrid(sc||anySc,sel)&&!dis)?'grid':'zone',false,v=>v==='grid'&&(gridDis()||dis));
+  let html='';
+  if(U.tab==='comfort'){
+    const tot=per?(simAt(slot,step,(s,z)=>z&&z.warm_hours)):8760;
+    const v={};['tcp','hsp','csp'].forEach(m=>v[m]=simAt(slot,step,(s,z,se)=>simComfortVal(s,z,se,m)));
+    const vk=per?'validity_warm':'validity';
+    const vb=simAt(slot,step,s=>s.meta&&s.meta[vk]?s.meta[vk].below_10:null),va=simAt(slot,step,s=>s.meta&&s.meta[vk]?s.meta[vk].above_33p5:null);
+    html+=`<div class="sim2-head"><div class="c"><div class="sim2-k">ASHRAE 55 adaptive</div>${simSegHTML('ash',[[80,'80 %'],[90,'90 %']],U.ash)}${srcSeg(false)}</div>
+      <div class="c r"><div class="sim2-k">adaptive model range, ${perTxt} ${typeof arShowCite==='function'?`<button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'ashrae55')" style="font-size:8px">ⓘ</button>`:''}</div>
+      <div class="sim2-kv"><b>${vb!=null?Math.round(vb):'–'}</b> h below 10 °C · <b>${va!=null?Math.round(va):'–'}</b> h above 33.5 °C</div>
+      <div class="sim2-note" style="margin:0">prevailing outdoor temperature outside 10-33.5 °C (clamped to the range)</div></div></div>`;
+    if(v.tcp==null&&v.hsp==null)html+=miss();
+    else{
+      const h=x=>x!=null&&tot?Math.round(x*tot/100):null;
+      html+=`<div class="sim-pie">${simPieSVG(slot,[{k:'tcp',n1:'Thermal Comfort',n2:'Percent',pct:v.tcp,h:h(v.tcp)},{k:'hsp',n1:'Heat Stress',n2:'Percent',pct:v.hsp,h:h(v.hsp)},{k:'csp',n1:'Cold Stress',n2:'Percent',pct:v.csp,h:h(v.csp)}]).replace(/ h\/y</g,' h<')}</div>`;
+      html+=simCompareLine(slot,step,R,sel,(s,z,se)=>simComfortVal(s,z,se,U.met),' % '+U.met.toUpperCase(),1);
+    }
+    const useG=simUseGrid(sc||anySc,sel);
+    html+=`<div class="sim2-note"><b>${useG?`grid average, ${(sc||anySc).grid.cells.length} sensors on ${sel.name}, 0.8 m above the floor`:`${sel.name||'zone'}, EnergyPlus zone operative temperature`}</b>, % of the ${per?`warm season (${tot!=null?Math.round(tot):'–'} h)`:'year (8760 h)'}.
+      TCP inside the ASHRAE 55-2020 adaptive band (${U.ash===90?'90 %: ±2.5 K':'80 %: ±3.5 K'}), HSP above, CSP below. Prevailing temperature = monthly mean outdoor temperature, clamped to 10-33.5 °C.${useG?' Grid: Radiance mean radiant temperature (sun included) with EnergyPlus air temperature; the recipe uses City terrain for wind.':''}</div>`;
+    const t0=simAt(slot,step,(s,z)=>z&&z.t_op_mean);
+    if((t0!=null&&t0>29)||(va!=null&&va>0))html+=`<div class="sim-ashrae-warn" style="margin-top:10px"><b>Watch out with the TCP values here.</b> ASHRAE 55 defines the adaptive model only for prevailing outdoor temperatures of 10-33.5 °C. Hours outside are clamped, so in very hot climates the band stays lower than the outdoor conditions would suggest and HSP is still somewhat underestimated. Look at the Temperature tab for a second view.</div>`;
+  }else if(U.tab==='temp'){
+    const opMode=U.tv==='op';
+    const r=k=>simAt(slot,step,(s,z,se)=>{const q=simRangeOf(s,z,se,U.tv,U.per);return q?100*q[k]/q.total:null;});
+    const pin=r('inside'),pab=r('above'),pbe=r('below');
+    const tot=simAt(slot,step,(s,z,se)=>{const q=simRangeOf(s,z,se,U.tv,U.per);return q?q.total:null;});
+    const kb=U.tv==='op'?'t_op_':'t_air_';
+    const mk=per?(opMode?'t_op_mean_warm':'t_air_mean_warm'):(opMode?'t_op_mean':'t_air_mean_year');
+    const pk=per?kb+'peak_warm':kb+'peak';
+    const mean=simAt(slot,step,(s,z,se)=>simTempVal(s,z,se,mk)),peak=simAt(slot,step,(s,z,se)=>simTempVal(s,z,se,pk));
+    html+=`<div class="sim2-head"><div class="c"><div class="sim2-k">range</div>
+        <div class="sim2-range"><input type="number" step="0.5" value="${U.lo}" onchange="simSet('lo',this.value)"><span>to</span><input type="number" step="0.5" value="${U.hi}" onchange="simSet('hi',this.value)"><span>°C</span></div>
+        ${srcSeg(!opMode)}</div>
+      <div class="c r">${simSegHTML('tv',[['op','T_op'],['air','T_air']],U.tv)}<div class="sim2-k" style="margin-top:2px">value in the viewport</div>${simSegHTML('ts',[['mean','mean'],['peak','peak']],U.ts)}</div></div>`;
+    if(pin==null)html+=miss();
+    else{
+      const h=x=>x!=null&&tot?Math.round(x*tot/100):null;
+      html+=`<div class="sim-pie">${simPieSVG(slot,[{k:'tcp',n1:'Inside',n2:`${U.lo}-${U.hi} °C`,pct:pin,h:h(pin)},{k:'hsp',n1:'Above',n2:`${U.hi} °C`,pct:pab,h:h(pab)},{k:'csp',n1:'Below',n2:`${U.lo} °C`,pct:pbe,h:h(pbe)}]).replace(/ h\/y</g,' h<')}</div>`;
+    }
+    const h28=opMode?simAt(slot,step,(s,z)=>z&&z[per?'h28_warm':'h28']):null,kh=opMode?simAt(slot,step,(s,z)=>z&&z[per?'kh28_warm':'kh28']):null;
+    html+=`<div class="sim-pie-kh"><span>mean</span><b>${_f(mean)??'–'}</b><span>°C · peak</span><b>${_f(peak)??'–'}</b><span>°C (${perTxt})</span></div>`;
+    if(opMode&&(h28!=null||kh!=null))html+=`<div class="sim2-note" style="text-align:center">zone: ${h28!=null?Math.round(h28):'–'} h above 28 °C · ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;
+    if(opMode)html+=simCompareLine(slot,step,R,sel,(s,z,se)=>simTempVal(s,z,se,mk),' °C mean',1);
+    const useG=opMode&&simUseGrid(sc||anySc,sel);
+    html+=`<div class="sim2-note"><b>${useG?'grid-mean T_op (Radiance + EnergyPlus)':(opMode?'zone operative temperature (EnergyPlus)':'zone air temperature (EnergyPlus)')}</b>, hours of the ${per?'warm season':'year'} below, inside and above the range you set (0.5 K steps). T_op = mean of air and mean radiant temperature, T_air = air only.${!opMode?' The grid has no air temperature of its own (same as the zone).':''}</div>`;
+  }else{
+    const months=per?((meta.warm_months&&meta.warm_months.length)?meta.warm_months.map(m=>m-1):[]):[...Array(12).keys()];
+    const g=months.map(m=>simAt(slot,step,(s,z)=>z&&z.vent_gain_m?z.vent_gain_m[m]:null));
+    const l=months.map(m=>simAt(slot,step,(s,z)=>z&&z.vent_loss_m?z.vent_loss_m[m]:null));
+    const nhr=simAt(slot,step,(s,z)=>z&&z.nhr);
+    const ach=simAt(slot,step,(s,z)=>z&&z[per?'ach_night_mean_warm':'ach_mean_year']);
+    const achW=simAt(slot,step,(s,z)=>z&&z.ach_mean_warm);
+    html+=`<div class="sim2-head"><div class="c"><div class="sim2-k">ventilation heat exchange, ${perTxt}, kWh per month</div></div><div class="c r"><div class="sim2-k">${sel.name||''} (EnergyPlus)</div></div></div>`;
+    if(!months.length||g.every(x=>x==null)){
+      const yl=simAt(slot,step,(s,z)=>z&&z.vent_loss_kwh),yg=simAt(slot,step,(s,z)=>z&&z.vent_gain_kwh);
+      html+=miss(`monthly values not in this data yet (rerun 5a). Year: loss ${yl!=null?Math.round(yl):'–'} kWh · gain ${yg!=null?Math.round(yg):'–'} kWh`);
+    }else{
+      const mx=Math.max(1,...g.map(x=>x||0),...l.map(x=>x||0));
+      const W=640,rowH=months.length>6?22:34,top=22,H=top+rowH*months.length+8,cx=W/2,half=W/2-70;
+      let sv=`<svg class="sim2-vbars" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+      sv+=`<text x="${cx-8}" y="12" text-anchor="end" font-size="10" fill="${SIM_PIE_COL.csp}">◂ heat loss (removed from the zone)</text><text x="${cx+8}" y="12" font-size="10" fill="${SIM_PIE_COL.hsp}">heat gain (added to the zone) ▸</text>`;
+      months.forEach((m,i)=>{
+        const y=top+i*rowH,bh=rowH*0.55,yy=y+(rowH-bh)/2,lw=(l[i]||0)/mx*half,gw=(g[i]||0)/mx*half;
+        sv+=`<text x="4" y="${y+rowH/2+3}" font-size="10" fill="var(--ink-soft)">${SIM_MON[m]}</text>`;
+        sv+=`<rect x="${cx-lw}" y="${yy}" width="${lw}" height="${bh}" fill="${SIM_PIE_COL.csp}" fill-opacity=".55"><title>${SIM_MON[m]} loss ${_f(l[i],0)} kWh</title></rect>`;
+        sv+=`<rect x="${cx}" y="${yy}" width="${gw}" height="${bh}" fill="${SIM_PIE_COL.hsp}" fill-opacity=".55"><title>${SIM_MON[m]} gain ${_f(g[i],0)} kWh</title></rect>`;
+        if(l[i]!=null)sv+=`<text x="${cx-lw-4}" y="${y+rowH/2+3}" text-anchor="end" font-size="9" fill="var(--ink-faint)">${_f(l[i],0)}</text>`;
+        if(g[i]!=null)sv+=`<text x="${cx+gw+4}" y="${y+rowH/2+3}" font-size="9" fill="var(--ink-faint)">${_f(g[i],0)}</text>`;
+      });
+      sv+=`<line x1="${cx}" y1="${top-4}" x2="${cx}" y2="${H-4}" stroke="var(--ink)" stroke-width="0.7"/></svg>`;
+      html+=sv;
+    }
+    html+=`<div class="sim2-big"><div class="${per?'':'off'}"><div class="v">${per?(_f(nhr,2)??'–'):'–'}<small>kWh/m²</small></div><div class="k">NHR, night heat removed</div><div class="s">${per?'warm-season nights 20-07 h':'warm-season value only'}</div></div>
+      <div><div class="v">${_f(ach,2)??'–'}<small>1/h</small></div><div class="k">ACH, air changes per hour</div><div class="s">${per?`mean of warm-season nights${achW!=null?' · day + night '+_f(achW,2):''}`:'mean of the whole year'}</div></div></div>`;
+    const w=(sc&&sc.meta&&sc.meta.wind_night_warm)||null;
+    html+=`<div class="sim2-note"><b>NHR</b>: ventilation heat loss minus gain during warm-season nights (20-07 h), per m² floor: how much heat the night air takes out. <b>ACH</b>: ventilation volume flow / zone volume (windows + infiltration as modelled). Loss and gain: EnergyPlus zone ventilation sensible heat, all hours.
+      <br><b>Viewport arrows are schematic</b>: EnergyPlus gives ventilation per zone, not per window. Arrows go in on the windward and out on the leeward operable windows, sized by opening area, for the prevailing wind of the warm-season nights${w&&w.sector?` (${w.sector}, ${w.speed} m/s, ${w.share_pct} % of the night hours, calm ${w.calm_pct} %, ${SIM_SCN_LAB[near]} file)`:' (not in this data yet: rerun 5a)'}. Zone colour = ACH.</div>`;
+  }
+  el.innerHTML=html;
+  if(tb)tb.innerHTML=simTableHTML(slot,R,sel,near);
+}
+function simTableHTML(slot,R,sel,near){
+  const U=SIM_UI,cols=[];
+  SCN_KEYS.forEach(s=>{const sc=R[s];if(!sc)return;(sc.zones||[]).forEach(z=>cols.push({s,z,sc}));if(sc.grid&&sc.grid.avg)cols.push({s,sc,grid:sc.grid});});
+  if(!cols.length)return '';
+  const grp={};cols.forEach(c=>grp[c.s]=(grp[c.s]||0)+1);
+  const zv=(k)=>(c)=>c.grid?null:(c.z?c.z[k]:null);
+  const gv=(k)=>(c)=>c.grid?(c.grid.avg?c.grid.avg[k]:null):(c.z?c.z[k]:null);
+  const sv=(f)=>(c)=>f(c.sc.meta||{});
+  const rng=(tv,per,part)=>(c)=>{
+    const which=(tv==='op'?'op':'air')+(per==='s'?'_s':'_y');
+    const h=c.grid?(tv==='op'?c.grid.hist:null):(c.z&&c.z.hist);const q=simHistRange(h,which,U.lo,U.hi);
+    return q?100*q[part]/q.total:null;};
+  const G={comfort:['Thermal comfort',[]],temp:['Temperature',[]],vent:['Ventilation',[]],ctx:['Context',[]]};
+  ['tcp','hsp','csp'].forEach(m=>[80,90].forEach(a=>['y','s'].forEach(p=>{
+    G.comfort[1].push([`${m.toUpperCase()} · ${a} % · ${p==='s'?'summer':'year'}`,'%',gv(m+(a===90?'90':'')+(p==='s'?'_s':'')),1]);})));
+  [['T_op mean · year','t_op_mean'],['T_op mean · summer','t_op_mean_warm'],['T_op peak · year','t_op_peak'],['T_op peak · summer','t_op_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',gv(k),1]));
+  [['T_air mean · year','t_air_mean_year'],['T_air mean · summer','t_air_mean_warm'],['T_air peak · year','t_air_peak'],['T_air peak · summer','t_air_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',zv(k),1]));
+  [['hours above 28 °C · year','h28','h'],['hours above 28 °C · summer','h28_warm','h'],['Kh above 28 °C · year','kh28','Kh'],['Kh above 28 °C · summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
+  ['op','air'].forEach(tv=>['y','s'].forEach(p=>['inside','above','below'].forEach(part=>
+    G.temp[1].push([`${tv==='op'?'T_op':'T_air'} ${part} ${U.lo}-${U.hi} °C · ${p==='s'?'summer':'year'}`,'%',rng(tv,p,part),1]))));
+  [['NHR · summer nights','nhr','kWh/m²',2],['ACH · summer nights','ach_night_mean_warm','1/h',2],['ACH · summer (day + night)','ach_mean_warm','1/h',2],['ACH · year','ach_mean_year','1/h',2],
+   ['ventilation loss · year','vent_loss_kwh','kWh',0],['ventilation gain · year','vent_gain_kwh','kWh',0]].forEach(([l,k,u,d])=>G.vent[1].push([l,u,zv(k),d]));
+  SIM_MON.forEach((mn,m)=>G.vent[1].push([`ventilation loss · ${mn}`,'kWh',c=>c.z&&c.z.vent_loss_m?c.z.vent_loss_m[m]:null,0]));
+  SIM_MON.forEach((mn,m)=>G.vent[1].push([`ventilation gain · ${mn}`,'kWh',c=>c.z&&c.z.vent_gain_m?c.z.vent_gain_m[m]:null,0]));
+  G.ctx[1].push(['floor area','m²',zv('floor_area'),1],['volume','m³',zv('volume'),1],['warm-season hours','h',zv('warm_hours'),0],
+    ['warm season','',sv(m=>m.warm_season||null),null],
+    ['prevailing < 10 °C · year','h',sv(m=>m.validity?m.validity.below_10:null),0],['prevailing > 33.5 °C · year','h',sv(m=>m.validity?m.validity.above_33p5:null),0],
+    ['prevailing < 10 °C · summer','h',sv(m=>m.validity_warm?m.validity_warm.below_10:null),0],['prevailing > 33.5 °C · summer','h',sv(m=>m.validity_warm?m.validity_warm.above_33p5:null),0],
+    ['night wind summer · sector','',sv(m=>m.wind_night_warm&&m.wind_night_warm.sector||null),null],['night wind summer · speed','m/s',sv(m=>m.wind_night_warm?m.wind_night_warm.speed:null),1],
+    ['night wind summer · share','%',sv(m=>m.wind_night_warm?m.wind_night_warm.share_pct:null),1],['night wind summer · calm','%',sv(m=>m.wind_night_warm?m.wind_night_warm.calm_pct:null),1]);
+  const order=[U.tab,...['comfort','temp','vent'].filter(k=>k!==U.tab),'ctx'];
+  let h=`<div class="sim2-k" style="margin-bottom:6px">all values, all zones and climates (present / 2050 / 2080, SSP5-8.5). Grid columns: Radiance grid average on ${sel.gridName||'the grid zone'}.</div><table class="sim2-table"><thead><tr><th></th><th></th>`;
+  SCN_KEYS.forEach(s=>{if(grp[s])h+=`<th colspan="${grp[s]}" class="${s===near?'cur':''}" style="text-align:center">${SIM_SCN_LAB[s]}</th>`;});
+  h+=`</tr><tr><th>value</th><th>unit</th>${cols.map(c=>`<th class="${c.grid?'gcol':''}">${c.grid?'grid avg':c.z.name}</th>`).join('')}</tr></thead><tbody>`;
+  order.forEach(k=>{
+    const [title,rows]=G[k];h+=`<tr class="grp"><td colspan="${cols.length+2}">${title}</td></tr>`;
+    rows.forEach(([lab,u,fn,d])=>{
+      h+=`<tr><td>${lab}</td><td class="na">${u}</td>`+cols.map(c=>{let v=null;try{v=fn(c);}catch(e){}
+        const txt=v==null?'–':(typeof v==='number'?(_f(v,d==null?1:d)):String(v));
+        return `<td class="${v==null?'na':''} ${c.grid?'gcol':''}">${txt}</td>`;}).join('')+'</tr>';
+    });
+  });
+  return h+'</tbody></table>';
+}
+
 function buildSimViewer(container,c,simDataOrVizCache,slot){
+  SIM_CASE[slot]=c;
   /* Accepts either:
      - vizCache {present:{building,apertures,metrics,sensor_grid}, ssp585_2050:..., ssp585_2080:...}
      - old simData {present:{tcp,hsp_hours,...}, ssp585_2050:..., ssp585_2080:...}
@@ -7193,13 +7573,14 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     const WIN_COLOR=0x00CC22;
     const OPEN_COL3={opening_w:0x00CC22,opening_fixed:0x3C78D8,opening_open:0xF0A030};
     const _typesSeen=new Set();
+    const _apReg=[];
     _aps.forEach(ap=>{
       const _wc=OPEN_COL3[ap.type]||WIN_COLOR;if(ap.type)_typesSeen.add(ap.type);
       if(!ap.p0||!ap.p1||!ap.p2||!ap.p3)return;
       const pts=[ap.p0,ap.p1,ap.p2,ap.p3,ap.p0].map(([x,y,z])=>new THREE.Vector3(x,z,-y));
       /* outline */
-      const winMat=new THREE.LineBasicMaterial({color:_wc,opacity:1,transparent:false});
-      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),winMat));
+      const winMat=new THREE.LineBasicMaterial({color:_wc,opacity:1,transparent:true});
+      const _ol=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),winMat);group.add(_ol);
       /* filled face two triangles so it renders as a solid quad */
       const [p0,p1,p2,p3]=pts;
       const fGeo=new THREE.BufferGeometry();
@@ -7209,7 +7590,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       ]);
       fGeo.setAttribute('position',new THREE.BufferAttribute(verts,3));
       const fMat=new THREE.MeshBasicMaterial({color:_wc,transparent:true,opacity:ap.type==='opening_open'?0.35:0.22,side:THREE.DoubleSide});
-      group.add(new THREE.Mesh(fGeo,fMat));
+      const _fm=new THREE.Mesh(fGeo,fMat);group.add(_fm);_apReg.push({fm:_fm,ol:_ol,ap,op0:fMat.opacity});
     });
     /* shutters: wood surfaces floating in front of the windows */
     const _shs=(_vizBld&&_vizBld.shutters)||[];
@@ -7296,58 +7677,94 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       x.font=(bold?'bold ':'')+'24px monospace';x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,24);
       return new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
     }
+    let arrowGroup=null;
+    function _disposeGroup(g){g.traverse(m=>{m.geometry&&m.geometry.dispose();if(m.material){m.material.map&&m.material.map.dispose();m.material.dispose();}});}
+    function _arrow(a,b,col,op){
+      const g=new THREE.Group(),d=new THREE.Vector3().subVectors(b,a),L=d.length();if(L<1e-6)return g;d.normalize();
+      const hl=Math.min(L*0.35,0.25+L*0.18),r=hl*0.38;
+      const mat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op||0.9,depthTest:false});
+      const shaft=new THREE.Mesh(new THREE.CylinderGeometry(r*0.28,r*0.28,L-hl,6),mat);
+      shaft.position.copy(a).addScaledVector(d,(L-hl)/2);shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);g.add(shaft);
+      const head=new THREE.Mesh(new THREE.ConeGeometry(r,hl,10),mat.clone());
+      head.position.copy(b).addScaledVector(d,-hl/2);head.quaternion.copy(shaft.quaternion);g.add(head);
+      g.renderOrder=5;return g;
+    }
+    function _valLabel(txt){
+      const cv=document.createElement('canvas');cv.width=256;cv.height=48;const x=cv.getContext('2d');
+      x.font='bold 22px monospace';const w=Math.min(250,x.measureText(txt).width+18);
+      x.fillStyle=dark?'rgba(24,24,26,.88)':'rgba(255,255,255,.9)';x.fillRect(128-w/2,6,w,36);
+      x.strokeStyle=dark?'#ddd':'#222';x.lineWidth=1.5;x.strokeRect(128-w/2,6,w,36);
+      x.fillStyle=dark?'#fff':'#111';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,25);
+      return new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+    }
     function updateScene(step){
-      if(floorMesh){if(floorMesh.isGroup){floorMesh.traverse(m=>{m.geometry&&m.geometry.dispose();m.material&&m.material.dispose();});group.remove(floorMesh);}else{group.remove(floorMesh);floorMesh.geometry&&floorMesh.geometry.dispose();floorMesh.material&&floorMesh.material.dispose();}floorMesh=null;}
+      if(floorMesh){_disposeGroup(floorMesh);group.remove(floorMesh);floorMesh=null;}
       while(labelGroup.children.length){const m=labelGroup.children[0];labelGroup.remove(m);m.material&&m.material.map&&m.material.map.dispose();m.material&&m.material.dispose();}
-      const zsel=simZoneSel(simData,slot);
-      /* zone labels at the centre of each zone; selected living zone highlighted */
+      if(arrowGroup){_disposeGroup(arrowGroup);group.remove(arrowGroup);arrowGroup=null;}
+      const st=simVPState(slot,step);const sel=st?st.sel:{name:null};
+      const vent=st&&st.tab==='vent';
+      /* operable windows highlighted in the ventilation tab */
+      _apReg.forEach(r=>{const op=r.ap.type==='opening_w'||r.ap.type==='opening_open';
+        r.fm.material.opacity=vent?(op?0.6:0.04):r.op0;r.ol.material.opacity=vent&&!op?0.2:1;});
       const _sp=Math.max(SW||5,SD||5);
       _vZones.forEach(z=>{
-        const sel=z.kind==='living'&&z.name===zsel.name;
-        const lab=_zoneLabel(z.name,sel?'#C0582F':(z.kind==='living'?(dark?'#ddd':'#333'):'#999'),sel);
-        lab.position.set(pcx,(z.z0+z.z1)/2,-pcy);lab.scale.set(_sp*0.28,_sp*0.28*48/256,1);labelGroup.add(lab);
+        const isSel=z.kind==='living'&&z.name===sel.name;
+        const tl=isSel&&st&&st.tab==='temp'&&st.val!=null;
+        const txt=tl?((SIM_UI.tv==='op'?'T_op ':'T_air ')+st.val.toFixed(1)+' °C'):z.name;
+        const lab=tl?_valLabel(txt):_zoneLabel(txt,isSel?'#C0582F':(z.kind==='living'?(dark?'#ddd':'#333'):'#999'),isSel);
+        const k=tl?1.9:1;lab.position.set(pcx,(z.z0+z.z1)/2,-pcy);lab.scale.set(_sp*0.28*k,_sp*0.28*48/256*k,1);labelGroup.add(lab);
       });
-      const mv=simInterp(simZoneData(simData,slot),step);if(!mv)return;
-      const metric=currentDiagram[slot]||'tcp';
-      const metricVal=metric==='t_op'?mv.t_op:metric==='t_op_warm'?mv.top_w:metric==='hsp'?mv.hsp:metric==='csp'?mv.csp:mv.tcp;
-      const norm=simNorm(metricVal,metric==='t_op_warm'?'t_op':metric);
-      const _zi=_vZones.find(z=>z.name===zsel.name);
+      if(!st)return;
+      const _zi=_vZones.find(z=>z.name===sel.name);
       const fz=(_zi?_zi.z0:bZ)+0.02;
-      /* Radiance grid: only for the TOP living zone (where it was computed) and only TCP / HSP / CSP */
-      const nearest=step<=2?'present':step<=6?'ssp585_2050':'ssp585_2080';
-      const nearData=vizCache&&vizCache[nearest];
-      const grid=nearData&&nearData.sensor_grid;
-      const gridApplies=grid&&grid.cells&&grid.cells.length>0&&zsel.top&&(metric==='tcp'||metric==='hsp'||metric==='csp');
-      if(gridApplies){
-        const res=(grid.res||0.5)*1.01;
-        const nArr=grid.cells.map(c=>metric==='tcp'?(c.n_tcp??c.n):metric==='csp'?(c.n_csp??c.n):c.n);
-        const nMin=Math.min(...nArr),nMax=Math.max(...nArr);
-        const nR=Math.max(nMax-nMin,0.02);
+      if(st.grid&&st.arr){
+        const g=st.grid,res=(g.res||0.5)*1.01;
+        const vals=st.arr.map(v=>v==null?null:+v),ok=vals.filter(v=>v!=null);
+        const mn=Math.min(...ok),mx=Math.max(...ok),rr=Math.max(mx-mn,1e-6);
         const cg=new THREE.Group();cg.isGroup=true;
-        const hasRadiance=grid.method==='radiance_adaptive_comfort_map';
-        grid.cells.forEach(cell=>{
-          const cellN=metric==='tcp'?(cell.n_tcp??cell.n):metric==='csp'?(cell.n_csp??cell.n):cell.n;
-          const stretched=(cellN-nMin)/nR;
-          const t=Math.max(0,Math.min(1,norm*0.60+stretched*0.40));
-          const[r,g,b]=simCmap(t,metric);
-          const mesh=new THREE.Mesh(new THREE.PlaneGeometry(res,res),new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),transparent:true,opacity:0.88,side:THREE.DoubleSide}));
+        g.cells.forEach((cell,k)=>{
+          const v=vals[k];if(v==null)return;
+          const t=Math.max(0,Math.min(1,st.norm(v)*0.6+((v-mn)/rr)*0.4));
+          const[r,gg,b]=simCmap(t,st.cmap);
+          const mesh=new THREE.Mesh(new THREE.PlaneGeometry(res,res),new THREE.MeshBasicMaterial({color:new THREE.Color(r,gg,b),transparent:true,opacity:0.88,side:THREE.DoubleSide}));
           mesh.rotation.x=-Math.PI/2;mesh.position.set(cell.x,fz,-cell.y);
-          mesh.userData.cellVal=t;mesh.userData.cellN=cellN;mesh.userData.cellTemp=cell.t;mesh.userData.hasRadiance=hasRadiance;
-          mesh.userData.cell={tcp:cell.tcp,hsp:cell.hsp,csp:cell.csp,x:cell.x,y:cell.y,scn:nearest,zone:grid.zone};
+          mesh.userData.k=k;mesh.userData.grid=g;mesh.userData.scn=st.near;mesh.userData.cellVal=t;
           cg.add(mesh);
         });
         floorMesh=cg;group.add(floorMesh);
       }else{
-        /* solid floor of the selected zone, zone value (EnergyPlus) */
-        const[r,g,b]=simCmap(norm,metric==='t_op_warm'?'t_op':metric);
+        const[r,g,b]=simCmap(st.norm(st.val),st.cmap);
         const shape2d=new THREE.Shape(_slabRing.map(([x,y])=>new THREE.Vector2(x,y)));
         _slabHoles.forEach(hr=>shape2d.holes.push(new THREE.Path(hr.map(([x,y])=>new THREE.Vector2(x,y)))));
-        floorMesh=new THREE.Mesh(new THREE.ShapeGeometry(shape2d),new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),transparent:true,opacity:0.55,side:THREE.DoubleSide}));
+        floorMesh=new THREE.Mesh(new THREE.ShapeGeometry(shape2d),new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),transparent:true,opacity:st.val==null?0.12:0.55,side:THREE.DoubleSide}));
         floorMesh.rotation.x=-Math.PI/2;floorMesh.position.y=fz;group.add(floorMesh);
+      }
+      /* schematic ventilation arrows: prevailing wind of the warm-season nights (model north = +Y) */
+      const w=st.wind;
+      if(vent&&w&&w.dir_deg!=null){
+        arrowGroup=new THREE.Group();
+        const th=w.dir_deg*Math.PI/180,fx=Math.sin(th),fy=Math.cos(th);
+        _apReg.forEach(r=>{
+          const ap=r.ap;if(!(ap.type==='opening_w'||ap.type==='opening_open')||!ap.normal)return;
+          const nx=ap.normal[0],ny=ap.normal[1],d=nx*fx+ny*fy;if(Math.abs(d)<0.2)return;
+          const P=[ap.p0,ap.p1,ap.p2,ap.p3];
+          const cx=P.reduce((t,q)=>t+q[0],0)/4,cy=P.reduce((t,q)=>t+q[1],0)/4,cz=P.reduce((t,q)=>t+q[2],0)/4;
+          const e1=Math.hypot(ap.p1[0]-ap.p0[0],ap.p1[1]-ap.p0[1],ap.p1[2]-ap.p0[2]),e2=Math.hypot(ap.p3[0]-ap.p0[0],ap.p3[1]-ap.p0[1],ap.p3[2]-ap.p0[2]);
+          const L=0.5+Math.sqrt(e1*e2)*0.9;
+          if(d>0)arrowGroup.add(_arrow(new THREE.Vector3(cx+nx*L,cz,-(cy+ny*L)),new THREE.Vector3(cx-nx*0.3,cz,-(cy-ny*0.3)),0x2E6FD6));
+          else arrowGroup.add(_arrow(new THREE.Vector3(cx-nx*0.1,cz,-(cy-ny*0.1)),new THREE.Vector3(cx+nx*L,cz,-(cy+ny*L)),0xE8821E));
+        });
+        const bs=Math.max(SW||5,SD||5);
+        const a=new THREE.Vector3(pcx+fx*bs*1.25,0.2,-(pcy+fy*bs*1.25)),b=new THREE.Vector3(pcx+fx*bs*0.8,0.2,-(pcy+fy*bs*0.8));
+        arrowGroup.add(_arrow(a,b,dark?0xdddddd:0x333333,0.8));
+        const lab=_zoneLabel(`wind ${w.sector} ${w.speed} m/s`,dark?'#ddd':'#333',false);
+        lab.position.set(a.x+fx*bs*0.12,0.9,a.z-fy*bs*0.12);lab.scale.set(bs*0.32,bs*0.32*48/256,1);arrowGroup.add(lab);
+        group.add(arrowGroup);
       }
     }
     /* orbit + scroll zoom + hover tooltip */
-    let az=0.88,pol=0.95,drag=false,lx=0,ly=0,rad=Math.max(SW,SD)*2.4+8;
+    const _cam=SIM_CAM[slot]&&SIM_CAM[slot].id===c.id?SIM_CAM[slot]:null;
+    let az=_cam?_cam.az:0.88,pol=_cam?_cam.pol:0.95,drag=false,lx=0,ly=0,rad=_cam?_cam.rad:Math.max(SW,SD)*2.4+8;
     const radMin=Math.max(SW,SD)*0.8+2,radMax=Math.max(SW,SD)*9+30;
     /* centroid of actual polygon for camera target */
     const pcx=poly.reduce((s,p)=>s+p[0],0)/poly.length;
@@ -7393,7 +7810,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       group.add(_nsp);
     }
     const _midZ=(bZ+eH)/2;
-    function place(){camera.position.set(pcx+rad*Math.sin(pol)*Math.sin(az),rad*Math.cos(pol)+_midZ+(eH-bZ)*0.1,-pcy+rad*Math.sin(pol)*Math.cos(az));camera.lookAt(pcx,_midZ,-pcy);renderer.render(scene,camera);}
+    function place(){SIM_CAM[slot]={id:c.id,az,pol,rad};camera.position.set(pcx+rad*Math.sin(pol)*Math.sin(az),rad*Math.cos(pol)+_midZ+(eH-bZ)*0.1,-pcy+rad*Math.sin(pol)*Math.cos(az));camera.lookAt(pcx,_midZ,-pcy);renderer.render(scene,camera);}
     place();
     const onDown=e=>{drag=true;lx=e.clientX;ly=e.clientY;};
     const onMove=e=>{if(!drag)return;az-=(e.clientX-lx)*0.006;pol=Math.max(0.15,Math.min(1.45,pol-(e.clientY-ly)*0.006));lx=e.clientX;ly=e.clientY;place();};
@@ -7415,49 +7832,17 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       _mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
       raycaster.setFromCamera(_mouse,camera);
       const hits=raycaster.intersectObjects(floorMesh.children,false);
-      if(hits.length){
-        const obj=hits[0].object;
-        /* retrieve the cell value stored as userData */
-        if(obj.userData.cellVal!=null){
-          const metric=currentDiagram[slot]||'tcp';
-          const cellN=obj.userData.cellN;
-          const cellTemp=obj.userData.cellTemp;
-          const hasRad=obj.userData.hasRadiance;
-          const mv=simInterp(simZoneData(simData,slot),SIM_STEP[slot]||0);
-          let disp;
-          const _cl=obj.userData.cell;
-          if(hasRad&&_cl){
-            /* v438: one sensor point, Radiance values of the nearest scenario snapshot (not interpolated) */
-            const f=v=>v!=null?(+v).toFixed(1)+' %':'–';
-            const sl={present:'present',ssp585_2050:'2050',ssp585_2080:'2080'}[_cl.scn]||_cl.scn;
-            disp=`sensor (${(+_cl.x).toFixed(1)}, ${(+_cl.y).toFixed(1)}) m, ${_cl.zone||''}, ${sl}\nTCP ${f(_cl.tcp)} · HSP ${f(_cl.hsp)} · CSP ${f(_cl.csp)}`+
-              (mv&&mv.tcp!=null?`\nzone (EnergyPlus): TCP ${f(mv.tcp)} · HSP ${f(mv.hsp_pct)} · CSP ${f(mv.csp)}`:'');
-          }else if(cellTemp!=null){
-            /* Proxy path: only real per-point data is T_op */
-            if(metric==='t_op'){
-              disp=`T_op: ${cellTemp.toFixed(1)}°C`;
-            }else{
-              /* Show spatial T_op as only honest per-cell value; zone metric in parens */
-              const zoneLabel=metric==='tcp'&&mv&&mv.tcp!=null?` (zone thermal comfort ${mv.tcp.toFixed(1)}%)`
-                             :metric==='hsp'&&mv&&mv.hsp!=null?` (zone heat stress ${Math.round(mv.hsp)} h/yr)`
-                             :metric==='ndp'&&mv&&mv.ndp!=null?` (zone NDP ${Math.round(mv.ndp)} h/yr)`:'';
-              disp=`T_op: ${cellTemp.toFixed(1)}°C${zoneLabel}`;
-            }
-          }else if(!mv){
-            disp=`${metric.toUpperCase()}: loading...`;
-          }else{
-            if(metric==='tcp') disp=mv.tcp!=null?`Thermal comfort: ${mv.tcp.toFixed(1)}%`:`Thermal comfort: `;
-            else if(metric==='hsp') disp=mv.hsp!=null?`Heat stress: ${Math.round(mv.hsp)} h/yr`:`Heat stress: `;
-            else if(metric==='ndp') disp=mv.ndp!=null?`NDP: ${Math.round(mv.ndp)} h/yr`:`NDP: `;
-            else if(metric==='t_op') disp=mv.t_op!=null?`T_op: ${mv.t_op.toFixed(1)}°C`:`T_op: `;
-            else disp=`${metric}: `;
-          }
-          tooltip.textContent=disp;
-          tooltip.style.display='block';
-          tooltip.style.left=(e.clientX-rect.left+10)+'px';
-          tooltip.style.top=(e.clientY-rect.top-24)+'px';
-        }
-      }else{tooltip.style.display='none';}
+      const o=hits.length?hits[0].object:null;
+      if(!o||o.userData.k==null){tooltip.style.display='none';return;}
+      const k=o.userData.k,g=o.userData.grid,F=g.fields||{},cell=g.cells[k]||{};
+      const val=key=>F[key]?F[key][k]:(cell[key]!=null?cell[key]:null);
+      const f=(v,u)=>v!=null?(+v).toFixed(1)+u:'–';
+      const per=SIM_UI.per==='s'?'summer':'year';
+      let t=`sensor (${(+cell.x).toFixed(1)}, ${(+cell.y).toFixed(1)}) m · ${g.zone||''} · ${SIM_SCN_LAB[o.userData.scn]||''}\n`;
+      if(SIM_UI.tab==='temp')t+=`T_op mean ${f(val(SIM_UI.per==='s'?'t_op_mean_warm':'t_op_mean'),' °C')} · peak ${f(val(SIM_UI.per==='s'?'t_op_peak_warm':'t_op_peak'),' °C')} (${per})`;
+      else t+=`TCP ${f(val(simCK('tcp')),' %')} · HSP ${f(val(simCK('hsp')),' %')} · CSP ${f(val(simCK('csp')),' %')} (${per}, ASHRAE ${SIM_UI.ash} %)`;
+      tooltip.textContent=t;tooltip.style.display='block';
+      tooltip.style.left=(e.clientX-rect.left+10)+'px';tooltip.style.top=(e.clientY-rect.top-34)+'px';
     };
     container.addEventListener('pointermove',e=>{onHover(e);if(!drag)return;az-=(e.clientX-lx)*0.006;pol=Math.max(0.15,Math.min(1.45,pol-(e.clientY-ly)*0.006));lx=e.clientX;ly=e.clientY;place();});
     container.addEventListener('pointerdown',onDown);
@@ -7472,8 +7857,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       _setStep:(s)=>{SIM_STEP[slot]=s;updateScene(s);
         const inp=document.getElementById('simSlider-'+slot);if(inp)inp.value=s;
         const yr=document.getElementById('simYear-'+slot);if(yr)yr.textContent=SIM_YEAR_LABELS[s]||'';
-        updateSimGrid(slot,s,simData);
-        const cap=document.getElementById('diagramCaption-'+slot);if(cap&&DIAGRAM_META[currentDiagram[slot]])cap.textContent=DIAGRAM_META[currentDiagram[slot]].caption(c);
+        simRender(slot);
       }
     };
     updateScene(SIM_STEP[slot]||0);
@@ -7484,98 +7868,16 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       /* sync big slider tick highlight, flag prevents onScenarioChange snapping us back */
       const ns=s<=1?0:s<=5?1:2;
       _simDrivingSlot=slot;
-      if(ns!==scn){scn=ns;renderSlider();onScenarioChange();}
+      if(ns!==scn){scn=ns;renderSlider();if(window._vfOnScenarioChange)window._vfOnScenarioChange();}
       else{renderSlider();}
       _simDrivingSlot=null;
     });}
     (function tick(){VIEWERS[slot].raf=requestAnimationFrame(tick);renderer.render(scene,camera);})();
     /* populate metrics grid and clear caption immediately on first build */
-    updateSimGrid(slot,SIM_STEP[slot]||0,simData);
-    const cap=document.getElementById('diagramCaption-'+slot);if(cap)cap.textContent='';
+    simRender(slot);
   }catch(err){console.warn('buildSimViewer error:',err);createNoDataCube(container,slot);}
 }
-function updateSimGrid(slot,step,simData){
-  const el=document.getElementById('simGrid-'+slot);
-  const metric=currentDiagram[slot]||'tcp';
-  updateLegendGradient(slot,metric);
-  if(!el)return;
-  const zsel=simZoneSel(simData,slot);
-  const m=simInterp(simZoneData(simData,slot),step)||{};
-  const nd='<span class="nodata" style="font-size:11px">NO_DATA</span>';
-  const _cslot=slot==='A'?selectedId:compareId;const _ccase=byId&&byId(_cslot);
-  const _sidx=step<=2?0:step<=6?1:2,_scn=['present','ssp585_2050','ssp585_2080'][_sidx];
-  const _vc=_ccase&&SIM_VIZ_CACHE[_ccase.id],_vs=_vc&&_vc[_scn];
-  const grid=_vs&&_vs.sensor_grid;
-  const f1=(v,d=1)=>v!=null?(+v).toFixed(d):null;
-  const top=f1(m.t_op),topW=f1(m.top_w);
-  const nhr=f1(m.nhr),tairY=f1(m.tair_y),tairW=f1(m.tair_w),tairP=f1(m.tair_p);
-  const vloss=m.vloss!=null?Math.round(m.vloss):null,vgain=m.vgain!=null?Math.round(m.vgain):null;
-  const ach=f1(m.ach,2);
-  const warmTxt=m.warm?` (warm season: ${m.warm})`:'';
-  const _c=(k,abbr)=>typeof arShowCite==='function'?`<button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'${k}')" style="font-size:8px;vertical-align:middle;margin-left:3px">${abbr}</button>`:'' ;
-  /* zone switcher (bottom -> top) */
-  const zoneRow=zsel.n?`<div class="sim-zone-row"><span class="sim-zone-lab">zone</span>${zsel.names.map((n,i)=>`<button class="sim-zone-btn ${i===zsel.i?'active':''}" onclick="setSimZone('${slot}',${i})" ${i===zsel.n-1&&grid?'title="Radiance grid on this zone"':''}>${n}${i===zsel.n-1&&grid?' · grid':''}</button>`).join('')}</div>`:'';
-  /* validity of the adaptive model: hours with the prevailing outdoor temperature outside 10-33.5 C */
-  const _sd=simCaseData(_ccase);const _val=(_sd&&_sd[_scn]&&_sd[_scn].validity)||(_vs&&_vs.meta&&_vs.meta.validity)||(_ccase&&_ccase.sim&&_ccase.sim.validity?_ccase.sim.validity[_sidx]:null);
-  let _tcpReversal=false;
-  if(_sd&&_sd.present&&_sd.ssp585_2080&&_sd.present.tcp!=null&&_sd.ssp585_2080.tcp!=null&&_sd.ssp585_2080.tcp>_sd.present.tcp+1)_tcpReversal=true;
-  const _showWarn=(m.t_op!=null&&m.t_op>29)||_tcpReversal||(_val&&_val.above_33p5>0);
-  const _warnCard=_showWarn?`<div class="sim-ashrae-warn" style="grid-column:1/-1;cursor:pointer;" onclick="(function(el){el.classList.toggle('sim-ashrae-warn-open');el.querySelector('.saw-body').style.display=el.classList.contains('sim-ashrae-warn-open')?'block':'none';})(this)">
-    <b>Watch out with the TCP values here.</b><span class="action-info-icon" style="margin-left:6px;font-size:11px;vertical-align:middle;">ⓘ</span>
-    <div class="saw-body" style="display:none;margin-top:8px;">ASHRAE 55 defines the adaptive model only for prevailing outdoor temperatures between 10 and 33.5 °C. Here, hours outside that range are not dropped: the prevailing temperature is clamped to the range, so the comfort band stops moving up. In very hot climates the band is then lower than the outdoor conditions would suggest and HSP is still somewhat underestimated.${_val?` This scenario has ${Math.round(_val.above_33p5||0)} h above 33.5 °C and ${Math.round(_val.below_10||0)} h below 10 °C.`:''} Look at T_op and the hours above 28 °C for a second view on warming.</div>
-  </div>`:'';
-  let pie;
-  if(metric==='t_op'||metric==='t_op_warm'){
-    const w=metric==='t_op_warm';
-    pie=simTopPieHTML(slot,{above:w?m.h28w:m.h28,total:w?m.warmH:8760,kh:w?m.kh28w:m.kh28,tmean:w?m.top_w:m.t_op,warm:w,season:m.warm});
-  }else{
-    pie=simPieHTML(slot,{tcp:m.tcp,hsp:m.hsp_pct,csp:m.csp,cite1:_c('ashrae55','ⓘ')+_c('dear2002','ⓘ'),cite2:_c('ashrae55','ⓘ'),
-      grid:(zsel.top&&grid&&grid.avg)?grid:null,zone:zsel.name});
-  }
-  el.innerHTML=zoneRow+_warnCard+pie+`
-    <div class="sim-cell">
-      <div class="k">Mean Operative Temperature ${_c('dear2002','ⓘ')}</div>
-      <div class="hsp-split">
-        <div class="hsp-half"><div class="v">${top??nd}<span class="u">${top!=null?' °C':''}</span></div><div class="hsp-sublabel">year</div></div>
-        <div class="hsp-divider"></div>
-        <div class="hsp-half"><div class="v">${topW??nd}<span class="u">${topW!=null?' °C':''}</span></div><div class="hsp-sublabel">warm season</div></div>
-      </div>
-      <div class="ksub">EnergyPlus zone operative temperature${zsel.name?', '+zsel.name:''}${warmTxt}</div>
-    </div>
-    <div class="sim-cell">
-      <div class="k">Night Heat Removed</div>
-      <div class="v">${nhr??nd}<span class="u">${nhr!=null?' kWh/m²':''}</span></div>
-      <div class="ksub">night 20-07 h in the warm season${warmTxt}, per m² floor</div>
-    </div>
-    <div class="sim-cell">
-      <div class="k">T_air, Zone Air Temperature</div>
-      <div class="hsp-split">
-        <div class="hsp-half"><div class="v">${tairY??nd}<span class="u">${tairY!=null?' °C':''}</span></div><div class="hsp-sublabel">year mean</div></div>
-        <div class="hsp-divider"></div>
-        <div class="hsp-half"><div class="v">${tairW??nd}<span class="u">${tairW!=null?' °C':''}</span></div><div class="hsp-sublabel">warm season</div></div>
-      </div>
-      <div class="ksub">warm season peak: ${tairP!=null?tairP+' °C':'NO_DATA'}</div>
-    </div>
-    <div class="sim-cell">
-      <div class="k">Ventilation Heat Loss / Gain</div>
-      <div class="hsp-split">
-        <div class="hsp-half"><div class="v">${vloss??nd}<span class="u">${vloss!=null?' kWh':''}</span></div><div class="hsp-sublabel">loss, year</div></div>
-        <div class="hsp-divider"></div>
-        <div class="hsp-half"><div class="v">${vgain??nd}<span class="u">${vgain!=null?' kWh':''}</span></div><div class="hsp-sublabel">gain, year</div></div>
-      </div>
-      <div class="ksub">night ventilation ${ach!=null?ach+' ACH (warm season mean)':'rate n/a'}</div>
-    </div>
-    <div class="sim-cell">
-      <div class="k">Adaptive model range ${_c('ashrae55','ⓘ')}</div>
-      <div class="hsp-split">
-        <div class="hsp-half"><div class="v">${_val&&_val.below_10!=null?Math.round(_val.below_10):nd}<span class="u">${_val&&_val.below_10!=null?' h':''}</span></div><div class="hsp-sublabel">below 10 °C</div></div>
-        <div class="hsp-divider"></div>
-        <div class="hsp-half"><div class="v">${_val&&_val.above_33p5!=null?Math.round(_val.above_33p5):nd}<span class="u">${_val&&_val.above_33p5!=null?' h':''}</span></div><div class="hsp-sublabel">above 33.5 °C</div></div>
-      </div>
-      <div class="ksub">hours with the prevailing outdoor temperature outside the ASHRAE 55 range (clamped)</div>
-    </div>`;
-}
-
+function updateSimGrid(slot){simRender(slot);}   /* v449: replaced by simRender */
 /* v436: TCP / HSP / CSP as one pie (slices = percentages, light dot hatching, hours per slice) */
 const SIM_PIE_COL={tcp:'#1E6B3C',hsp:'#E8821E',csp:'#2E6FD6',above:'#C8402A',below:'#4A86B0'};
 function simPieSVG(slot,items){
@@ -7640,6 +7942,7 @@ function createViewer(container,c,slot){
   if(typeof THREE==='undefined'){container.innerHTML='<div class="viewer3d-fallback">3D preview unavailable (three.js did not load)</div>';return;}
   if(!MOCK){
     const cid=c&&c.id;
+    SIM_CASE[slot]=c||null;
     if(!cid){createNoDataCube(container,slot);return;}
     /* Viz JSONs on R2 are authoritative. Excel yellow columns (c.sim) are a hint
        only they lag when xlsx was not re-uploaded after a sim run.
@@ -8538,49 +8841,39 @@ function caseDetailHTML(c,slot){
     <!-- TAB 5: STRATEGIES (typical strategies, filled by script later) -->
     <div class="cs-panel ${currentCsTab[slot]==='strategies'?'active':''}" data-cspanel="strategies" data-slot="${slot}">${csStrategiesHTML(c)}</div>
 
-    <!-- TAB 4: SIMULATION -->
+    <!-- TAB 4: SIMULATION (v449: viewport with floating controls, 3 tabs, full table) -->
     <div class="cs-panel ${currentCsTab[slot]==='simulation'?'active':''}" data-cspanel="simulation" data-slot="${slot}">
-      <div class="sim-fs-wrap" id="simFsWrap-${slot}">
-        <div class="sim-fs-header">
-          <button onclick="toggleSimFullscreen('${slot}')" style="font-family:var(--mono);font-size:11px;background:none;border:1px solid var(--line);cursor:pointer;padding:3px 8px;color:var(--ink-soft);">exit</button>
-        </div>
-      <div class="block" style="margin-top:12px;">
-        <div class="climate-tabs-row">
-          <!-- left col: diagram-tab buttons; sim-grid moved here by JS on fullscreen enter -->
-          <div class="sim-left-col" id="simLeftCol-${slot}">
-            <div class="diagram-tabs sim-tabs-sidebar climate-tabs-sidebar" id="diagramTabs-${slot}">
-              ${Object.keys(DIAGRAM_META).map(k=>`<button class="diagram-tab sim-tab climate-tab-square ${k===dtab?'active':''}" data-diagram="${k}" data-slot="${slot}">${DIAGRAM_META[k].label}</button>`).join('')}
+      <div class="sim-fs-wrap sim2" id="simFsWrap-${slot}">
+        <div class="sim2-vp" id="simVp-${slot}">
+          <div class="viewer3d-canvas-box sim2-canvas" id="viewer3d-${slot}"></div>
+          <div class="sim2-ov sim2-tl">
+            <div class="sim2-name">${(c.name||c.id||'').replace(/</g,'&lt;')}<span>${c.id||''}</span></div>
+            <button class="sim-refetch-btn sim2-btn" id="simRefetchBtn-${slot}" data-slot="${slot}" data-cid="${c.id}">&gt;refetch <em>SIMULATION</em></button>
+            <div class="sim2-seg sim2-per" id="simPer-${slot}">
+              <button data-per="s" onclick="simSet('per','s')">summer</button><button data-per="y" onclick="simSet('per','y')">year</button>
             </div>
+            <div class="sim2-persub" id="simPerSub-${slot}"></div>
           </div>
-          <div class="climate-tabs-content">
-            <div class="viewer3d-canvas-box" id="viewer3d-${slot}"><div class="viewer3d-hint">drag to rotate</div><button class="viewer3d-fs-btn" title="fullscreen" onclick="toggleSimFullscreen('${slot}')">⛶</button></div>
-            <div class="sim-fs-controls">
-            <div style="padding:5px 0 3px;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9px;color:var(--ink-faint);">
-              <span>Present</span>
-              <input type="range" id="simSlider-${slot}" min="0" max="8" step="1" value="${SIM_STEP[slot]||0}" style="flex:1;accent-color:var(--terracotta);cursor:pointer;">
-              <span id="simYear-${slot}" style="color:var(--ink);font-weight:600;min-width:32px;text-align:right;">${SIM_YEAR_LABELS[SIM_STEP[slot]||0]||'TMYx'}</span>
-              <span>2080</span>
-              <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Intermediate slider positions (2030-2075) are linearly interpolated between the three simulated snapshots: Present TMYx, 2050 SSP5-8.5 and 2080 SSP5-8.5. Only those three EPWs were morphed and simulated. Positions between them are estimates, not separate EnergyPlus runs. The interpolation is linear: a position halfway between Present and 2050 shows the arithmetic mean of those two results.')" style="font-size:8px;flex-shrink:0;">ⓘ</button>
-            </div>
-            <div class="heat-legend"><div class="heat-legend-bar" id="simLegendBar-${slot}"></div><div class="heat-legend-labels"><span>low</span><span>high</span></div></div>
-            <div class="diagram-caption" id="diagramCaption-${slot}"></div>
-            </div><!-- /sim-fs-controls -->
-            <div class="action-btn-wrap" style="margin-top:6px;">
-              <button class="sim-refetch-btn" id="simRefetchBtn-${slot}" data-slot="${slot}" data-cid="${c.id}">
-                <span class="rfetch-arrow">↙</span>&gt;refetch <em>SIMULATION</em>
-              </button>
-            </div>
+          <div class="sim2-ov sim2-left" id="simMetOv-${slot}"></div>
+          <div class="sim2-ov sim2-right" id="simZoneOv-${slot}"></div>
+          <div class="sim2-ov sim2-leg" id="simLegOv-${slot}"></div>
+          <div class="sim2-ov sim2-bottom">
+            <span>Present</span>
+            <input type="range" id="simSlider-${slot}" min="0" max="8" step="1" value="${SIM_STEP[slot]||0}">
+            <span id="simYear-${slot}" class="sim2-year">${SIM_YEAR_LABELS[SIM_STEP[slot]||0]||'TMYx'}</span>
+            <span>2080</span>
+            <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Intermediate slider positions (2030-2075) are linearly interpolated between the three simulated snapshots: Present TMYx, 2050 SSP5-8.5 and 2080 SSP5-8.5. Only those three EPWs were morphed and simulated. Positions between them are estimates, not separate EnergyPlus runs. Sensor grid colours and the arrows show the nearest simulated snapshot. The slider moves together with the main climate slider.')" style="font-size:8px;flex-shrink:0;">ⓘ</button>
           </div>
         </div>
-        <div class="sim-grid" id="simGrid-${slot}" style="margin-top:10px;">
-          <div class="sim-cell"><div class="k">Thermal Comfort Percent</div><div class="v"><span class="nodata" style="font-size:11px">NO_DATA</span></div></div>
-          <div class="sim-cell"><div class="k">Heat Stress Percent</div><div class="v"><span class="nodata" style="font-size:11px">NO_DATA</span></div></div>
-          <div class="sim-cell"><div class="k">Cold Stress Percent</div><div class="v"><span class="nodata" style="font-size:11px">NO_DATA</span></div></div>
-          <div class="sim-cell"><div class="k">T_op, mean operative temp</div><div class="v"><span class="nodata" style="font-size:11px">NO_DATA</span></div></div>
+        <div class="block sim2-body">
+          <div class="sim2-tabs" id="simTabs-${slot}">
+            <button data-t="comfort" onclick="simSet('tab','comfort')">Thermal Comfort</button><button data-t="temp" onclick="simSet('tab','temp')">Temperature</button><button data-t="vent" onclick="simSet('tab','vent')">Ventilation</button>
+          </div>
+          <div class="sim2-graph" id="simGrid-${slot}"><div class="sim2-note">loading simulation data...</div></div>
+          <div class="sim2-tablewrap" id="simTable-${slot}"></div>
+          <button class="rec-toggle-btn" id="recToggleBtn-${slot}" style="margin-top:14px;">&gt;adaptive<em>RECOMMENDATIONS</em></button>
+          <div class="rec-wrap" id="recWrap-${slot}" style="margin-top:10px;display:none;"></div>
         </div>
-        <button class="rec-toggle-btn" id="recToggleBtn-${slot}" style="margin-top:14px;">&gt;adaptive<em>RECOMMENDATIONS</em></button>
-        <div class="rec-wrap" id="recWrap-${slot}" style="margin-top:10px;display:none;"></div>
-      </div>
       </div><!-- /sim-fs-wrap -->
     </div>`;
 }
@@ -8836,6 +9129,7 @@ function renderSlider(){
       requestAnimationFrame(()=>{panel.scrollTop=s;requestAnimationFrame(()=>panel.scrollTop=s);});
     }
   };
+  window._vfOnScenarioChange=onScenarioChange;   /* v449: the simulation slider calls it too (was a ReferenceError) */
   document.getElementById('scenarioSlider').oninput=e=>{scn=+e.target.value;renderSlider();onScenarioChange();};
   document.querySelectorAll('.scenario-tick').forEach(t=>t.addEventListener('click',()=>{scn=+t.dataset.idx;renderSlider();onScenarioChange();}));
 }
