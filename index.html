@@ -5578,7 +5578,7 @@ async function fetchParseEpw(path){
     if(isFinite(dhi)&&dhi>=0){acc.dhi=acc.dhi||[];acc.dhi.push(dhi);}
     if(isFinite(wdir)&&wdir>=0)acc.wdir.push(wdir);
     if(isFinite(wspd)&&wspd>=0)acc.wspd.push(wspd);
-    if(isFinite(precip)&&precip>=0){acc.precip=acc.precip||[];acc.precip.push(precip);}
+    if(isFinite(precip)&&precip>=0&&precip<999){acc.precip=acc.precip||[];acc.precip.push(precip);}   /* 999 = missing in EPW */
     /* store hourly T and RH for psychrometric scatter */
     if(hIdx<8760&&isFinite(temp)&&isFinite(rh)){hTemp[hIdx]=temp;hRh[hIdx]=Math.round(clamp01(rh/100)*100);hWspd[hIdx]=isFinite(wspd)&&wspd>=0?wspd:0;hIdx++;}
   }
@@ -14408,7 +14408,7 @@ async function hoCountry(ll,fallback){
    seasonal swing (range of monthly means): same definitions as the climate tab */
 function hoClimStats(epw){
   if(!epw)return null;
-  let hw=null,tn=null,ss=null;
+  let hw=null,tn=null,ss=null,ds=null,fd=null,pr=null;
   const n=epw.hourlyTemp&&epw.hourlyCount?Math.min(epw.hourlyCount,8760):0;
   if(n){
     const days=Math.floor(n/24),tmax=new Float32Array(days),hot=new Uint8Array(days);
@@ -14416,10 +14416,21 @@ function hoClimStats(epw){
     let run=0;for(let d=0;d<days;d++){if(tmax[d]>30){run++;if(run>=3){hot[d]=1;if(run===3){hot[d-1]=1;hot[d-2]=1;}}}else run=0;}
     hw=0;for(let d=0;d<days;d++)if(hot[d])hw++;
     tn=0;for(let d=0;d+1<days;d++){let mn=Infinity;for(let h=18;h<24;h++)mn=Math.min(mn,epw.hourlyTemp[d*24+h]);for(let h=0;h<=6;h++)mn=Math.min(mn,epw.hourlyTemp[(d+1)*24+h]);if(mn>=20)tn++;}
+    /* diurnal swing: annual mean of daily (Tmax - Tmin); frost days: daily minimum below 0 °C (same as the climate tab) */
+    let sum=0,cnt=0;fd=0;
+    for(let d=0;d<days;d++){let mx=-Infinity,mn=Infinity;for(let h=0;h<24;h++){const t=epw.hourlyTemp[d*24+h];if(t>mx)mx=t;if(t<mn)mn=t;}
+      if(isFinite(mx)&&isFinite(mn)){sum+=mx-mn;cnt++;}if(mn<0)fd++;}
+    ds=cnt?+(sum/cnt).toFixed(1):null;
   }
   const mm=(epw.temp||[]).filter(t=>t!=null);
   if(mm.length)ss=+(Math.max(...mm)-Math.min(...mm)).toFixed(1);
-  return {hw:hw,tn:tn,ss:ss};
+  /* annual precipitation: EPW liquid precipitation depth (many TMYx files have none: then 0 or missing) */
+  if(epw.precip){const p=epw.precip.filter(v=>v!=null);if(p.length)pr=Math.round(p.reduce((a,b)=>a+b,0));}
+  /* same as the climate tab overview (epwClimateSummary: HDD / CDD base 18 °C from monthly means, GHI, mean RH) */
+  const cs=epwClimateSummary(epw)||{};
+  const ta=epw.hourlyTemp&&n?+(Array.prototype.slice.call(epw.hourlyTemp,0,n).reduce((a,b)=>a+b,0)/n).toFixed(1):(mm.length?+(mm.reduce((a,b)=>a+b,0)/mm.length).toFixed(1):null);
+  const w3=mm.length>=3?+([...mm].sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0)/3).toFixed(1):null;
+  return {hw:hw,tn:tn,ss:ss,ds:ds,fd:fd,pr:pr,hdd:cs.hdd,cdd:cs.cdd,ghi:cs.ghi,rh:cs.rh,ta:ta,w3:w3};
 }
 async function hoPsychro(epw){
   if(!epw||typeof drawPsychroCanvas!=='function')return null;
@@ -14478,10 +14489,17 @@ async function hoPage1(doc,A,s,G){
   hoImgBox(doc,C&&C.psy,28,101,220,220*260/680,'PNG');
   hoH(doc,'Climate',263,114);
   hoSetFont(doc,'Regular',9);doc.setTextColor(...HO_INK);
-  [['Heatwave days: ',C&&C.st&&C.st.hw!=null?C.st.hw+' days':'n/a'],['Tropical nights: ',C&&C.st&&C.st.tn!=null?C.st.tn+' days':'n/a'],['Seasonal swing: ',C&&C.st&&C.st.ss!=null?C.st.ss+' °C':'n/a']].forEach((r,i)=>{
-    hoSetFont(doc,'Regular',9);hoText(doc,r[0],263,134+13*i);const w=doc.getTextWidth(r[0]);hoSetFont(doc,'Bold',9);hoText(doc,r[1],263+w,134+13*i);});
-  hoSetFont(doc,'Regular',5.5);doc.setTextColor(...HO_SOFT);
-  doc.text(doc.splitTextToSize((A.station?'EPW station '+A.station+'. ':'')+'Heatwave days: days in runs of 3 or more days with Tmax above 30 °C (Perkins & Alexander, 2013). Tropical nights: night minimum (18-06 h) at or above 20 °C (DWD). Seasonal swing: range of the monthly mean temperatures. Chart: psychrometric chart, each dot one hour.',300),263,176);
+  /* 12 values as small tiles: 3 columns x 4 rows, label above the value (like the climate tab) */
+  const st=C&&C.st||{},v=(x,u)=>x!=null?x+u:'n/a';
+  [['heatwave days',v(st.hw,' d')],['tropical nights',v(st.tn,' d')],['frost days',v(st.fd,' d')],
+   ['mean temperature',v(st.ta,' °C')],['3 warmest months',v(st.w3,' °C')],['mean RH',v(st.rh,' %')],
+   ['seasonal swing',v(st.ss,' °C')],['diurnal swing',v(st.ds,' °C')],['precipitation',st.pr?st.pr+' mm':'not in file'],
+   ['HDD18',v(st.hdd,' Kd')],['CDD18',v(st.cdd,' Kd')],['GHI',st.ghi!=null?st.ghi+' kWh/m²':'n/a']].forEach((r,i)=>{
+    const xx=263+(i%3)*101,yy=126+Math.floor(i/3)*21;
+    hoSetFont(doc,'Regular',5.6);doc.setTextColor(...HO_SOFT);hoText(doc,r[0].toUpperCase(),xx,yy);
+    hoSetFont(doc,'Bold',10);doc.setTextColor(...HO_INK);hoText(doc,r[1],xx,yy+10.5);});
+  hoSetFont(doc,'Regular',4.8);doc.setTextColor(...HO_SOFT);
+  doc.text(doc.splitTextToSize((A.station?'EPW station '+A.station+'. ':'')+'Heatwave days: days in runs of 3 or more days with Tmax above 30 °C (Perkins & Alexander, 2013). Tropical nights: night minimum (18-06 h) at or above 20 °C (DWD). Frost days: daily minimum below 0 °C. Seasonal swing: range of the monthly mean temperatures. Diurnal swing: annual mean of the daily range (Tmax - Tmin). Precipitation: yearly total of the weather file; TMYx files often have gaps here, so it can be too low. Mean temperature: yearly mean; 3 warmest months: mean of the three warmest monthly means. RH: relative humidity. HDD18 / CDD18: heating / cooling degree days, base 18 °C, from monthly means. GHI: global horizontal irradiation per year. Chart: psychrometric chart, each dot one hour.',540),28,209);
   /* case studies: the first three of findSTRATEGIES */
   hoH(doc,'Vernacular case studies in',28,249,R.meta.zone||'n/a');
   for(let i=0;i<3;i++){const c=R.pool[i],x=X[i];hoBox(doc,x,259,BW,126);
@@ -14655,11 +14673,10 @@ function skDrawPair(doc,b,L,x,y){
     if(a.type==='opening_fixed'){const s=mid(0.5);skLine(doc,s[0],s[1],0.35,SK_LINE);}
     else if(a.type!=='opening_open'){[0.4,0.6].forEach(fr=>{const s=mid(fr);skLine(doc,s[0],s[1],0.3,SK_LINE);});}
   });
-  /* section line A-A along y = 0, arrows looking north */
-  const sl=TP(L.X0+0.2,0),sr=TP(L.X1-0.2,0);skLine(doc,sl,sr,0.3,SK_TXT,[2.5,0.8,0.5,0.8]);
-  [sl,sr].forEach((p,i)=>{skLine(doc,p,[p[0],p[1]-2.2],0.4,SK_TXT);doc.setFillColor(...SK_TXT);
-    doc.triangle(p[0]*SK_MM,(p[1]-3.2)*SK_MM,(p[0]-0.8)*SK_MM,(p[1]-1.9)*SK_MM,(p[0]+0.8)*SK_MM,(p[1]-1.9)*SK_MM,'F');
-    skText(doc,'A',p[0]+(i?1.2:-1.2),p[1]+0.9,{align:i?'left':'right'},5,'Bold');});
+  /* section line A-A along y = 0: a plain line, short end ticks towards the viewing direction (north), letter at the left */
+  const sl=TP(L.X0+0.2,0),sr=TP(L.X1-0.2,0);skLine(doc,sl,sr,0.35,SK_LINE);
+  [sl,sr].forEach(p=>skLine(doc,p,[p[0],p[1]-2.2],0.35,SK_LINE));
+  skText(doc,'A',sl[0]-1.2,sl[1]+1.2,{align:'right'},6.5,'Regular',SK_LINE);
   /* wall numbers with the real compass direction, north arrow */
   const O=skBox(g.poly||[]),cx=(O[0]+O[1])/2,cy=(O[2]+O[3])/2,rb=rp.length?skBox(rp.map(v=>[v[0],v[1]])):O;
   const top=TP(cx,Math.max(O[3],rb[3])),bot=TP(cx,Math.min(O[2],rb[2])),le=TP(Math.min(O[0],rb[0]),cy+0.6),ri=TP(Math.max(O[1],rb[1]),cy+0.6);
@@ -14716,7 +14733,6 @@ function skHeader(doc,S,i,n){
   skLine(doc,[sx,sy],[sx+len,sy],0.5,SK_LINE);
   for(let k=0;k<=20;k++){const xx=sx+k*len/20,major=k%2===0;skLine(doc,[xx,sy-(major?(k%10===0?1.8:1.2):0.6)],[xx,sy],0.3,SK_LINE);
     if(major&&(k%4===0||k===20))skText(doc,(+(k/2*step).toFixed(2))+(k===20?' m':''),xx,sy+3,{align:k===0?'left':k===20?'right':'center'},5);}
-  skText(doc,'the bar is 10 cm long: measure it after printing',sx+len+4,sy+0.9,{},5);
 }
 function skPages(doc,list,S,G,newPage){
   const pages=skPack(skBlocks(list,S));
