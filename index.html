@@ -15217,7 +15217,7 @@ function fsRenderBox(){
   const cart='<svg class="fs-cart" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
     '<path d="M3 7H14L33 78"/><path d="M18.5 27H97L88.5 62.5Q86.8 69 80 69H38.5Q33.2 69 31.4 63.6"/><path d="M33 78H80"/><circle cx="36" cy="88" r="6.5"/><circle cx="80" cy="88" r="6.5"/></svg>';
   box.innerHTML=cart+'<div class="fs-box-h">Reference box'+(items.length?' ('+items.length+')':'')+'</div>'+
-    '<div class="fs-box-guy">'+HO_GUY+'<div class="fs-box-say">choose your favourite Best Practice Cases (drag n drop)</div></div>'+
+    (items.length?'':'<div class="fs-box-guy">'+HO_GUY+'<div class="fs-box-say">choose your favourite Best Practice Cases (drag n drop)</div></div>')+
     (items.length?'<div class="fs-box-items">'+items.map(c=>'<div class="fs-pick" draggable="true" data-id="'+aqEsc(c.id)+'"><span class="ph"></span><span>'+aqEsc(c.name||c.id)+'</span><span class="x" data-x="'+aqEsc(c.id)+'" title="Remove">&times;</span></div>').join('')+'</div>'
       :'<div class="fs-box-hint">They become the references for your project.</div>');
   box.querySelectorAll('.fs-pick').forEach(p=>{
