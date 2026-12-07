@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vernacularFUTURES _shoebox</title>
+<script>(function(){try{if(localStorage.getItem('atlasTheme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+:root{
+  --paper:#FFFFFF;--paper-dim:#F1F1F1;--paper-deep:#E4E4E4;
+  --ink:#111111;--ink-soft:#4D4D4D;--ink-faint:#8A8A8A;
+  --terracotta:#3A4A57;--terracotta-deep:#1E2A33;--terracotta-dim:#E9ECEE;
+  --slate:#33424E;--rust:#CC2018;--rust-dim:#F5D4D2;--moss:#6B6B2E;--ochre:#C07010;
+  --line:#C7C7C7;--line-soft:#E2E2E2;--line-strong:#111111;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html[data-theme="dark"]{
+  --paper:#111315;--paper-dim:#1A1D20;--paper-deep:#24282C;
+  --ink:#F7F6FB;--ink-soft:#C7C3D9;--ink-faint:#84809B;
+  --terracotta:#9FB3C4;--terracotta-deep:#D5DEE5;--terracotta-dim:#1E252B;
+  --slate:#7FA8D9;--rust:#F05040;--rust-dim:#3D1A16;--moss:#8FBF5A;--ochre:#F0A030;
+  --line:#353A3F;--line-soft:#24282C;--line-strong:#F7F6FB;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;}
+body{background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;height:100vh;transition:background-color .2s ease,color .2s ease;}
+button,select,input{font-family:inherit;}
+.chrome-stripe{height:0;flex:none;}
+.app-header{padding:14px 24px 12px;border-bottom:1.5px solid var(--line-strong);display:flex;justify-content:space-between;align-items:center;gap:20px;flex:none;}
+.brand-title{font-size:15px;font-weight:600;letter-spacing:-0.01em;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+.brand-title .module{font-size:12px;color:var(--ink-faint);font-weight:400;}
+.brand-subtitle{font-size:12px;color:var(--ink-soft);margin-top:3px;}
+.theme-toggle{font-size:11px;line-height:1;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);padding:4px 7px;cursor:pointer;}
+.theme-toggle:hover{border-color:var(--terracotta);color:var(--terracotta-deep);}
+
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:360px 1fr;}
+.col{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;}
+.col.left{border-right:1px solid var(--line);background:var(--paper);}
+.col.right{background:var(--paper);}
+
+.card-window{border:1px solid var(--line);background:var(--paper);flex:none;}
+.card-titlebar{background:var(--paper-dim);border-bottom:1px solid var(--line);padding:5px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.win-title{font-size:10.5px;color:var(--ink-soft);letter-spacing:0.02em;}
+.card-body{padding:10px 12px;display:flex;flex-direction:column;gap:7px;}
+.note{font-size:10.5px;color:var(--ink-faint);line-height:1.5;}
+
+.row{display:grid;grid-template-columns:88px 1fr 66px;align-items:center;gap:8px;}
+.row label{font-size:11px;color:var(--ink-soft);}
+.row .val{font-size:11px;font-weight:600;text-align:right;color:var(--ink);}
+input[type=range]{width:100%;cursor:pointer;margin:0;-webkit-appearance:none;appearance:none;background:transparent;height:16px;}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line-strong);border-radius:0;}
+input[type=range]::-moz-range-track{height:4px;background:var(--line-strong);border-radius:0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5px;background:var(--terracotta);border:0;border-radius:50%;}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--terracotta);border:0;border-radius:50%;}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed;}
+input[type=range]:focus{outline:none;}
+select{-webkit-appearance:none;-moz-appearance:none;appearance:none;font-size:12px;padding:5px 26px 5px 8px;border:1px solid var(--line);border-radius:0;background-color:var(--paper-dim);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:10px 6px;color:var(--ink);width:100%;cursor:pointer;}
+select:hover,select:focus{border-color:var(--terracotta);outline:none;}
+.seg{display:flex;}
+.seg button{flex:1;font-size:10.5px;padding:5px 9px;border:1px solid var(--line);background:var(--paper-dim);color:var(--ink-soft);cursor:pointer;margin-left:-1px;}
+.seg button:first-child{margin-left:0;}
+.seg button:hover{border-color:var(--terracotta);color:var(--terracotta-deep);position:relative;}
+.seg button.active{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600;}
+.readout{display:flex;gap:16px;flex-wrap:wrap;font-size:10.5px;color:var(--ink-soft);}
+.readout b{color:var(--ink);font-weight:600;}
+
+.run-btn{font-size:12px;font-weight:600;padding:9px 13px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;width:100%;}
+html[data-theme="dark"] .run-btn{color:#111315;}
+.run-btn:hover{background:var(--terracotta-deep);border-color:var(--terracotta-deep);color:var(--paper);}
+.run-btn:disabled{background:var(--paper-dim);border-color:var(--line);color:var(--ink-faint);cursor:default;}
+.chips{display:flex;gap:6px;}
+.chip{flex:1;font-size:10.5px;padding:4px 6px;border:1px solid var(--line);background:var(--paper-dim);color:var(--ink-faint);text-align:center;}
+.chip.running{border-color:var(--terracotta);color:var(--terracotta-deep);background:var(--terracotta-dim);}
+.chip.done{border-color:var(--ink-soft);color:var(--ink);}
+.chip.error{border-color:var(--rust);color:var(--rust);background:var(--rust-dim);}
+.status{font-size:10.5px;color:var(--ink-soft);min-height:15px;}
+.status.err{color:var(--rust);}
+
+.viewer-box{position:relative;height:42vh;min-height:280px;border:1px solid var(--line);background:var(--paper);cursor:grab;touch-action:none;overflow:hidden;flex:none;}
+.viewer-box:active{cursor:grabbing;}
+.viewer-box canvas{display:block;}
+.viewer-btn{position:absolute;top:8px;right:10px;font-size:10.5px;color:var(--ink-soft);background:var(--paper);padding:2px 8px;border:1px solid var(--line);cursor:pointer;}
+.viewer-btn:hover{border-color:var(--terracotta);color:var(--terracotta-deep);}
+.viewer-hint{position:absolute;bottom:6px;right:8px;font-size:8.5px;color:var(--ink-faint);background:var(--paper);padding:1px 6px;opacity:.9;}
+.viewer-tag{position:absolute;top:8px;left:10px;font-size:10.5px;color:var(--ink-soft);background:var(--paper);padding:2px 7px;border:1px solid var(--line);}
+.viewer-fallback{display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--ink-faint);text-align:center;padding:0 16px;}
+
+.slider-row{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--ink-faint);padding:2px 0;}
+.slider-row .yr{color:var(--ink);font-weight:600;min-width:42px;text-align:right;}
+.legend-bar{height:8px;}
+.legend-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--ink-faint);margin-top:2px;}
+
+.results-grid{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:12px;align-items:start;}
+.res-table{overflow-x:auto;min-width:0;}
+.res-table td,.res-table th{white-space:nowrap;}
+.res-table td:first-child{white-space:normal;min-width:150px;}
+@media (max-width:1180px){.results-grid{grid-template-columns:minmax(0,1fr);}}
+table{border-collapse:collapse;width:100%;font-size:11px;}
+th{font-weight:500;color:var(--ink-faint);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);font-size:10px;}
+th:first-child,td:first-child{text-align:left;}
+td{padding:6px 6px;text-align:right;border-bottom:1px solid var(--line-soft);}
+tr.metric{cursor:pointer;}
+tr.metric:hover td{background:var(--paper-dim);}
+tr.metric.sel td{background:var(--terracotta-dim);}
+tr.metric.sel td:first-child{box-shadow:inset 3px 0 0 var(--terracotta);}
+td.now{font-weight:700;color:var(--ink);}
+.swatch{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line);}
+.stale{opacity:.5;transition:opacity .2s;}
+.empty{font-size:11px;color:var(--ink-faint);padding:18px 4px;line-height:1.6;}
+.warnbox{font-size:10.5px;color:var(--ink-soft);background:var(--paper-dim);border:1px solid var(--line);border-left:3px solid var(--ink-soft);padding:6px 8px;display:none;}
+svg text{font-family:var(--mono);}
+.btn{font-size:11px;padding:5px 10px;border:1px solid var(--line);background:var(--paper-dim);color:var(--ink-soft);cursor:pointer;}
+.btn:hover{border-color:var(--terracotta);color:var(--terracotta-deep);}
+.map-box{height:200px;border:1px solid var(--line);background:var(--paper-dim);position:relative;z-index:0;}
+.map-off{display:flex;align-items:center;justify-content:center;height:100%;font-size:10.5px;color:var(--ink-faint);text-align:center;padding:0 14px;}
+.pin-info{font-size:10.5px;color:var(--ink-soft);line-height:1.5;min-height:15px;}
+.pin-info.warn{color:var(--rust);}
+.facade{border-top:1px solid var(--line-soft);padding-top:6px;display:flex;flex-direction:column;gap:5px;}
+.facade:first-of-type{border-top:0;padding-top:0;}
+.facade .row select{grid-column:2/4;}
+.diff{font-size:10.5px;color:var(--ink-soft);}
+.diff b{color:var(--terracotta-deep);font-weight:600;}
+.vals{font-size:10px;color:var(--ink-soft);line-height:1.55;}
+.vals table{font-size:10px;margin:3px 0 6px;}
+.vals th,.vals td{padding:2px 5px;}
+.vals th:first-child,.vals td:first-child{text-align:left;}
+.vals td{border-bottom:1px solid var(--line-soft);}
+.vals h4{margin:6px 0 2px;font-size:10px;font-weight:600;color:var(--ink);}
+details>summary{cursor:pointer;font-size:10.5px;color:var(--ink-soft);}
+.sw{display:inline-block;width:9px;height:9px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line);}
+.leaflet-container{font-family:var(--mono);font-size:10px;}
+.layout[hidden],.mapview[hidden]{display:none;}
+.mapview{flex:1;min-height:0;position:relative;}
+#bigmap{position:absolute;inset:0;background:var(--paper-dim);}
+.map-hint{position:absolute;top:12px;left:12px;z-index:1000;background:var(--paper);border:1px solid var(--line);padding:6px 10px;font-size:11px;max-width:430px;color:var(--ink-soft);line-height:1.5;}
+.map-hint b{color:var(--ink);font-weight:600;}
+.hdr-btns{display:flex;gap:8px;align-items:center;}
+.theme-toggle.on{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;margin-top:2px;}
+th.svh{font-weight:600;white-space:nowrap;}
+th.svh{cursor:pointer;}
+th.svh.act{box-shadow:inset 0 -2px 0 currentColor;}
+th.svh:hover{background:var(--paper-dim);}
+th.svh .x{cursor:pointer;color:var(--ink-faint);margin-left:3px;}
+th.svh .x:hover{color:var(--rust);}
+.xinfo{display:none;}
+body:not(.min) .xinfo{display:block;font-size:9.5px;color:var(--ink-faint);font-weight:400;}
+.minonly{display:none;}
+body.min .minonly{display:inline;}
+/* minimal mode: controls, numbers, chart and the 3D view stay; every explanation goes */
+body.min .note,body.min .readout,body.min .vals,body.min .diff,body.min .info,body.min .viewer-hint,
+body.min details,body.min .module,body.min #methodNote,body.min .pin-info:not(.warn){display:none !important;}
+.station-line{font-size:12px;font-weight:600;}
+.card-titlebar .btn{padding:2px 8px;font-size:10.5px;}
+.sim-pie{display:block;text-align:center;margin:2px 0 6px;}
+.sim-pie-svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;overflow:visible;}
+.sim-pie-svg .sp-lab{pointer-events:none;}
+.sim-pie-svg .sp-n{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;fill:var(--ink-soft);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round;}
+.sim-pie-svg .sp-v{font-family:var(--mono);font-size:30px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;}
+.sim-pie-svg .sp-vs{font-size:20px;}
+.sim-pie-svg .sp-h{font-family:var(--mono);font-size:12px;fill:var(--ink-soft);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round;}
+.pie-kh{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:10px;color:var(--ink-soft);}
+.pie-kh b{font-size:20px;color:var(--ink);}
+.zone-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:9.5px;color:var(--ink-faint);margin-bottom:6px;grid-column:1/-1;}
+.zone-row button{font-family:var(--mono);font-size:10px;background:none;border:1px solid var(--line);color:var(--ink-soft);padding:2px 7px;cursor:pointer;}
+.zone-row button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.metric-tabs{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1;margin-bottom:4px;}
+.metric-tabs button{font-family:var(--mono);font-size:10px;background:none;border:1px solid var(--line);color:var(--ink-soft);padding:3px 8px;cursor:pointer;}
+.metric-tabs button.active{border-color:var(--terracotta);color:var(--terracotta-deep);}
+.strat-card .card-body{gap:9px;}
+.strat-row{display:flex;flex-wrap:wrap;gap:8px;}
+.strat-i{position:relative;display:flex;flex-direction:column;align-items:center;width:58px;font-size:9px;line-height:1.25;text-align:center;color:var(--ink-soft);cursor:help;}
+.strat-i .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#1a1a1a;}
+.strat-i .ic svg{width:100%;height:100%;}
+.strat-i .pc{font-weight:600;color:var(--ink);margin-top:2px;}
+.strat-tip{position:fixed;z-index:50;width:300px;background:var(--paper);border:1px solid var(--line-strong);padding:9px 11px;font-size:10.5px;line-height:1.45;color:var(--ink);box-shadow:0 4px 18px rgba(0,0,0,.18);pointer-events:none;}
+.strat-tip h5{margin:0 0 5px;font-size:11px;}
+.strat-tip table{border-collapse:collapse;width:100%;margin:4px 0 6px;}
+.strat-tip table td{padding:2px 6px 2px 0!important;vertical-align:top;text-align:left!important;border:0!important;border-bottom:1px solid var(--line)!important;font-size:10.5px;width:50%;}
+.strat-tip table td.d{font-weight:700;color:var(--terracotta-deep);}
+.strat-tip .src{font-size:9.5px;color:var(--ink-faint);border-top:1px solid var(--line);padding-top:4px;}
+.strat-tip .src p{margin:0 0 3px;padding-left:12px;text-indent:-12px;}
+.strat-tip .na{color:var(--ink-faint);font-style:italic;}
+.apply-wrap{position:relative;}
+.apply-btn{width:100%;font-family:var(--mono);font-size:11px;padding:7px;border:1px solid var(--line);background:var(--paper-dim);color:var(--ink-faint);cursor:not-allowed;opacity:.6;}
+.apply-soon{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:var(--paper);border:1px solid var(--line-strong);padding:8px 10px;align-items:center;gap:10px;font-size:11px;box-shadow:0 4px 18px rgba(0,0,0,.15);}
+.apply-soon svg{width:38px;height:38px;color:var(--ink-soft);flex:none;}
+.apply-wrap:hover .apply-soon{display:flex;}
+.disclaimer{font-size:10px;color:var(--ink-soft);border:1px dashed var(--line);padding:4px 8px;margin-top:4px;}
+
+/* v11: viewport with floating controls, tabs, full table (same as the atlas simulation tab) */
+.sb-vp{height:52vh;min-height:340px;}
+.sb-ov{position:absolute;z-index:3;font-size:10px;color:var(--ink-soft);pointer-events:none;}
+.sb-ov button,.sb-ov input{pointer-events:auto;}
+.sb-tl{top:10px;left:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:55%;}
+.sb-name{font-size:12.5px;font-weight:600;color:var(--ink);}
+.sb-persub{font-size:9px;color:var(--ink-faint);}
+.sb-seg{display:inline-flex;border:1px solid var(--line-strong);background:var(--paper);}
+.sb-seg button{font-family:var(--mono);font-size:10px;line-height:1;padding:5px 9px;border:0;border-right:1px solid var(--line);background:none;color:var(--ink-soft);cursor:pointer;}
+.sb-seg button:last-child{border-right:0;}
+.sb-seg button.on{background:var(--ink);color:var(--paper);}
+.sb-seg button:disabled{opacity:.4;cursor:not-allowed;}
+.sb-seg.col{flex-direction:column;}
+.sb-seg.col button{border-right:0;border-bottom:1px solid var(--line);text-align:left;}
+.sb-seg.col button:last-child{border-bottom:0;}
+.sb-left{left:12px;top:50%;transform:translateY(-50%);}
+.sb-right{right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.sb-right .sb-seg button{text-align:right;}
+.sb-ovlab{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);}
+.sb-store{display:flex;flex-direction:column;align-items:stretch;gap:4px;}
+.sb-store button{font-family:var(--mono);font-size:10px;padding:4px 7px;min-width:74px;text-align:center;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;}
+.sb-store button:hover{background:var(--ink);color:var(--paper);}
+.sb-store button:disabled{opacity:.35;cursor:not-allowed;background:var(--paper);color:var(--ink);}
+.sb-leg{right:12px;bottom:46px;width:260px;text-align:right;}
+.sb-leg .legend-bar{height:6px;border:1px solid var(--line);margin:3px 0 2px;}
+.sb-bottom{left:12px;right:12px;bottom:8px;display:flex;align-items:center;gap:8px;font-size:9px;color:var(--ink-faint);background:color-mix(in srgb,var(--paper) 82%,transparent);padding:4px 8px;border:1px solid var(--line);}
+.sb-bottom input[type=range]{flex:1;}
+.sb-bottom .yr{color:var(--ink);font-weight:600;min-width:38px;text-align:right;}
+.sb-vp .viewer-btn{top:10px;right:12px;}
+.sb-tabs{display:flex;border-bottom:1px solid var(--line-strong);margin:4px 0 10px;}
+.sb-tabs button{flex:1;font-family:var(--mono);font-size:11px;padding:8px 6px;border:1px solid var(--line);border-bottom:0;margin-right:-1px;background:var(--paper-dim);color:var(--ink-soft);cursor:pointer;}
+.sb-tabs button.on{background:var(--paper);color:var(--ink);font-weight:600;position:relative;top:1px;border-color:var(--line-strong);}
+.sb-cmp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--ink-soft);margin-bottom:8px;}
+.sb-cmp label{display:flex;align-items:center;gap:5px;cursor:pointer;}
+.sb-cmp .btn{margin-left:auto;}
+.sb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px;font-size:10px;color:var(--ink-soft);}
+.sb-head .c{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+.sb-head .r{align-items:flex-end;text-align:right;margin-left:auto;}
+.sb-k{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);}
+.sb-kv{font-size:11px;color:var(--ink);}
+.sb-kv b{font-size:15px;font-weight:600;}
+.sb-range{display:flex;align-items:center;gap:5px;}
+.sb-range input{width:56px;font-family:var(--mono);font-size:11px;padding:4px 5px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);}
+.sb-miss{font-size:10px;color:var(--ink-faint);border:1px dashed var(--line);padding:10px;margin:8px 0;text-align:center;}
+.sb-base{font-size:10.5px;color:var(--ink-soft);border-left:2px solid var(--ink-soft);padding:3px 8px;margin:6px 0;}
+.sb-big{display:flex;justify-content:center;gap:42px;margin:14px 0 4px;text-align:center;}
+.sb-big .v{font-size:28px;font-weight:600;color:var(--ink);line-height:1.1;}
+.sb-big .v small{font-size:11px;font-weight:400;color:var(--ink-soft);margin-left:3px;}
+.sb-big .k{font-size:10px;color:var(--ink-soft);margin-top:2px;}
+.sb-big .s{font-size:9px;color:var(--ink-faint);}
+.sb-big .off{opacity:.35;}
+.sb-tablewrap{margin-top:18px;overflow-x:auto;border-top:1px solid var(--line-strong);padding-top:8px;}
+.sb-table{border-collapse:collapse;font-size:9.5px;width:100%;}
+.sb-table th,.sb-table td{padding:3px 6px;border-bottom:1px solid var(--line-soft);text-align:right;white-space:nowrap;}
+.sb-table th:first-child,.sb-table td:first-child{text-align:left;position:sticky;left:0;background:var(--paper);}
+.sb-table thead th{color:var(--ink-soft);font-weight:600;border-bottom:1px solid var(--line-strong);}
+.sb-table tr.grp td{font-weight:700;color:var(--ink);padding-top:12px;border-bottom:1px solid var(--line-strong);text-transform:uppercase;letter-spacing:.05em;}
+.sb-table td.na{color:var(--ink-faint);}
+.sb-table .bcol{background:var(--paper-dim);}
+.sb-table .cur{box-shadow:inset 0 -2px 0 var(--ink);}
+.sb-saved table{width:100%;font-size:10px;}
+.sb-saved th.nm,.sb-saved td.nm{text-align:left;}
+.sb-saved td.nm span{cursor:pointer;text-decoration:underline;}
+.sb-saved .x{cursor:pointer;color:var(--ink-faint);margin-left:6px;}
+.sb-saved tr.act td{background:var(--terracotta-dim);}
+.sb-vbars{width:100%;max-width:680px;height:auto;display:block;margin:0 auto;}
+</style>
+</head>
+<body>
+<div class="chrome-stripe"></div>
+<header class="app-header">
+  <div>
+    <div class="brand-title">vernacular<em>FUTURES</em> / shoebox <span class="module">EnergyPlus zone model, ASHRAE 55 adaptive comfort, no Radiance</span></div>
+    <div class="brand-subtitle"></div>
+  </div>
+  <div class="hdr-btns">
+    <button class="theme-toggle" id="mapBtn" title="back to the map" hidden>map</button>
+    <button class="theme-toggle" id="infoBtn" title="info mode on: click for minimal mode">i</button>
+    <button class="theme-toggle" id="themeToggle" title="theme">&#9790;</button>
+  </div>
+</header>
+
+<div class="mapview" id="mapView">
+  <div id="bigmap"></div>
+  <div class="map-hint"><b>Place a pin</b><span id="mapStatus" style="margin-left:6px;color:var(--terracotta-deep)"></span>
+    <span class="info"><br>Click anywhere on the map. The shoebox opens with the nearest downloaded station that lies within ±150 m of the elevation of your pin. Click a dot to take that station directly.</span></div>
+</div>
+
+<div class="layout" id="boxView" hidden>
+  <!-- parameters -->
+  <div class="col left" id="params"></div>
+
+  <!-- viewer and results (v11: same layout as the atlas simulation tab) -->
+  <div class="col right">
+    <div class="viewer-box sb-vp" id="viewer">
+      <div class="sb-ov sb-tl">
+        <div class="sb-name" id="sbName">shoebox</div>
+        <div class="sb-seg" id="sbPer"><button data-per="s">summer</button><button data-per="y">year</button></div>
+        <div class="sb-persub" id="sbPerSub"></div>
+      </div>
+      <button class="viewer-btn" id="roofBtn" title="show or hide the roof">roof: transparent</button>
+      <div class="sb-ov sb-left" id="sbMetOv"></div>
+      <div class="sb-ov sb-right" id="sbZoneOv"></div>
+      <div class="sb-ov sb-leg" id="sbLeg"><div id="viewerTag"></div><div class="legend-bar" id="legendBar"></div><div class="legend-labels"><span id="legLo"></span><span id="legHi"></span></div></div>
+      <div class="sb-ov sb-bottom">
+        <span>Present</span>
+        <input type="range" id="stepSlider" min="0" max="8" step="1" value="0">
+        <span class="yr" id="stepYear">TMYx</span>
+        <span>2080</span>
+      </div>
+    </div>
+    <div class="disclaimer"><b>EnergyPlus only, no Radiance.</b> The shoebox gives zone values (one value per storey). There is no spatial sensor grid here, unlike the atlas case studies (Radiance grid on the top living zone). Because these are zone-only EnergyPlus runs without Radiance, <b>solar gains are probably underestimated</b>.</div>
+    <div class="warnbox" id="warnBox"></div>
+
+    <div id="resultsWrap">
+      <div class="sb-tabs" id="sbTabs"><button data-t="comfort">Thermal Comfort</button><button data-t="temp">Temperature</button><button data-t="vent">Ventilation</button></div>
+      <div class="sb-cmp"><label><input type="checkbox" id="cmpBase"> compare with baseline</label><span class="win-title info" id="resMeta"></span>
+        <button class="btn" id="saveBtn" title="keep this shoebox as a coloured line and a row to compare with" disabled>save morphology</button></div>
+      <div id="sbGraph"><div class="empty">No results yet. Set the parameters on the left and press Run simulation. Each run simulates three climates (TMYx, 2050 and 2080), and the slider then moves between them.</div></div>
+      <div id="sbTable" class="sb-tablewrap"></div>
+      <div class="card-window" id="sbSavedCard" style="margin-top:14px;">
+        <div class="card-titlebar"><span class="win-title">saved morphologies and monthly mean temperature</span></div>
+        <div class="card-body"><div class="sb-saved" id="sbSaved"></div>
+          <div class="win-title" style="margin:6px 0 4px;" id="chartTitle"></div><svg id="chart" viewBox="0 0 330 230" width="100%" style="max-width:560px"></svg><div class="legend" id="chartLegend"></div></div>
+      </div>
+      <div class="note" id="methodNote" style="margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* constants shared with the atlas                                      */
+/* ------------------------------------------------------------------ */
+const SIM_YEAR_LABELS=['TMYx','~2030','~2040','2050','~2057','~2064','~2070','~2075','2080'];
+const SCN=['present','ssp585_2050','ssp585_2080'];
+const SCN_LABEL={present:'TMYx',ssp585_2050:'2050',ssp585_2080:'2080'};
+
+const CMAPS={
+  tcp:[[0.647,0.000,0.149],[0.843,0.188,0.153],[0.957,0.427,0.263],[0.992,0.682,0.380],[0.996,0.878,0.545],[0.851,0.937,0.545],[0.651,0.851,0.416],[0.400,0.741,0.388],[0.102,0.596,0.314],[0.000,0.408,0.216]],
+  hsp:[[0.910,0.961,0.961],[0.639,0.831,0.831],[0.361,0.737,0.722],[0.200,0.627,0.588],[0.949,0.812,0.392],[0.941,0.627,0.188],[0.878,0.298,0.188],[0.753,0.094,0.125],[0.439,0.000,0.063]],
+  t_op:[[0.192,0.212,0.584],[0.271,0.459,0.706],[0.455,0.678,0.820],[0.671,0.851,0.914],[0.996,0.996,0.749],[0.996,0.878,0.565],[0.992,0.682,0.380],[0.957,0.427,0.263],[0.843,0.188,0.153],[0.647,0.000,0.149]],
+  csp:[[0.93,0.95,0.98],[0.67,0.85,0.91],[0.45,0.68,0.82],[0.27,0.46,0.71],[0.19,0.21,0.58]],
+  nhr:[[0.94,0.97,0.98],[0.71,0.87,0.91],[0.45,0.74,0.82],[0.22,0.55,0.72],[0.07,0.33,0.57]],
+};
+function cmap(t,name){
+  const c=CMAPS[name];t=Math.max(0,Math.min(1,t));
+  const seg=(c.length-1)*t,i=Math.floor(seg),f=seg-i;
+  const a=c[Math.min(i,c.length-1)],b=c[Math.min(i+1,c.length-1)];
+  return [a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1]),a[2]+f*(b[2]-a[2])];
+}
+const rgbCss=c=>`rgb(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)})`;
+function gradientCss(name){
+  const c=CMAPS[name];
+  return 'linear-gradient(to right,'+c.map((x,i)=>rgbCss(x)+' '+(i/(c.length-1)*100).toFixed(1)+'%').join(',')+')';
+}
+
+/* metrics: what the table shows and what colours the floor */
+const METRICS=[
+  {k:'tcp',label:'TCP',unit:'%',dec:1,get:r=>r.tcp,cm:'tcp',norm:v=>v/100,lo:'0 %',hi:'100 %',pie:'comfort',tip:'thermal comfort percent: share of the year (8760 h) inside the ASHRAE 55 adaptive comfort band, 80 % acceptability'},
+  {k:'hsp',label:'HSP',unit:'%',dec:1,get:r=>r.hsp,cm:'hsp',norm:v=>v/40,lo:'0 %',hi:'40 %',pie:'comfort',tip:'heat stress percent: share of the year above the adaptive upper limit (hours = % x 87.6)'},
+  {k:'csp',label:'CSP',unit:'%',dec:1,get:r=>r.csp,cm:'csp',norm:v=>v/60,lo:'0 %',hi:'60 %',pie:'comfort',tip:'cold stress percent: share of the year below the adaptive lower limit'},
+  {k:'top',label:'T_op mean, year',unit:'°C',dec:1,get:r=>r.t_op_mean,cm:'t_op',norm:v=>(v-10)/30,lo:'10 °C',hi:'40 °C',pie:'year',tip:'mean zone operative temperature, whole year'},
+  {k:'topw',label:'T_op mean, warm',unit:'°C',dec:1,get:r=>r.t_op_mean_warm,cm:'t_op',norm:v=>(v-10)/30,lo:'10 °C',hi:'40 °C',pie:'warm',tip:'mean operative temperature in the warm season (3 warmest months of the present-day weather file, kept for 2050 / 2080)'},
+  {k:'h28',label:'h above 28 °C',unit:'h/y',dec:0,get:r=>r.h28,cm:'hsp',norm:v=>v/4000,lo:'0 h',hi:'4000 h',pie:'year',tip:'hours of the year with T_op above 28 °C'},
+  {k:'kh28',label:'Kh above 28 °C',unit:'Kh/y',dec:0,get:r=>r.kh28,cm:'hsp',norm:v=>v/10000,lo:'0',hi:'10000 Kh',pie:'year',tip:'degree-hours above 28 °C: sum of (T_op - 28) over the hours above 28 °C, whole year'},
+  {k:'h28w',label:'h above 28 °C, warm',unit:'h',dec:0,get:r=>r.h28_warm,cm:'hsp',norm:v=>v/2208,lo:'0 h',hi:'2208 h',pie:'warm',tip:'hours above 28 °C in the warm season'},
+  {k:'kh28w',label:'Kh above 28 °C, warm',unit:'Kh',dec:0,get:r=>r.kh28_warm,cm:'hsp',norm:v=>v/6000,lo:'0',hi:'6000 Kh',pie:'warm',tip:'degree-hours above 28 °C in the warm season'},
+  {k:'nhr',label:'NHR',unit:'kWh/m²',dec:1,get:r=>r.nhr,cm:'nhr',norm:v=>v/40,lo:'0',hi:'40 kWh/m²',tip:'night heat removed by ventilation, warm season, 20:00 to 07:00, per m² floor'},
+  {k:'tair_y',label:'T_air mean, year',unit:'°C',dec:1,get:r=>r.t_air_mean_year,cm:'t_op',norm:v=>(v-10)/30,lo:'10 °C',hi:'40 °C',tip:'mean zone air temperature, whole year'},
+  {k:'tair_w',label:'T_air mean, warm',unit:'°C',dec:1,get:r=>r.t_air_mean_warm,cm:'t_op',norm:v=>(v-10)/30,lo:'10 °C',hi:'40 °C',tip:'mean zone air temperature in the warm season'},
+  {k:'tair_p',label:'T_air peak, warm',unit:'°C',dec:1,get:r=>r.t_air_peak_warm,cm:'t_op',norm:v=>(v-20)/30,lo:'20 °C',hi:'50 °C',tip:'highest zone air temperature in the warm season'},
+  {k:'vloss',label:'Vent loss',unit:'kWh/y',dec:0,get:r=>r.vent_loss_kwh,cm:'nhr',norm:v=>v/2000,lo:'0',hi:'2000 kWh',tip:'sensible heat lost by ventilation, whole year'},
+  {k:'vgain',label:'Vent gain',unit:'kWh/y',dec:0,get:r=>r.vent_gain_kwh,cm:'nhr',norm:v=>v/2000,lo:'0',hi:'2000 kWh',tip:'sensible heat gained by ventilation, whole year'},
+  {k:'ach',label:'night ACH, warm',unit:'1/h',dec:2,get:r=>r.ach_night_mean_warm,cm:'nhr',norm:v=>v/10,lo:'0',hi:'10 1/h',tip:'mean ventilation air change rate at night in the warm season'},
+];
+const TABS=[['tcp','TCP'],['hsp','HSP'],['csp','CSP'],['top','T_op'],['topw','T_op warm']];
+
+/* ------------------------------------------------------------------ */
+/* scenario palette: the page warms with the slider, as the atlas does  */
+/* ------------------------------------------------------------------ */
+/* sober: one neutral palette for every scenario (no colour shift with the slider) */
+const PAPER={light:[{p:'#FFFFFF',d:'#F3F4F5',e:'#E6E8EA'},{p:'#FFFFFF',d:'#F3F4F5',e:'#E6E8EA'},{p:'#FFFFFF',d:'#F3F4F5',e:'#E6E8EA'}],
+             dark:[{p:'#111315',d:'#1A1D20',e:'#24282C'},{p:'#111315',d:'#1A1D20',e:'#24282C'},{p:'#111315',d:'#1A1D20',e:'#24282C'}]};
+const ACCENT={light:[{c:'#3A4A57',deep:'#1E2A33',dim:'#E9ECEE'},{c:'#3A4A57',deep:'#1E2A33',dim:'#E9ECEE'},{c:'#3A4A57',deep:'#1E2A33',dim:'#E9ECEE'}],
+              dark:[{c:'#9FB3C4',deep:'#D5DEE5',dim:'#1E252B'},{c:'#9FB3C4',deep:'#D5DEE5',dim:'#1E252B'},{c:'#9FB3C4',deep:'#D5DEE5',dim:'#1E252B'}]};
+function hexLerp(a,b,f){
+  const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
+  const ch=s=>Math.round(((pa>>s)&255)+f*(((pb>>s)&255)-((pa>>s)&255)));
+  return '#'+((1<<24)|(ch(16)<<16)|(ch(8)<<8)|ch(0)).toString(16).slice(1);
+}
+function applyPalette(step){
+  const theme=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+  const t=step/8,i=t<=0.5?0:1,f=t<=0.5?t*2:(t-0.5)*2;
+  const P=PAPER[theme],A=ACCENT[theme],root=document.documentElement.style;
+  root.setProperty('--paper',hexLerp(P[i].p,P[i+1].p,f));
+  root.setProperty('--paper-dim',hexLerp(P[i].d,P[i+1].d,f));
+  root.setProperty('--paper-deep',hexLerp(P[i].e,P[i+1].e,f));
+  root.setProperty('--terracotta',hexLerp(A[i].c,A[i+1].c,f));
+  root.setProperty('--terracotta-deep',hexLerp(A[i].deep,A[i+1].deep,f));
+  root.setProperty('--terracotta-dim',hexLerp(A[i].dim,A[i+1].dim,f));
+}
+
+/* ------------------------------------------------------------------ */
+/* state                                                                */
+/* ------------------------------------------------------------------ */
+const $=id=>document.getElementById(id);
+const S={cfg:null,p:{},station:null,results:null,base:null,lastKey:null,step:0,metric:'tcp',busy:false,roofSolid:false,
+         pin:null,map:null,layers:{},saved:[],savedN:0,runP:null,runStation:null,runLabel:'',pinNote:null,min:false,zone:null};
+const OPEN_IDS=['opening_fixed','opening_w','opening_open'];
+const OPEN_COL={opening_fixed:['#9CC0DC',0.7],opening_w:['#5E8FBF',0.75],opening_open:['#1a1a1a',0.3]};   /* glass blue, planes since v12 */
+const FACADES=[['N','north'],['E','east'],['S','south'],['W','west']];
+const WORLD=[-40,50];   /* chart scale in degC, the same for every climate */
+const SAVE_MAX=8,SAVE_COLORS=['#3B5B7A','#8C6D46','#5E7D5B','#7A4E63','#4F6F73','#8A8A3C','#6B5B8C','#9A5B4B'];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ELEV_BAND=150;   /* m: stations farther than this in elevation from the pin are not used */
+
+/* ------------------------------------------------------------------ */
+/* parameter panel                                                      */
+/* ------------------------------------------------------------------ */
+const SLIDERS={
+  width:{label:'width',unit:'m',dec:1,step:0.1},
+  depth:{label:'depth',unit:'m',dec:1,step:0.1},
+  storeys:{label:'storeys',unit:'',dec:0,step:1},
+  storey_h:{label:'storey height',unit:'m',dec:2,step:0.05},
+  int_slab_t:{label:'thickness',unit:'m',dec:2,step:0.01},
+  ground_slab_t:{label:'thickness',unit:'m',dec:2,step:0.01},
+  exposed_floor_t:{label:'thickness',unit:'m',dec:2,step:0.01},
+  north_angle:{label:'north angle',unit:'°',dec:0,step:1},
+  buffer_h:{label:'buffer height',unit:'m',dec:1,step:0.1},
+  roof_thick:{label:'thickness',unit:'m',dec:2,step:0.01},
+  roof_open:{label:'roof opening',unit:'m²',dec:2,step:0.05},
+  wall_thick:{label:'thickness',unit:'m',dec:2,step:0.01},
+  wwr_N:{label:'north',unit:'%',dec:0,step:1},wwr_E:{label:'east',unit:'%',dec:0,step:1},
+  wwr_S:{label:'south',unit:'%',dec:0,step:1},wwr_W:{label:'west',unit:'%',dec:0,step:1},
+  ovh_N:{label:'north',unit:'m',dec:2,step:0.05},ovh_E:{label:'east',unit:'m',dec:2,step:0.05},
+  ovh_S:{label:'south',unit:'m',dec:2,step:0.05},ovh_W:{label:'west',unit:'m',dec:2,step:0.05},
+  nb_gap:{label:'distance',unit:'m',dec:1,step:0.5},
+};
+/* ---- strategies from findSTRATEGIES (v12) ----------------------------------------------------
+   The shoebox only shows them when it is opened from findSTRATEGIES on the website (postMessage
+   {type:'vf-strategies',items:[{key,cat,pct,icon}]} or ?strat=key:pct,key:pct). Standalone: greyed.
+   Each tip: which shoebox parameter to push in which direction, with its sources (APA 7).
+   '–' rows = not modelled in the shoebox (EnergyPlus zone model, fixed absorptance, no moisture). */
+const STRAT_REF={
+  koenig:'Koenigsberger, O. H., Ingersoll, T. G., Mayhew, A., & Szokolay, S. V. (1974). <i>Manual of tropical housing and building. Part 1: Climatic design</i>. Longman.',
+  givoni92:'Givoni, B. (1992). Comfort, climate analysis and building design guidelines. <i>Energy and Buildings, 18</i>(1), 11–23. https://doi.org/10.1016/0378-7788(92)90047-K',
+  givoni94:'Givoni, B. (1994). <i>Passive and low energy cooling of buildings</i>. Van Nostrand Reinhold.',
+  olgyay:'Olgyay, V. (1963). <i>Design with climate: Bioclimatic approach to architectural regionalism</i>. Princeton University Press.',
+  szokolay:'Szokolay, S. V. (2008). <i>Introduction to architectural science: The basis of sustainable design</i> (2nd ed.). Architectural Press.',
+  balcomb:'Balcomb, J. D. (Ed.). (1992). <i>Passive solar buildings</i>. MIT Press.',
+  akbari:'Akbari, H., Pomerantz, M., & Taha, H. (2001). Cool surfaces and shade trees to reduce energy use and improve air quality in urban areas. <i>Solar Energy, 70</i>(3), 295–310. https://doi.org/10.1016/S0038-092X(00)00089-X',
+  oke:'Oke, T. R. (1988). Street design and urban canopy layer climate. <i>Energy and Buildings, 11</i>(1–3), 103–113. https://doi.org/10.1016/0378-7788(88)90026-6',
+  bahadori:'Bahadori, M. N. (1978). Passive cooling systems in Iranian architecture. <i>Scientific American, 238</i>(2), 144–154.',
+  golany:'Golany, G. S. (1983). <i>Earth-sheltered habitat: History, architecture and urban design</i>. Van Nostrand Reinhold.',
+  minke:'Minke, G. (2006). <i>Building with earth: Design and technology of a sustainable architecture</i>. Birkhäuser.',
+  santa:'Santamouris, M., & Asimakopoulos, D. (Eds.). (1996). <i>Passive cooling of buildings</i>. James & James.',
+};
+const NA='not in the shoebox';
+const STRAT_TIPS={
+  albedo_high_absorbtion:{t:[['dark outer surfaces','–',NA+' (absorptance fixed)'],['wall and roof thickness','↑','keeps the absorbed heat']],s:['givoni92','szokolay']},
+  solar_gains:{t:[['window % on the equator-facing wall','↑'],['window % on the other walls','↓'],['north angle','turn the long side to the equator'],['glazing','double']],s:['balcomb','olgyay']},
+  greenhouse_effect:{t:[['window % on the equator-facing wall','↑'],['glazing','double'],['sunspace / glazed buffer','–',NA]],s:['balcomb']},
+  insulation:{t:[['wall thickness','↑'],['roof thickness','↑'],['glazing','double'],['infiltration','modern']],s:['szokolay']},
+  compactness_heat_preservation:{t:[['width : depth','closer to 1 : 1'],['storeys','↑ (less roof and ground per m²)']],s:['olgyay','szokolay']},
+  internal_gains:{t:[['storey height','↓ (less air to heat)'],['infiltration','modern'],['occupants, cooking','–',NA+' (fixed living program)']],s:['szokolay']},
+  openings_heat_preservation:{t:[['window %','↓ (Mahoney: small, 15–25 %)'],['shutters','on (closed at night)'],['glazing','double']],s:['koenig','szokolay']},
+  shelter_from_wind:{t:[['neighbours','clustered or dense'],['neighbour distance','↓'],['infiltration','modern']],s:['olgyay']},
+  shading:{t:[['eave depth on the equator-facing wall','↑'],['eave depth east and west','↑ (low sun: shutters work better)'],['shutters','on']],s:['olgyay','givoni94']},
+  albedo_high_reflection:{t:[['light outer surfaces','–',NA+' (absorptance fixed)'],['roof','buffer / ventilated roof space instead']],s:['akbari','givoni94']},
+  floorplan_section_layout:{t:[['north angle','long side facing north and south'],['width : depth','elongated east-west'],['storeys','living zone where it is coolest']],s:['koenig','olgyay']},
+  openings_heat_prevention:{t:[['window % east and west','↓'],['shutters','on'],['eave depth','↑']],s:['koenig','givoni94']},
+  solar_control_glazing:{t:[['glazing','double (lower SHGC)'],['window %','↓']],s:['szokolay']},
+  topography:{t:[['slope, hill shading','–',NA],['neighbours','dense (as a stand-in for shading terrain)']],s:['olgyay']},
+  facade_micro_shading:{t:[['textured facade','–',NA],['eave depth','↑ (closest stand-in)']],s:['givoni94']},
+  vegetative_shading:{t:[['trees','–',NA],['eave depth','↑ (closest stand-in)'],['neighbours','clustered']],s:['akbari']},
+  urban_density_heat_prevention:{t:[['neighbours','dense'],['neighbour distance','↓ (mutual shading)']],s:['oke']},
+  high_thermal_mass:{t:[['wall material','stone, earth or brick'],['wall thickness','↑'],['ground slab','stone or earth, thicker'],['openings','closed by day, open at night (works when the daily swing is large)']],s:['givoni92','givoni94']},
+  troglodytic:{t:[['cut into rock','–',NA],['wall thickness','↑↑ (closest stand-in)'],['window %','↓']],s:['golany']},
+  subterranean:{t:[['below ground','–',NA],['ground slab','thicker, heavy'],['wall thickness','↑']],s:['golany']},
+  earth_to_air_channels:{t:[['buried air ducts','–',NA]],s:['santa']},
+  hygroscopic_materials:{t:[['moisture buffering','–',NA+' (no moisture model)'],['wall material','earth (thermal effect only)']],s:['minke']},
+  phase_changing_materials:{t:[['PCM layers','–',NA]],s:['santa']},
+  windcatcher:{t:[['wind tower','–',NA],['roof opening','↑ (closest stand-in)'],['window %','↑ on the windward side']],s:['bahadori']},
+  elevated_groundfloor_convection:{t:[['elevated ground floor','on'],['exposed floor','light timber']],s:['koenig']},
+  micropores_convection:{t:[['porous wall','–',NA],['infiltration','historic']],s:['givoni94']},
+  cross_ventilation:{t:[['window % on opposite walls','↑'],['opening type','opening_w or opening_open'],['width : depth','shallow plan']],s:['givoni94','koenig']},
+  ventilated_roof_convection:{t:[['roof space (buffer height)','↑'],['attic type','sealed_ventilated']],s:['givoni94']},
+  stack_effect:{t:[['storey height','↑'],['roof opening','↑'],['storeys','↑']],s:['givoni94','santa']},
+  solar_chimney_stack_effect:{t:[['solar chimney','–',NA],['roof opening','↑ (closest stand-in)']],s:['santa']},
+  atrium_stack_effect:{t:[['atrium','–',NA+' (no courts)'],['roof opening','↑']],s:['santa']},
+  courtyard_stack_effect:{t:[['courtyard','–',NA+' (no courts)'],['neighbours','clustered (closest stand-in)']],s:['givoni94']},
+  thermal_emissive_roof:{t:[['night-sky radiation','–',NA+' (emissivity fixed)'],['roof thickness','↓ (cools faster at night)']],s:['givoni94']},
+  water_features_evaporation:{t:[['evaporative cooling','–',NA]],s:['givoni94']},
+  vegetative_evaporation:{t:[['plants, green roof','–',NA]],s:['givoni94','akbari']},
+};
+const STRAT_CAT_COL={'heat harvesting':'#F0DC4E','heat preservation':'#78B7E6','heat prevention':'#ED7470','heat attenuation':'#F3B33E','heat dissipation':'#CA71F7'};
+const stratLabel=k=>{const t=String(k).replace(/_/g,' ').replace('absorbtion','absorption');return t.charAt(0).toUpperCase()+t.slice(1);};
+const GUY_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 83.1 84.63"> <g id="Layer_3" data-name="Layer 3"> <path fill="currentColor" d="M19.96,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/> <path fill="currentColor" d="M56.02,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/> <path fill="currentColor" d="M76.54,34.74c-5.37,2.87-11.9,1.4-15.57-3.2-.74-.93-.44-2.33.62-2.89l18.18-9.73c1.05-.56,2.38-.05,2.75,1.09,1.79,5.6-.61,11.85-5.98,14.73Z"/> <path fill="currentColor" d="M.51,38.19c1.72-5.84,7.36-9.46,13.21-8.84,1.19.13,1.96,1.32,1.62,2.47l-5.84,19.77c-.34,1.15-1.64,1.73-2.7,1.19-5.25-2.66-8.01-8.76-6.29-14.6Z"/> <path fill="currentColor" d="M60.57,49.06l-8.07-36.61h-.02c-1.21-7.07-7.35-12.45-14.77-12.45s-13.55,5.38-14.77,12.45h-.01l-7.74,37.52c-.03.13-.05.27-.08.4l-.03.14h0c-.15.87-.23,1.75-.23,2.65,0,10.57,10.35,19.15,23.12,19.15s23.12-8.57,23.12-19.15c0-1.41-.19-2.78-.54-4.1ZM37.99,25.21c-5.8,0-10.5-4.7-10.5-10.5s4.7-10.5,10.5-10.5,10.5,4.7,10.5,10.5-4.7,10.5-10.5,10.5Z"/> </g> </svg>`;
+S.strats=null;
+function stratCardHTML(){
+  const it=S.strats;
+  const row=it&&it.length?`<div class="strat-row">${it.map((x,i)=>`<div class="strat-i" data-i="${i}"><div class="ic" style="background:${STRAT_CAT_COL[x.cat]||'#C7C7C7'}">${x.icon||''}</div><div>${stratLabel(x.key)}</div>${x.pct!=null?`<div class="pc">${Math.round(x.pct)} %</div>`:''}</div>`).join('')}</div>
+     <div class="note">Most typical strategies near your pin (from findSTRATEGIES). Hover one to see which shoebox parameters to change.</div>`
+   :`<div class="note">Opened on its own: the strategies appear here when the shoebox is opened from findSTRATEGIES on the website.</div>`;
+  return card('strategies',row+`<div class="apply-wrap"><button class="apply-btn" disabled>&gt;applySTRATEGIES</button><div class="apply-soon">${GUY_SVG}<span>Will be added soon</span></div></div>`).replace('class="card-window"','class="card-window strat-card"');
+}
+function stratTipHTML(x){
+  const t=STRAT_TIPS[x.key];
+  if(!t)return `<h5>${stratLabel(x.key)}</h5><div class="na">no tip for this strategy yet</div>`;
+  return `<h5>${stratLabel(x.key)}</h5><div class="note">push these shoebox parameters:</div><table>${t.t.map(r=>r[1]==='–'?`<tr><td>${r[0]}</td><td class="na">${r[2]}</td></tr>`:`<tr><td>${r[0]}</td><td class="d">${r[1]}</td></tr>`).join('')}</table>
+    <div class="src">${t.s.map(k=>`<p>${STRAT_REF[k]}</p>`).join('')}</div>`;
+}
+function wireStrats(){
+  document.querySelectorAll('.strat-i').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{const x=S.strats[+el.dataset.i];let tip=document.getElementById('stratTip');
+      if(!tip){tip=document.createElement('div');tip.id='stratTip';tip.className='strat-tip';document.body.appendChild(tip);}
+      tip.innerHTML=stratTipHTML(x);tip.style.display='block';const r=el.getBoundingClientRect();
+      tip.style.left=Math.min(r.right+10,innerWidth-312)+'px';tip.style.top=Math.max(8,Math.min(r.top,innerHeight-tip.offsetHeight-8))+'px';});
+    el.addEventListener('mouseleave',()=>{const tip=document.getElementById('stratTip');if(tip)tip.style.display='none';});
+  });
+}
+function setStrats(items){
+  S.strats=(items||[]).filter(x=>x&&x.key).slice(0,8);
+  const old=document.querySelector('.strat-card');if(old){old.outerHTML=stratCardHTML();wireStrats();}
+}
+(function(){
+  const q=new URLSearchParams(location.search).get('strat');
+  if(q)S.strats=q.split(',').map(t=>{const [k,p]=t.split(':');return{key:k.trim(),pct:p!=null?+p:null,cat:''};}).filter(x=>x.key);
+  window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='vf-strategies')setStrats(d.items);});
+})();
+/* saved shoeboxes for the findSTRATEGIES PDF handout (page 2, max 6) */
+function shoeboxSummary(){
+  const one=sv=>{const out={name:sv.name,color:sv.color,station:sv.stationLabel||sv.station,img:sv.img||null,
+      params:{width:sv.p.width,depth:sv.p.depth,storeys:sv.p.storeys,storey_h:sv.p.storey_h,roof:sv.p.roof,wall:sv.p.wall_mat+' '+sv.p.wall_thick+' m',
+        wwr:[sv.p.wwr_N,sv.p.wwr_E,sv.p.wwr_S,sv.p.wwr_W],shutters:sv.p.shutters,context:sv.p.context,nb_gap:sv.p.context==='exposed'?null:sv.p.nb_gap},scn:{}};
+    SCN.forEach(s=>{const r=sv.results&&sv.results[s];const z=r&&r.zones&&r.zones[r.zones.length-1];
+      out.scn[s]=z?{tcp:z.tcp_s,hsp:z.hsp_s,csp:z.csp_s,top_peak:z.t_op_peak_warm,top_mean:z.t_op_mean_warm}:null;});
+    return out;};
+  return (S.saved||[]).slice(0,6).map(one);
+}
+function postSaved(){try{if(window.parent!==window)window.parent.postMessage({type:'vf-shoebox-saved',items:shoeboxSummary()},'*');}catch(e){}}
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='vf-shoebox-get')postSaved();});
+
+function sliderRow(k,label){
+  const s=SLIDERS[k],lim=S.cfg.limits[k];
+  return `<div class="row" id="row_${k}"><label for="in_${k}">${label||s.label}</label>
+    <input type="range" id="in_${k}" data-k="${k}" min="${lim[0]}" max="${lim[1]}" step="${s.step}" value="${S.p[k]}">
+    <span class="val" id="val_${k}"></span></div>`;
+}
+function card(title,body){
+  return `<div class="card-window"><div class="card-titlebar"><span class="win-title">${title}</span></div><div class="card-body">${body}</div></div>`;
+}
+const pretty=id=>id.replace(/_/g,' ');
+const optLabel=id=>id==='auto'?'auto (fallback from the wall)':id.startsWith('HB:')?id.replace('HB:','HB ')+' (generic)':pretty(id);
+const optsOf=list=>list.map(m=>`<option value="${m.id}">${optLabel(m.id)}</option>`).join('');
+function buildPanel(){
+  const c=S.cfg;
+  const stationOpts=c.stations.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+  const openOpts=OPEN_IDS.map(o=>`<option value="${o}">${o}</option>`).join('');
+  const fb=c.fixed.int_slab_fallback;
+  $('params').innerHTML=stratCardHTML()+
+    card('baseline',
+      `<div style="display:flex;gap:10px;align-items:center;"><button class="btn" id="baseBtn" title="set every parameter to the baseline shoebox">match baseline</button><span class="diff" id="diffNote"></span></div>
+       <div class="note">The baseline is one plain reference room, the same in every climate: one storey 3.0 m, brick 0.30 m, flat ceramic-tile roof, clay ground slab 0.20 m, single glazing, 10 % windows on every side, opening_w, historic infiltration, no shading, no neighbours. Its line is drawn in the chart.</div>`)+
+    card('climate',
+      `<div class="station-line" id="stationLine"></div>
+       <div><button class="btn" id="toMap">change location</button></div>
+       <div class="pin-info" id="pinInfo"></div>
+       <select id="station" class="info">${stationOpts||'<option value="">no EPW set found</option>'}</select>
+       <div class="note">Present TMYx 2011 to 2025 plus the SSP5-8.5 morphs for 2050 and 2080. The warm season is taken from the present-day file and kept for 2050 / 2080.</div>`)+
+    card('geometry',
+      sliderRow('width')+sliderRow('depth')+sliderRow('storey_h')+sliderRow('north_angle')+
+      `<div class="row"><label for="roof_form">roof form</label><select id="roof_form">${c.roofs.map(r=>`<option value="${r}">${r}</option>`).join('')}</select></div>`+
+      sliderRow('buffer_h')+
+      `<div class="row" id="row_attic"><label for="attic_type">roof space</label><select id="attic_type">${c.attic_types.map(r=>`<option value="${r}">${pretty(r)}</option>`).join('')}</select></div>`+
+      `<div class="note" id="roofNote"></div>`+
+      `<div class="seg" id="elevSeg"><button data-v="0">on the ground</button><button data-v="1">elevated ${c.fixed.elevated_h} m</button></div>`+
+      `<div class="note">Storeys: + storey / − storey in the viewport (one living zone per storey, living_01 at the bottom). Walls 1-4 keep their number when you turn the house with the north angle; the label shows where each wall faces. Eave height = storeys x storey height. Buffer height = roof space above the eave (gable, hipped, shed: ridge minus eave, ridge along the long axis); flat roof with a buffer = flat-topped roof space. Roof space: open_to_roof = no ceiling (air boundary), closed_used = interior slab, sealed_ventilated = interior slab + ${c.fixed.attic_vent_ach} ACH; auto = closed_used. Elevated: the house sits ${c.fixed.elevated_h} m above the ground on posts, timber floor with outside air below, leakier floor (${c.fixed.infil_floor_elevated} m³/s m²), neighbours stay on the ground.</div>`)+
+    card('walls',
+      `<select id="wall_mat">${optsOf(c.wall_mats)}</select>`+`<div id="wallT">${sliderRow('wall_thick')}</div>`+
+      `<div class="readout" id="wallRO1"><span>k <b id="kWall"></b> W/mK</span><span>density <b id="rWall"></b> kg/m³</span><span>cp <b id="cpWall"></b> J/kgK</span></div>
+       <div class="readout" id="wallRO2"><span>VHC <b id="vWall"></b> kJ/m³K</span><span>U <b id="uWall"></b> W/m²K</span><span>heat capacity <b id="cWall"></b> kJ/m²K</span></div>
+       <div class="note">HB Generic Exterior Wall = the Honeybee library construction (its own layers and thickness); the thickness slider then only changes the drawing.</div>`)+
+    card('roof',`<select id="roof_mat">${optsOf(c.roof_mats)}</select>
+       <div class="readout" id="roofRO1"><span>k <b id="kRoof"></b> W/mK</span><span>density <b id="rRoof"></b> kg/m³</span><span>cp <b id="cpRoof"></b> J/kgK</span></div>
+       <div class="readout" id="roofRO2"><span>VHC <b id="vRoof"></b> kJ/m³K</span><span>U <b id="uRoof"></b> W/m²K</span><span>heat capacity <b id="cRoof"></b> kJ/m²K</span></div>
+       <div id="roofT">${sliderRow('roof_thick')}</div>
+       ${sliderRow('roof_open')}
+       <div class="note">The roof is one layer of this thickness (or the HB generic roof). Roof opening: a square opening_open (no glazing, always open) on the equator-facing slope, area in m² (0 = none).</div>`)+
+    card('slabs',
+      `<div class="row"><label for="int_slab">interior slab</label><select id="int_slab">${optsOf(c.int_slabs)}</select></div><div id="intT">${sliderRow('int_slab_t')}</div>
+       <div class="row"><label for="ground_slab">ground slab</label><select id="ground_slab">${optsOf(c.ground_slabs)}</select></div><div id="groundT">${sliderRow('ground_slab_t')}</div>
+       <div id="expRow"><div class="row"><label for="exposed_floor">exposed floor</label><select id="exposed_floor">${optsOf(c.exposed_floors)}</select></div><div id="expT">${sliderRow('exposed_floor_t')}</div></div>
+       <div class="note">Interior slab between the storeys and below a closed roof space. auto = fallback from the wall material as in dxf_analyse: ${Object.entries(fb).map(([k,v])=>k+' → '+v[0]+' '+v[1]+' m').join(', ')}. Ground slab on the ground (corpus: earth clay 0.20 m). Exposed floor only when elevated (corpus: timber solid 0.05 m).</div>`)+
+    card('windows',
+      `<div class="seg" id="glazSeg">${c.glazings.filter(g=>g.id!=='open').map(g=>`<button data-v="${g.id}">${g.label}${g.u!=null?', U '+g.u:''}</button>`).join('')}</div>`+
+      FACADES.map(([d,n])=>`<div class="facade"><div class="row"><label id="fl_${d}">${n}</label><select id="open_${d}" data-open="${d}">${openOpts}</select></div>${sliderRow('wwr_'+d,'window %')}</div>`).join('')+
+      `<div class="note">Opening type and window to wall ratio per facade, one window per facade and storey (same proportions as the wall, centred). opening_open has no glazing.</div>
+       <div class="seg" id="shutSeg"><button data-v="0">no shutters</button><button data-v="1">wood shutters</button></div>
+       <div class="note">Shutters: exterior wood, closed ${c.shutter.day_start}:00 to ${c.shutter.day_end}:00, on opening_w and opening_fixed windows.</div>
+       <div class="seg" id="infSeg">${Object.entries(c.infiltration).map(([k,v])=>`<button data-v="${k}">${k} infiltration ${v}</button>`).join('')}</div>
+       <div class="note">Infiltration in m³/s per m² exterior surface (historic 0.0003 = corpus value, modern 0.0001). Roof space: ${c.fixed.infil_attic}.</div>
+       <div class="vals" id="openVals"></div>`)+
+    card('shading',
+      ['N','E','S','W'].map(d=>sliderRow('ovh_'+d)).join('')+
+      `<div class="note">Eave depth per wall, at the eave, from the outer wall face. As in the corpus there is no eave on a gable end (the roof edge is not horizontal there).</div>`)+
+    card('context',
+      `<div class="seg" id="ctxSeg">${c.contexts.map(x=>`<button data-v="${x}">${x}</button>`).join('')}</div>
+       <div class="note">Neighbours as in the Grasshopper model: 8 boxes around the house (4 sides, 4 corners), aligned with its long axis, as high as the eave (+ elevation). Side boxes ${Math.round(c.neighbour.cover*100)} % of the facade length. Presets: clustered ${c.neighbour.gap.clustered} m, dense ${c.neighbour.gap.dense} m, exposed = no neighbours. The distance slider fine-tunes the gap between the house and the neighbours (1 to 30 m).</div>
+       ${sliderRow('nb_gap')}
+       <div class="seg" id="terSeg">${c.terrains.map(x=>`<button data-v="${x}">${x==='auto'?'terrain auto':x}</button>`).join('')}</div>
+       <div class="note">Terrain (wind profile in EnergyPlus). auto: ${Object.entries(c.fixed.terrain_auto).map(([k,v])=>k+' → '+v).join(', ')} (by the preset).</div>`)+
+    `<div class="card-window"><div class="card-body">
+       <button class="run-btn" id="runBtn">Run simulation</button><div class="note" id="usageNote" style="display:none"></div>
+       <button class="btn" id="rouletteBtn" style="width:100%;margin-top:6px;" title="random morphology, then run it">Random morphology</button>
+       <div class="chips" id="chips">${SCN.map(s=>`<div class="chip" data-s="${s}">${SCN_LABEL[s]}</div>`).join('')}</div>
+       <div class="status" id="status"></div>
+     </div></div>`+
+    `<div class="card-window info"><div class="card-body"><details open><summary>all simulation values</summary><div class="vals" id="allVals"></div></details></div></div>`;
+
+  $('station').value=S.station||'';
+  syncInputs();
+
+  document.querySelectorAll('#params input[type=range]').forEach(el=>el.addEventListener('input',()=>{
+    S.p[el.dataset.k]=parseFloat(el.value);
+    if(el.dataset.k==='nb_gap'&&S.p.context==='exposed'){S.p.context='clustered';setSeg('ctxSeg','clustered');}
+    refreshSliderLabel(el.dataset.k);refreshRoofRows();refreshNb();
+    onParamsChanged();
+  }));
+  $('station').addEventListener('change',e=>{S.station=e.target.value;S.pinNote=null;onParamsChanged(false);drawLink();styleStations();updateStationLine();});
+  $('toMap').addEventListener('click',showMapView);
+  ['wall_mat','roof_mat','int_slab','ground_slab','exposed_floor'].forEach(k=>$(k).addEventListener('change',e=>{S.p[k]=e.target.value;refreshRoofRows();onParamsChanged();}));
+  document.querySelectorAll('select[data-open]').forEach(el=>el.addEventListener('change',()=>{S.p['open_'+el.dataset.open]=el.value;onParamsChanged();}));
+  $('roof_form').addEventListener('change',e=>{S.p.roof=e.target.value;refreshRoofRows();onParamsChanged();});
+  $('attic_type').addEventListener('change',e=>{S.p.attic_type=e.target.value;onParamsChanged();});
+  const seg=(id,key,conv)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{S.p[key]=conv?conv(b.dataset.v):b.dataset.v;setSeg(id,b.dataset.v);refreshRoofRows();onParamsChanged();}));
+  seg('shutSeg','shutters',v=>v==='1');seg('elevSeg','elevated',v=>v==='1');seg('ctxSeg','context');
+  document.querySelectorAll('#ctxSeg button').forEach(b=>b.addEventListener('click',()=>{const g=S.cfg.neighbour.gap[b.dataset.v];if(g!=null){S.p.nb_gap=g;syncInputs();onParamsChanged();}else refreshNb();}));seg('terSeg','terrain');
+  seg('glazSeg','glazing');seg('infSeg','infiltration');
+  $('baseBtn').addEventListener('click',matchBaseline);
+  $('runBtn').addEventListener('click',run);
+  $('saveBtn').addEventListener('click',saveMorphology);
+  $('rouletteBtn').addEventListener('click',roulette);
+  wireStrats();
+}
+/* neighbour distance: faded when exposed (still draggable: dragging it turns neighbours on) */
+function refreshNb(){const r=document.getElementById('row_nb_gap');if(r)r.style.opacity=S.p.context==='exposed'?'.45':'';}
+/* write S.p into every input */
+function syncInputs(){
+  Object.keys(SLIDERS).forEach(k=>{const el=$('in_'+k);if(el){el.value=S.p[k];refreshSliderLabel(k);}});
+  ['wall_mat','roof_mat','int_slab','ground_slab','exposed_floor'].forEach(k=>{$(k).value=S.p[k];});
+  $('roof_form').value=S.p.roof==='attic'?'gable':S.p.roof;$('attic_type').value=S.p.attic_type;
+  setSeg('shutSeg',S.p.shutters?'1':'0');setSeg('elevSeg',S.p.elevated?'1':'0');setSeg('ctxSeg',S.p.context);
+  setSeg('terSeg',S.p.terrain);setSeg('glazSeg',S.p.glazing);setSeg('infSeg',S.p.infiltration);
+  FACADES.forEach(([d])=>{$('open_'+d).value=S.p['open_'+d];});
+  refreshRoofRows();refreshNb();
+}
+function matchBaseline(){
+  S.p=Object.assign({},S.cfg.baseline);
+  syncInputs();
+  onParamsChanged();
+}
+function setSeg(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));}
+function refreshSliderLabel(k){
+  const s=SLIDERS[k],el=$('val_'+k);if(!el)return;
+  el.textContent=(+S.p[k]).toFixed(s.dec)+(s.unit?' '+s.unit:'');
+}
+const isGen=v=>String(v||'').startsWith('HB:');
+function refreshRoofRows(){
+  const f=S.p.roof!=='flat'||S.p.buffer_h>0;
+  $('row_attic').style.display=f?'':'none';
+  const show=(id,on)=>{const el=$(id);if(el)el.style.display=on?'':'none';};
+  show('roofT',!isGen(S.p.roof_mat));show('roofRO1',!isGen(S.p.roof_mat));show('roofRO2',!isGen(S.p.roof_mat));
+  show('wallRO1',!isGen(S.p.wall_mat));show('wallRO2',!isGen(S.p.wall_mat));
+  show('intT',S.p.int_slab!=='auto'&&!isGen(S.p.int_slab));show('groundT',!isGen(S.p.ground_slab));
+  show('expRow',!!S.p.elevated);show('expT',!isGen(S.p.exposed_floor));
+  const n=$('roofNote');if(n){n.textContent=(S.p.roof==='flat'&&S.p.buffer_h>0)?'flat roof with a buffer: flat-topped roof space of this height':'';}
+}
+
+/* material numbers: same formulas the walls card always used (fixed films 0.13 + 0.04) */
+const matOf=id=>S.cfg.wall_mats.concat(S.cfg.roof_mats,S.cfg.int_slabs,S.cfg.ground_slabs,S.cfg.exposed_floors).find(x=>x.id===id&&x.k!=null);
+const uOf=(m,t)=>1/(0.13+0.04+t/m.k);
+const cOf=(m,t)=>m.rho*m.cp*t/1000;
+function refreshWallReadout(){
+  const m=matOf(S.p.wall_mat),r=matOf(S.p.roof_mat);
+  if(m&&$('kWall')){const t=S.p.wall_thick;
+    $('kWall').textContent=m.k;$('rWall').textContent=m.rho;$('cpWall').textContent=m.cp;
+    $('vWall').textContent=Math.round(m.rho*m.cp/1000);$('uWall').textContent=uOf(m,t).toFixed(2);$('cWall').textContent=Math.round(cOf(m,t));}
+  if(r&&$('kRoof')){const t=S.p.roof_thick;
+    $('kRoof').textContent=r.k;$('rRoof').textContent=r.rho;$('cpRoof').textContent=r.cp;
+    $('vRoof').textContent=Math.round(r.rho*r.cp/1000);$('uRoof').textContent=uOf(r,t).toFixed(2);$('cRoof').textContent=Math.round(cOf(r,t));}
+}
+const swatch=id=>`<span class="sw" style="background:${(OPEN_COL[id]||OPEN_COL.opening_fixed)[0]}"></span>`;
+function openText(o){
+  const n=S.cfg.night,hh=x=>String(x).padStart(2,'0')+':00';
+  if(o.id==='opening_fixed'||o.area==null)return 'glazed, never opens. Only infiltration exchanges air.';
+  const sch=o.schedule==='night'?`open ${hh(n.start)} to ${hh(n.end)} when the zone is at least ${S.cfg.vent_min_in} °C`:'always open';
+  return `operable ${Math.round(o.area*100)} % of the window area, ${Math.round((o.height||0)*100)} % of its height, ${sch}`+(o.id==='opening_open'?'. No glazing on this side.':'.');
+}
+function refreshOpenVals(){
+  const used=[...new Set(FACADES.map(([d])=>S.p['open_'+d]))];
+  const g=S.cfg.glazings.find(x=>x.id===S.p.glazing),go=S.cfg.glazings.find(x=>x.id==='open');
+  let h=`<div class="note">${g.label}: ${g.u!=null?'U '+g.u+' W/m²K, SHGC '+g.shgc:'Honeybee library values'}.</div>`;
+  used.forEach(id=>{
+    const o=S.cfg.openings.find(x=>x.id===id);
+    h+=`<div class="note">${swatch(id)}<b style="color:var(--ink)">${id}</b>: ${openText(o)}</div>`;
+    if(id==='opening_open')h+=`<div class="note">no glazing = simple glazing system U ${go.u} W/m²K (the limit EnergyPlus accepts), SHGC ${go.shgc}, T_vis ${go.t_vis}.</div>`;
+  });
+  $('openVals').innerHTML=h;
+}
+const DIFF_GROUPS=[['geometry',['width','depth','storeys','storey_h','north_angle','roof','buffer_h','attic_type','elevated']],['walls',['wall_mat','wall_thick']],['roof',['roof_mat','roof_thick','roof_open']],
+  ['slabs',['int_slab','int_slab_t','ground_slab','ground_slab_t','exposed_floor','exposed_floor_t']],
+  ['windows',['glazing','shutters','infiltration','wwr_N','wwr_E','wwr_S','wwr_W']],['openings',['open_N','open_E','open_S','open_W']],['shading',['ovh_N','ovh_E','ovh_S','ovh_W']],['context',['context','nb_gap','terrain']]];
+function diffGroups(){
+  const b=S.cfg.baseline;
+  return DIFF_GROUPS.filter(([n,ks])=>ks.some(k=>S.p[k]!==b[k])).map(x=>x[0]);
+}
+function refreshDiff(){
+  const d=diffGroups();
+  $('diffNote').innerHTML=d.length?`differs from baseline: <b>${d.join(', ')}</b>`:'equals the baseline';
+}
+function refreshAllVals(){
+  const c=S.cfg,f=c.fixed,fb=f.int_slab_fallback;
+  const intAuto=S.p.int_slab==='auto',intId=intAuto?((fb[S.p.wall_mat]||['timber_solid_int',0.08])[0]):S.p.int_slab;
+  const intT=intAuto?((fb[S.p.wall_mat]||['',0.08])[1]):S.p.int_slab_t;
+  const row=(name,id,t)=>{const m=matOf(id);
+    if(!m)return `<tr><td>${name}</td><td>${optLabel(id)}</td><td colspan="9">Honeybee library construction</td></tr>`;
+    return `<tr><td>${name}</td><td>${pretty(m.id)}</td><td>${(+t).toFixed(2)}</td><td>${m.k}</td><td>${m.rho}</td><td>${m.cp}</td><td>${Math.round(m.rho*m.cp/1000)}</td><td>${m.rough}</td><td>${uOf(m,t).toFixed(2)}</td><td>${Math.round(cOf(m,t))}</td></tr>`;};
+  let h=`<h4>opaque layers (one layer each)</h4><table><thead><tr><th></th><th>material</th><th>m</th><th>k</th><th>ρ</th><th>cp</th><th>VHC</th><th>rough</th><th>U</th><th>C</th></tr></thead><tbody>`+
+    row('wall',S.p.wall_mat,S.p.wall_thick)+row('roof',S.p.roof_mat,S.p.roof_thick)+row('interior slab',intId,intT)+
+    (S.p.elevated?row('exposed floor',S.p.exposed_floor,S.p.exposed_floor_t):row('ground slab',S.p.ground_slab,S.p.ground_slab_t))+`</tbody></table>
+    <div class="note">k W/mK, ρ kg/m³, cp J/kgK, VHC kJ/m³K, U W/m²K (films 0.13 + 0.04, comparison value only), C kJ/m²K.</div>
+    <h4>infiltration</h4><div>${S.p.infiltration} ${c.infiltration[S.p.infiltration]} m³/s per m² exterior surface${S.p.elevated?`; lowest zone area-weighted with the leaky floor ${f.infil_floor_elevated}`:''}; roof space ${f.infil_attic}</div>
+    <h4>surface</h4><div>thermal absorptance ${f.absorptance.thermal}, solar ${f.absorptance.solar}, visible ${f.absorptance.visible}</div>
+    <h4>glazing</h4><table><thead><tr><th></th><th>U</th><th>SHGC</th></tr></thead><tbody>`+
+    c.glazings.map(g=>`<tr><td>${g.label}</td><td>${g.u==null?'library':g.u}</td><td>${g.shgc==null?'library':g.shgc}</td></tr>`).join('')+`</tbody></table>
+    <h4>opening types</h4><table><thead><tr><th></th><th>area</th><th>height</th><th>schedule</th></tr></thead><tbody>`+
+    c.openings.map(o=>`<tr><td>${o.id}</td><td>${o.area==null?'-':o.area}</td><td>${o.height==null?'-':o.height}</td><td>${o.schedule==='night'?c.night.start+':00 to '+c.night.end+':00, indoor ≥ '+c.vent_min_in+' °C':(o.schedule||'never')}</td></tr>`).join('')+`</tbody></table>
+    <h4>shutters</h4><div>${S.p.shutters?`wood, exterior, closed ${c.shutter.day_start}:00 to ${c.shutter.day_end}:00, thickness ${c.shutter.thickness} m, conductivity ${c.shutter.conductivity} W/mK.`:'none'}</div>
+    <h4>zones</h4><div>program ${f.program}, lighting and equipment 0 (people as in the program). Roof space: ${f.program_attic}, no results. No HVAC: free-running. Comfort: ASHRAE 55 adaptive, 80 %, monthly mean, prevailing temperature clamped to 10-33.5 °C. Threshold ${f.t_threshold} °C for hours and degree-hours.</div>`;
+  $('allVals').innerHTML=h;
+}
+function refreshDerived(){refreshWallReadout();refreshOpenVals();refreshDiff();refreshAllVals();}
+function currentKey(){return JSON.stringify([S.p,S.station]);}
+function onParamsChanged(rebuild=true){
+  refreshFacadeLabels();
+  if(rebuild)rebuildBuilding();
+  refreshDerived();
+  updateStale();
+  updateActiveSaved();
+}
+function updateStale(){
+  const stale=S.results&&S.lastKey!==currentKey();
+  $('resultsWrap').classList.toggle('stale',!!stale);
+  if(!S.busy)setStatus(stale?'Parameters changed since the last run. Run again to update the results.':'',false);
+}
+function setStatus(t,err){const el=$('status');el.textContent=t;el.classList.toggle('err',!!err);}
+
+/* ------------------------------------------------------------------ */
+/* run (streamed)                                                       */
+/* API: same server (local) or the Cloud Run URL: shoebox.html?api=https://....run.app or window.VF_SHOEBOX_API */
+const API=(new URLSearchParams(location.search).get('api')||window.VF_SHOEBOX_API||'').replace(/\/$/,'');
+/* ------------------------------------------------------------------ */
+async function run(){
+  if(S.busy)return;
+  if(!S.station){setStatus('No EPW set found. Put the three EPW files of a station into the shoebox_epw folder and restart the server.',true);return;}
+  S.busy=true;$('runBtn').disabled=true;$('runBtn').textContent='Running';
+  setChips({present:'queued',ssp585_2050:'queued',ssp585_2080:'queued'});
+  setStatus('Sending parameters to EnergyPlus.',false);
+  const key=currentKey();
+  S.runP=JSON.parse(JSON.stringify(S.p));S.runStation=S.station;
+  S.runLabel=(S.cfg.stations.find(x=>x.id===S.station)||{}).label||S.station;
+  try{
+    await runStream(key);
+  }catch(e){
+    setStatus('Run failed: '+e.message,true);refreshUsage();
+  }
+  S.busy=false;$('runBtn').disabled=false;$('runBtn').textContent='Run simulation';
+}
+function setChips(state){
+  document.querySelectorAll('#chips .chip').forEach(c=>{c.className='chip '+(state[c.dataset.s]||'');});
+}
+const isBaseline=()=>Object.keys(S.cfg.baseline).every(k=>S.p[k]===S.cfg.baseline[k]);
+/* the server runs the job inside the request and sends a snapshot line (NDJSON) whenever something changes:
+   needed on Cloud Run, where the CPU is only there while a request is open */
+async function runStream(key){
+  const r=await fetch(API+'/api/run_stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({station:S.station,params:S.p})});
+  if(!r.ok){let m='server answered '+r.status;try{const e=await r.json();m=e.message||e.error||m;}catch(_){}throw new Error(m);}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',last=null;
+  for(;;){
+    const {value,done}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line)continue;
+      last=JSON.parse(line);if(!last.finished)jobProgress(last);}
+  }
+  if(!last||!last.finished)throw new Error('the connection to the simulation server was cut before the results arrived');
+  jobProgress(last);jobFinish(last,key);
+}
+async function refreshUsage(){
+  if(!API)return;const el=$('usageNote');
+  try{const u=await (await fetch(API+'/api/usage')).json();if(u.limit==null)return;
+    el.style.display='';el.textContent=`online: ${Math.max(0,u.limit-u.count)} of ${u.limit} free simulations left this month`;}catch(e){}
+}
+function jobProgress(j){
+  setChips(j.state);
+  const fin=st=>SCN.filter(s=>st[s]==='done'||st[s]==='error').length;
+  const same=isBaseline(),total=same?3:6,done=fin(j.state)+(same?0:fin(j.base_state));
+  setStatus(j.finished?'':`${done} of ${total} simulations done${same?'':' (yours and the baseline)'}, ${j.elapsed.toFixed(0)} s elapsed.`,false);
+}
+function jobFinish(j,key){
+  const errs=SCN.filter(s=>j.results[s]&&j.results[s].error);
+  if(errs.length)throw new Error(errs.map(s=>SCN_LABEL[s]+': '+j.results[s].error).join(' / ')+(API?'':' (details in the terminal)'));
+  const berr=SCN.filter(s=>!j.base_results[s]||j.base_results[s].error);
+  S.results=j.results;S.lastKey=key;
+  S.base=berr.length?null:j.base_results;
+  const cached=SCN.every(s=>j.results[s].cached);
+  setStatus((cached?'Loaded from cache.':`Done in ${j.elapsed.toFixed(0)} s.`)+(berr.length?' The baseline run failed, so no baseline is shown.':''),berr.length>0);
+  renderResults();updateStale();refreshUsage();
+}
+/* old polling route (kept for reference, the local server still offers it) */
+function poll(id,key){
+  return new Promise((resolve,reject)=>{
+    const tick=async()=>{
+      try{
+        const r=await fetch(API+'/api/job?id='+id);const j=await r.json();
+        if(j.error)return reject(new Error(j.error));
+        setChips(j.state);
+        const fin=st=>SCN.filter(s=>st[s]==='done'||st[s]==='error').length;
+        const same=isBaseline(),total=same?3:6,done=fin(j.state)+(same?0:fin(j.base_state));
+        setStatus(j.finished?'':`${done} of ${total} simulations done${same?'':' (yours and the baseline)'}, ${j.elapsed.toFixed(0)} s elapsed.`,false);
+        if(!j.finished)return setTimeout(tick,600);
+        const errs=SCN.filter(s=>j.results[s]&&j.results[s].error);
+        if(errs.length){
+          return reject(new Error(errs.map(s=>SCN_LABEL[s]+': '+j.results[s].error).join(' / ')+' (details in the terminal)'));
+        }
+        const berr=SCN.filter(s=>!j.base_results[s]||j.base_results[s].error);
+        S.results=j.results;S.lastKey=key;
+        S.base=berr.length?null:j.base_results;
+        const cached=SCN.every(s=>j.results[s].cached);
+        setStatus((cached?'Loaded from cache.':`Done in ${j.elapsed.toFixed(0)} s.`)+(berr.length?' The baseline run failed, so no baseline is shown (details in the terminal).':''),berr.length>0);
+        renderResults();updateStale();
+        resolve();
+      }catch(e){reject(e);}
+    };
+    tick();
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* interpolation between the three snapshots (same rule as the atlas)   */
+/* ------------------------------------------------------------------ */
+/* results per scenario hold zones (bottom -> top); S.zone = selected index (null = top living zone) */
+function zoneNames(R){R=R||S.results;const r=R&&(R.present||R.ssp585_2050);return r&&r.zones?r.zones.map(z=>z.name):[];}
+function zres(R,s){
+  const r=R&&R[s];if(!r)return{};
+  const zs=r.zones||[];const i=S.zone==null?zs.length-1:Math.min(S.zone,zs.length-1);
+  return Object.assign({},zs[i]||{},{monthly_t_out:r.monthly_t_out,t_out_mean:r.t_out_mean,tm_honeybee:r.tm_honeybee,
+    warm_season:r.warm_season,below_10:r.validity?r.validity.below_10:null,above_33p5:r.validity?r.validity.above_33p5:null});
+}
+function interp(step,R){
+  R=R||S.results;if(!R)return null;
+  const t=step/8,sa=t<=0.5?'present':'ssp585_2050',sb=t<=0.5?'ssp585_2050':'ssp585_2080',f=t<=0.5?t*2:(t-0.5)*2;
+  const a=zres(R,sa),b=zres(R,sb);
+  const L=(x,y)=>(x!=null&&y!=null)?x+f*(y-x):null;
+  const out={};
+  ['tcp','hsp','csp','t_op_mean','t_op_mean_warm','h28','kh28','h28_warm','kh28_warm','warm_hours','nhr','t_out_mean','t_air_mean_year',
+   't_air_mean_warm','t_air_peak_warm','vent_loss_kwh','vent_gain_kwh','ach_night_mean_warm','below_10','above_33p5'].forEach(k=>out[k]=L(a[k],b[k]));
+  const LM=(x,y)=>(x||[]).map((v,i)=>L(v,(y||[])[i]));
+  out.monthly_t_op=LM(a.monthly_t_op,b.monthly_t_op);
+  out.monthly_t_out=LM(a.monthly_t_out,b.monthly_t_out);
+  out.tm_honeybee=a.tm_honeybee;out.name=a.name;out.warm_season=a.warm_season;
+  return out;
+}
+/* pies (same drawing as the atlas) */
+const PIE_COL={tcp:'#1E6B3C',hsp:'#E8821E',csp:'#2E6FD6',above:'#C8402A',below:'#4A86B0'};   /* same as the atlas */
+let _pieN=0;
+function pieSVG(items){
+  const W=640,H=430,cx=W/2,cy=H/2,R=200,LN='var(--line)';
+  const sum=items.reduce((t,i)=>t+(i.pct||0),0),sc=sum>100?100/sum:1;
+  const P=(a,r=R)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];
+  const f=(v,d=0)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const pid='pie'+(++_pieN);
+  let svg=`<svg class="sim-pie-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>`;
+  items.forEach(i=>{svg+=`<pattern id="${pid}-${i.k}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="${PIE_COL[i.k]}" fill-opacity=".6"/></pattern>`;});
+  svg+='</defs>';let slices='',labels='',a0=0;
+  items.forEach(i=>{
+    const frac=(i.pct!=null&&i.pct>0)?Math.min(1,i.pct*sc/100):0,a1=a0+frac*2*Math.PI,am=(a0+a1)/2;
+    if(frac>0){let d;
+      if(frac>=0.9999)d=`M${cx} ${cy-R}A${R} ${R} 0 1 1 ${cx} ${cy+R}A${R} ${R} 0 1 1 ${cx} ${cy-R}Z`;
+      else{const [x0,y0]=P(a0),[x1,y1]=P(a1);d=`M${cx} ${cy}L${x0} ${y0}A${R} ${R} 0 ${frac>0.5?1:0} 1 ${x1} ${y1}Z`;}
+      slices+=`<path d="${d}" fill="url(#${pid}-${i.k})" stroke="${LN}" stroke-width="1" stroke-linejoin="round"/>`;}
+    const pctTxt=i.pct!=null?f(i.pct,1)+' %':'n/a',hTxt=i.h!=null?f(i.h)+' h/y':'n/a';
+    if(frac>=0.12){const [tx,ty]=P(am,R*0.56);
+      labels+=`<g class="sp-lab"><text x="${tx}" y="${ty-36}" text-anchor="middle" class="sp-n">${i.n1}</text><text x="${tx}" y="${ty-23}" text-anchor="middle" class="sp-n">${i.n2}</text><text x="${tx}" y="${ty+10}" text-anchor="middle" class="sp-v">${pctTxt}</text><text x="${tx}" y="${ty+30}" text-anchor="middle" class="sp-h">${hTxt}</text></g>`;
+    }else{const [tx,ty]=P(am,R+18),sn=Math.sin(am),anc=sn>0.15?'start':sn<-0.15?'end':'middle';
+      labels+=`<g class="sp-lab"><text x="${tx}" y="${ty-14}" text-anchor="${anc}" class="sp-n">${i.n1} ${i.n2}</text><text x="${tx}" y="${ty+6}" text-anchor="${anc}" class="sp-v sp-vs">${pctTxt}</text><text x="${tx}" y="${ty+21}" text-anchor="${anc}" class="sp-h">${hTxt}</text></g>`;}
+    a0=a1;
+  });
+  return svg+slices+`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${LN}" stroke-width="1"/>`+labels+'</svg>';
+}
+/* ------------------------------------------------------------------ */
+/* v11 results: same tabs, toggles, graphs and table as the atlas       */
+/* simulation tab (zone values only, no Radiance grid)                  */
+/* ------------------------------------------------------------------ */
+const SB={per:'s',tab:'comfort',ash:80,met:'hsp',lo:15,hi:28,tv:'op',ts:'mean',cmp:false};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SCN_TAB={present:'present',ssp585_2050:'2050',ssp585_2080:'2080'};
+CMAPS.ach=[[0.94,0.95,0.93],[0.78,0.86,0.90],[0.55,0.72,0.84],[0.30,0.53,0.74],[0.13,0.33,0.58],[0.05,0.17,0.38]];
+function sbSet(k,v){
+  if(k==='lo'||k==='hi'){v=Math.round(parseFloat(v)*2)/2;if(!isFinite(v))return;}
+  SB[k]=v;if(SB.lo>SB.hi){const t=SB.lo;SB.lo=SB.hi;SB.hi=t;}
+  renderResults();rebuildBuilding();
+}
+const sbNearest=step=>step<=2?'present':step<=6?'ssp585_2050':'ssp585_2080';
+function sbZoneIdx(R){const zn=zoneNames(R);return S.zone==null?zn.length-1:Math.min(S.zone,zn.length-1);}
+function sbZone(R,s,base){const r=R&&R[s];if(!r||!r.zones||!r.zones.length)return null;
+  return base?r.zones[r.zones.length-1]:r.zones[Math.min(sbZoneIdx(S.results),r.zones.length-1)];}
+/* interpolate one value along the slider; fn(scenarioResult, zone) */
+function sbAt(fn,R,base){
+  R=R||S.results;if(!R)return null;
+  const v=SCN.map(s=>{const r=R[s];if(!r)return null;const x=fn(r,sbZone(R,s,base));return(x!=null&&isFinite(x))?+x:null;});
+  const t=S.step/8;let lo,hi,f;if(t<=0.5){lo=v[0];hi=v[1];f=t*2;}else{lo=v[1];hi=v[2];f=(t-0.5)*2;}
+  if(f<1e-9)return lo;if(f>1-1e-9)return hi;if(lo==null||hi==null)return null;return lo+f*(hi-lo);
+}
+const sbCK=b=>b+(SB.ash===90?'90':'')+(SB.per==='s'?'_s':'');
+function sbTKey(){const w=SB.per==='s';
+  if(SB.tv==='op')return 't_op_'+SB.ts+(w?'_warm':'');
+  return SB.ts==='mean'?(w?'t_air_mean_warm':'t_air_mean_year'):(w?'t_air_peak_warm':'t_air_peak');}
+function sbHist(h,which){
+  if(!h||!h[which]||!h[which].length)return null;let b=0,i=0,a=0;
+  h[which].forEach((n,k)=>{const e=h.t0+k*h.w;if(e+h.w<=SB.lo+1e-9)b+=n;else if(e>=SB.hi-1e-9)a+=n;else i+=n;});
+  const t=b+i+a;return t?{below:b,inside:i,above:a,total:t}:null;
+}
+const sbF=(v,d=1)=>v!=null&&isFinite(v)?(+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+function sbSeg(key,opts,cur,col){
+  return `<div class="sb-seg${col?' col':''}">${opts.map(([v,l,t])=>`<button class="${String(cur)===String(v)?'on':''}" ${t?`title="${t}"`:''} onclick="sbSet('${key}',${typeof v==='number'?v:`'${v}'`})">${l}</button>`).join('')}</div>`;
+}
+/* what the viewport shows (floor colour, label, arrows) */
+function sbVPState(){
+  const R=S.results;if(!R)return null;
+  const st={near:sbNearest(S.step)};
+  if(SB.tab==='comfort'){const m=SB.met;st.cm=m;st.norm=v=>v==null?.5:Math.max(0,Math.min(1,m==='tcp'?v/100:v/60));
+    st.range=m==='tcp'?['0 %','100 %']:['0 %','60 % +'];st.label=`${m.toUpperCase()}, ${SB.per==='s'?'summer':'year'}, ASHRAE 55 ${SB.ash} %`;
+    st.val=sbAt((r,z)=>z&&z[sbCK(m)]);st.unit=' %';}
+  else if(SB.tab==='temp'){st.cm='t_op';st.norm=v=>v==null?.5:Math.max(0,Math.min(1,(v-10)/30));st.range=['10 °C','40 °C'];
+    st.label=`${SB.tv==='op'?'T_op':'T_air'} ${SB.ts}, ${SB.per==='s'?'summer':'year'}`;st.val=sbAt((r,z)=>z&&z[sbTKey()]);st.unit=' °C';}
+  else{const k=SB.per==='s'?'ach_night_mean_warm':'ach_mean_year';st.cm='ach';st.norm=v=>v==null?.5:Math.max(0,Math.min(1,v/8));
+    st.range=['0 ACH','8 ACH +'];st.label=SB.per==='s'?'air changes per hour, warm-season nights':'air changes per hour, year mean';
+    st.val=sbAt((r,z)=>z&&z[k]);st.unit=' ACH';const r=R[st.near];st.wind=r&&r.wind_night_warm;}
+  return st;
+}
+function sbOverlays(){
+  document.querySelectorAll('#sbPer button').forEach(b=>b.classList.toggle('on',b.dataset.per===SB.per));
+  document.querySelectorAll('#sbTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===SB.tab));
+  const R=S.results,r0=R&&(R.present||R.ssp585_2050);
+  const st=(S.cfg&&S.cfg.stations||[]).find(x=>x.id===S.station);
+  $('sbName').textContent=st?st.label:'shoebox';
+  $('sbPerSub').textContent=SB.per==='s'?`warm season ${r0&&r0.warm_season?r0.warm_season:''} (3 warmest months of the present-day file, kept for 2050 / 2080)`:'whole year, 8760 h';
+  $('sbMetOv').innerHTML=SB.tab==='comfort'?`<div class="sb-ovlab">show</div>`+sbSeg('met',[['tcp','TCP','thermal comfort percent'],['hsp','HSP','heat stress percent'],['csp','CSP','cold stress percent']],SB.met,true):'';
+  /* zones (top first) + add / remove storey */
+  const G=(GEO.data&&GEO.key===geoQuery())?GEO.data:GEO.last;
+  const all=G&&G.zones?G.zones.slice().reverse():[];
+  const liv=G&&G.zones?G.zones.filter(z=>z.kind==='living'):[];
+  const zi=S.zone==null?liv.length-1:Math.min(S.zone,liv.length-1);
+  const lim=S.cfg?S.cfg.limits.storeys:[1,4];
+  const zl=all.map(z=>{const li=liv.indexOf(z);return li>=0?`<button class="${li===zi?'on':''}" onclick="sbZoneSel(${li})">${z.name}</button>`:`<button disabled>${z.name}</button>`;}).join('');
+  $('sbZoneOv').innerHTML=`<div class="sb-ovlab">zones</div><div class="sb-seg col">${zl}</div>
+    <div class="sb-store"><button onclick="sbStorey(1)" ${S.p.storeys>=lim[1]?'disabled':''} title="add a storey (living zone) on top">+ storey</button><button onclick="sbStorey(-1)" ${S.p.storeys<=lim[0]?'disabled':''} title="remove the top storey">− storey</button></div>`;
+}
+function sbZoneSel(i){S.zone=i;renderResults();rebuildBuilding();}
+function sbStorey(d){
+  const lim=S.cfg.limits.storeys,n=Math.max(lim[0],Math.min(lim[1],S.p.storeys+d));
+  if(n===S.p.storeys)return;S.p.storeys=n;S.zone=null;onParamsChanged();sbOverlays();
+}
+function sbBaseLine(fn,unit,d){
+  if(!SB.cmp)return '';
+  if(!S.base)return `<div class="sb-base">baseline: not available (the baseline run failed or has not run yet)</div>`;
+  const v=sbAt(fn,S.base,true);return `<div class="sb-base">baseline (one storey, brick, flat roof): <b>${sbF(v,d)}${unit}</b></div>`;
+}
+function renderResults(){
+  sbOverlays();
+  const R=S.results;
+  if(!R){$('sbGraph').innerHTML='<div class="empty">No results yet. Set the parameters on the left and press Run simulation. Each run simulates three climates (TMYx, 2050 and 2080), and the slider then moves between them.</div>';$('sbTable').innerHTML='';updateFloor();return;}
+  const per=SB.per==='s',perTxt=per?'summer':'year',near=sbNearest(S.step),rn=R[near]||R.present||{};
+  const miss=t=>`<div class="sb-miss">${t||'not in this result: restart shoebox_server.py with the new scripts and run again'}</div>`;
+  const zn=zoneNames(R),zname=zn[sbZoneIdx(R)]||'';
+  let h='';
+  if(SB.tab==='comfort'){
+    const tot=per?sbAt((r,z)=>z&&z.warm_hours):8760;
+    const v={};['tcp','hsp','csp'].forEach(m=>v[m]=sbAt((r,z)=>z&&z[sbCK(m)]));
+    const vk=per?'validity_warm':'validity';
+    const vb=sbAt(r=>r[vk]?r[vk].below_10:null),va=sbAt(r=>r[vk]?r[vk].above_33p5:null);
+    h+=`<div class="sb-head"><div class="c"><div class="sb-k">ASHRAE 55 adaptive</div>${sbSeg('ash',[[80,'80 %'],[90,'90 %']],SB.ash)}</div>
+      <div class="c r"><div class="sb-k">adaptive model range, ${perTxt}</div><div class="sb-kv"><b>${va!=null||vb!=null?Math.round(vb||0):'–'}</b> h below 10 °C · <b>${va!=null?Math.round(va):'–'}</b> h above 33.5 °C</div>
+      <div class="note">prevailing outdoor temperature outside 10-33.5 °C (clamped to the range)</div></div></div>`;
+    if(v.tcp==null)h+=miss();
+    else{const hh=x=>x!=null&&tot?Math.round(x*tot/100):null;
+      h+=`<div class="sim-pie">${pieSVG([{k:'tcp',n1:'Thermal Comfort',n2:'Percent',pct:v.tcp,h:hh(v.tcp)},{k:'hsp',n1:'Heat Stress',n2:'Percent',pct:v.hsp,h:hh(v.hsp)},{k:'csp',n1:'Cold Stress',n2:'Percent',pct:v.csp,h:hh(v.csp)}]).replace(/ h\/y</g,' h<')}</div>`;}
+    h+=sbBaseLine((r,z)=>z&&z[sbCK(SB.met)],' % '+SB.met.toUpperCase(),1);
+    h+=`<div class="note"><b>${zname}</b>, EnergyPlus zone operative temperature, % of the ${per?`warm season (${tot!=null?Math.round(tot):'–'} h)`:'year (8760 h)'}. TCP inside the ASHRAE 55 adaptive band (${SB.ash===90?'90 %: ±2.5 K':'80 %: ±3.5 K'}), HSP above, CSP below; prevailing temperature = monthly mean outdoor temperature, clamped to 10-33.5 °C.</div>`;
+  }else if(SB.tab==='temp'){
+    const op=SB.tv==='op',which=(op?'op':'air')+(per?'_s':'_y');
+    const pr=k=>sbAt((r,z)=>{const q=sbHist(z&&z.hist,which);return q?100*q[k]/q.total:null;});
+    const pin=pr('inside'),pab=pr('above'),pbe=pr('below'),tot=sbAt((r,z)=>{const q=sbHist(z&&z.hist,which);return q?q.total:null;});
+    const kb=op?'t_op_':'t_air_',mk=per?kb+'mean_warm':(op?'t_op_mean':'t_air_mean_year'),pk=per?kb+'peak_warm':kb+'peak';
+    const mean=sbAt((r,z)=>z&&z[mk]),peak=sbAt((r,z)=>z&&z[pk]);
+    h+=`<div class="sb-head"><div class="c"><div class="sb-k">range</div><div class="sb-range"><input type="number" step="0.5" value="${SB.lo}" onchange="sbSet('lo',this.value)"><span>to</span><input type="number" step="0.5" value="${SB.hi}" onchange="sbSet('hi',this.value)"><span>°C</span></div></div>
+      <div class="c r">${sbSeg('tv',[['op','T_op'],['air','T_air']],SB.tv)}<div class="sb-k">value in the viewport</div>${sbSeg('ts',[['mean','mean'],['peak','peak']],SB.ts)}</div></div>`;
+    if(pin==null)h+=miss();
+    else{const hh=x=>x!=null&&tot?Math.round(x*tot/100):null;
+      h+=`<div class="sim-pie">${pieSVG([{k:'tcp',n1:'Inside',n2:`${SB.lo}-${SB.hi} °C`,pct:pin,h:hh(pin)},{k:'hsp',n1:'Above',n2:`${SB.hi} °C`,pct:pab,h:hh(pab)},{k:'csp',n1:'Below',n2:`${SB.lo} °C`,pct:pbe,h:hh(pbe)}]).replace(/ h\/y</g,' h<')}</div>`;}
+    h+=`<div class="pie-kh"><span>mean</span><b>${sbF(mean)}</b><span>°C · peak</span><b>${sbF(peak)}</b><span>°C (${perTxt})</span></div>`;
+    if(op){const h28=sbAt((r,z)=>z&&z[per?'h28_warm':'h28']),kh=sbAt((r,z)=>z&&z[per?'kh28_warm':'kh28']);
+      h+=`<div class="note" style="text-align:center">${h28!=null?Math.round(h28):'–'} h above 28 °C · ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;}
+    h+=sbBaseLine((r,z)=>z&&z[mk],' °C mean',1);
+    h+=`<div class="note"><b>${zname}</b>, ${op?'operative':'air'} temperature (EnergyPlus), hours of the ${per?'warm season':'year'} below, inside and above the range you set (0.5 K steps). T_op = mean of air and mean radiant temperature, T_air = air only.</div>`;
+  }else{
+    const r0=R.present||{},months=per?((r0.warm_months&&r0.warm_months.length)?r0.warm_months.map(m=>m-1):[]):[...Array(12).keys()];
+    const g=months.map(m=>sbAt((r,z)=>z&&z.vent_gain_m?z.vent_gain_m[m]:null)),l=months.map(m=>sbAt((r,z)=>z&&z.vent_loss_m?z.vent_loss_m[m]:null));
+    const nhr=sbAt((r,z)=>z&&z.nhr),ach=sbAt((r,z)=>z&&z[per?'ach_night_mean_warm':'ach_mean_year']),achW=sbAt((r,z)=>z&&z.ach_mean_warm);
+    h+=`<div class="sb-head"><div class="c"><div class="sb-k">ventilation heat exchange, ${perTxt}, kWh per month</div></div><div class="c r"><div class="sb-k">${zname} (EnergyPlus)</div></div></div>`;
+    if(!months.length||g.every(x=>x==null))h+=miss();
+    else{const mx=Math.max(1,...g.map(x=>x||0),...l.map(x=>x||0)),W=640,rowH=months.length>6?22:34,top=22,H=top+rowH*months.length+8,cx=W/2,half=W/2-70;
+      let sv=`<svg class="sb-vbars" viewBox="0 0 ${W} ${H}"><text x="${cx-8}" y="12" text-anchor="end" font-size="10" fill="${PIE_COL.csp}">◂ heat loss (removed from the zone)</text><text x="${cx+8}" y="12" font-size="10" fill="${PIE_COL.hsp}">heat gain (added to the zone) ▸</text>`;
+      months.forEach((m,i)=>{const y=top+i*rowH,bh=rowH*.55,yy=y+(rowH-bh)/2,lw=(l[i]||0)/mx*half,gw=(g[i]||0)/mx*half;
+        sv+=`<text x="4" y="${y+rowH/2+3}" font-size="10" fill="var(--ink-soft)">${MON[m]}</text><rect x="${cx-lw}" y="${yy}" width="${lw}" height="${bh}" fill="${PIE_COL.csp}" fill-opacity=".55"/><rect x="${cx}" y="${yy}" width="${gw}" height="${bh}" fill="${PIE_COL.hsp}" fill-opacity=".55"/>`;
+        if(l[i]!=null)sv+=`<text x="${cx-lw-4}" y="${y+rowH/2+3}" text-anchor="end" font-size="9" fill="var(--ink-faint)">${sbF(l[i],0)}</text>`;
+        if(g[i]!=null)sv+=`<text x="${cx+gw+4}" y="${y+rowH/2+3}" font-size="9" fill="var(--ink-faint)">${sbF(g[i],0)}</text>`;});
+      h+=sv+`<line x1="${cx}" y1="${top-4}" x2="${cx}" y2="${H-4}" stroke="var(--ink)" stroke-width="0.7"/></svg>`;}
+    h+=`<div class="sb-big"><div class="${per?'':'off'}"><div class="v">${per?sbF(nhr,2):'–'}<small>kWh/m²</small></div><div class="k">NHR, night heat removed</div><div class="s">${per?'warm-season nights 20-07 h':'warm-season value only'}</div></div>
+      <div><div class="v">${sbF(ach,2)}<small>1/h</small></div><div class="k">ACH, air changes per hour</div><div class="s">${per?`mean of warm-season nights${achW!=null?' · day + night '+sbF(achW,2):''}`:'mean of the whole year'}</div></div></div>`;
+    h+=sbBaseLine((r,z)=>z&&z[per?'ach_night_mean_warm':'ach_mean_year'],' ACH',2);
+    const w=rn.wind_night_warm;
+    h+=`<div class="note"><b>NHR</b>: ventilation heat loss minus gain on warm-season nights (20-07 h), per m² floor. <b>ACH</b>: ventilation volume flow / zone volume. <b>Viewport arrows are schematic</b>: EnergyPlus gives ventilation per zone, not per window; arrows go in on the windward and out on the leeward operable windows, sized by opening area, for the prevailing wind of the warm-season nights${w&&w.sector?` (${w.sector}, ${w.speed} m/s, ${w.share_pct} % of the night hours, calm ${w.calm_pct} %, ${SCN_TAB[near]} file)`:''}. Zone colour = ACH.</div>`;
+  }
+  $('sbGraph').innerHTML=h;
+  $('sbTable').innerHTML=sbTable(R,near);
+  renderSaved();
+  const sb=$('saveBtn');if(sb)sb.disabled=false;
+  $('methodNote').textContent=`EnergyPlus only, no Radiance: one value per living zone (storey). Adaptive comfort ASHRAE 55 (80 or 90 %) on zone operative temperature, prevailing temperature = monthly mean, clamped to 10-33.5 °C. The warm season is the 3 warmest months of the present-day file (${(R.present||{}).warm_season||'n/a'}), kept for 2050 and 2080. Positions between the three snapshots are interpolated linearly, as on the atlas. The baseline is a fixed one-storey reference room. This is a generic shoebox: it shows what a morphology change does in this climate, not how a specific case study performs.`;
+  const now=interp(S.step);
+  $('resMeta').textContent=(now&&now.tm_honeybee!=null?`thermal mass ${now.tm_honeybee} kJ/m²K`:'');
+  const w=SCN.flatMap(s=>(R[s]&&R[s].warnings)||[]),wb=$('warnBox');
+  if(w.length){wb.style.display='block';wb.textContent='Model notes: '+[...new Set(w)].join(' / ');}else wb.style.display='none';
+  updateFloor();
+}
+function sbTable(R,near){
+  const cols=[];
+  SCN.forEach(s=>{const r=R[s];if(!r)return;(r.zones||[]).forEach(z=>cols.push({s,z,r}));
+    if(SB.cmp&&S.base&&S.base[s]&&S.base[s].zones&&S.base[s].zones.length){const b=S.base[s];cols.push({s,z:b.zones[b.zones.length-1],r:b,base:true});}});
+  if(!cols.length)return '';
+  const grp={};cols.forEach(c=>grp[c.s]=(grp[c.s]||0)+1);
+  const zv=k=>c=>c.z?c.z[k]:null,rv=f=>c=>f(c.r||{});
+  const rng=(tv,p,part)=>c=>{const q=sbHist(c.z&&c.z.hist,(tv==='op'?'op':'air')+(p==='s'?'_s':'_y'));return q?100*q[part]/q.total:null;};
+  const G={comfort:['Thermal comfort',[]],temp:['Temperature',[]],vent:['Ventilation',[]],ctx:['Context',[]]};
+  ['tcp','hsp','csp'].forEach(m=>[80,90].forEach(a=>['y','s'].forEach(p=>G.comfort[1].push([`${m.toUpperCase()} · ${a} % · ${p==='s'?'summer':'year'}`,'%',zv(m+(a===90?'90':'')+(p==='s'?'_s':'')),1]))));
+  [['T_op mean · year','t_op_mean'],['T_op mean · summer','t_op_mean_warm'],['T_op peak · year','t_op_peak'],['T_op peak · summer','t_op_peak_warm'],
+   ['T_air mean · year','t_air_mean_year'],['T_air mean · summer','t_air_mean_warm'],['T_air peak · year','t_air_peak'],['T_air peak · summer','t_air_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',zv(k),1]));
+  [['hours above 28 °C · year','h28','h'],['hours above 28 °C · summer','h28_warm','h'],['Kh above 28 °C · year','kh28','Kh'],['Kh above 28 °C · summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
+  ['op','air'].forEach(tv=>['y','s'].forEach(p=>['inside','above','below'].forEach(part=>G.temp[1].push([`${tv==='op'?'T_op':'T_air'} ${part} ${SB.lo}-${SB.hi} °C · ${p==='s'?'summer':'year'}`,'%',rng(tv,p,part),1]))));
+  [['NHR · summer nights','nhr','kWh/m²',2],['ACH · summer nights','ach_night_mean_warm','1/h',2],['ACH · summer (day + night)','ach_mean_warm','1/h',2],['ACH · year','ach_mean_year','1/h',2],
+   ['ventilation loss · year','vent_loss_kwh','kWh',0],['ventilation gain · year','vent_gain_kwh','kWh',0]].forEach(([l,k,u,d])=>G.vent[1].push([l,u,zv(k),d]));
+  MON.forEach((mn,m)=>G.vent[1].push([`ventilation loss · ${mn}`,'kWh',c=>c.z&&c.z.vent_loss_m?c.z.vent_loss_m[m]:null,0]));
+  MON.forEach((mn,m)=>G.vent[1].push([`ventilation gain · ${mn}`,'kWh',c=>c.z&&c.z.vent_gain_m?c.z.vent_gain_m[m]:null,0]));
+  G.ctx[1].push(['floor area','m²',zv('floor_area'),1],['volume','m³',zv('volume'),1],['warm-season hours','h',zv('warm_hours'),0],['warm season','',rv(r=>r.warm_season||null),null],
+    ['prevailing < 10 °C · year','h',rv(r=>r.validity?r.validity.below_10:null),0],['prevailing > 33.5 °C · year','h',rv(r=>r.validity?r.validity.above_33p5:null),0],
+    ['prevailing < 10 °C · summer','h',rv(r=>r.validity_warm?r.validity_warm.below_10:null),0],['prevailing > 33.5 °C · summer','h',rv(r=>r.validity_warm?r.validity_warm.above_33p5:null),0],
+    ['outdoor mean temperature','°C',rv(r=>r.t_out_mean),1],['thermal mass (Honeybee)','kJ/m²K',rv(r=>r.tm_honeybee),0],['window-to-wall ratio achieved','',rv(r=>r.wwr_achieved),3],
+    ['night wind summer · sector','',rv(r=>r.wind_night_warm&&r.wind_night_warm.sector||null),null],['night wind summer · speed','m/s',rv(r=>r.wind_night_warm?r.wind_night_warm.speed:null),1]);
+  const order=[SB.tab,...['comfort','temp','vent'].filter(k=>k!==SB.tab),'ctx'];
+  let h=`<div class="sb-k" style="margin-bottom:6px">all values, all zones and climates (present / 2050 / 2080, SSP5-8.5)${SB.cmp?', baseline columns shaded':''}</div><table class="sb-table"><thead><tr><th></th><th></th>`;
+  SCN.forEach(s=>{if(grp[s])h+=`<th colspan="${grp[s]}" class="${s===near?'cur':''}" style="text-align:center">${SCN_TAB[s]}</th>`;});
+  h+=`</tr><tr><th>value</th><th>unit</th>${cols.map(c=>`<th class="${c.base?'bcol':''}">${c.base?'baseline':c.z.name}</th>`).join('')}</tr></thead><tbody>`;
+  order.forEach(k=>{const [title,rows]=G[k];h+=`<tr class="grp"><td colspan="${cols.length+2}">${title}</td></tr>`;
+    rows.forEach(([lab,u,fn,d])=>{h+=`<tr><td>${lab}</td><td class="na">${u}</td>`+cols.map(c=>{let v=null;try{v=fn(c);}catch(e){}
+      const t=v==null?'–':(typeof v==='number'?sbF(v,d==null?1:d):esc(String(v)));return `<td class="${v==null?'na':''} ${c.base?'bcol':''}">${t}</td>`;}).join('')+'</tr>';});});
+  return h+'</tbody></table>';
+}
+/* saved morphologies: rows with the key values at the slider position, plus the monthly chart */
+function renderSaved(){
+  const R=S.results;if(!R)return;
+  const now=interp(S.step),bnow=S.base?interp(S.step,S.base):null;
+  const svs=S.saved.map(sv=>({sv,now:interp(S.step,sv.results)}));
+  const val=(res,fn,base)=>sbAt(fn,res,base);
+  const ks=[['TCP',(r,z)=>z&&z[sbCK('tcp')],1],['HSP',(r,z)=>z&&z[sbCK('hsp')],1],['CSP',(r,z)=>z&&z[sbCK('csp')],1],
+    ['T_op mean',(r,z)=>z&&z[SB.per==='s'?'t_op_mean_warm':'t_op_mean'],1],['NHR',(r,z)=>z&&z.nhr,2],['ACH',(r,z)=>z&&z[SB.per==='s'?'ach_night_mean_warm':'ach_mean_year'],2]];
+  const row=(nm,color,res,i,base)=>`<tr ${i!=null?`data-i="${i}"`:''}><td class="nm" style="color:${color}">${i!=null?`<span data-load="${i}" title="click: load, double-click: rename">${esc(nm)}</span><span class="x" data-del="${i}">×</span>`:esc(nm)}</td>${ks.map(([,f,d])=>`<td>${sbF(val(res,f,base),d)}</td>`).join('')}</tr>`;
+  let h=`<table><thead><tr><th class="nm"></th>${ks.map(k=>`<th>${k[0]}</th>`).join('')}</tr></thead><tbody>`+row('this run','var(--terracotta)',R,null,false)+
+    (S.base?row('baseline','var(--ink)',S.base,null,true):'')+svs.map((o,i)=>row(o.sv.name,o.sv.color,o.sv.results,i,false)).join('')+'</tbody></table>'+
+    `<div class="note">${SB.per==='s'?'summer':'year'}, ASHRAE ${SB.ash} %, ${SIM_YEAR_LABELS[S.step]}, selected zone (baseline: its single storey). Saved morphologies are cleared when you reload the page.</div>`;
+  $('sbSaved').innerHTML=h;
+  $('sbSaved').querySelectorAll('[data-load]').forEach(el=>{el.addEventListener('click',()=>loadMorphology(+el.dataset.load));
+    el.addEventListener('dblclick',()=>{const sv=S.saved[+el.dataset.load];const n=prompt('Name',sv.name);if(n&&n.trim()){sv.name=n.trim().slice(0,40);renderResults();postSaved();}});});
+  $('sbSaved').querySelectorAll('[data-del]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();S.saved.splice(+el.dataset.del,1);renderResults();postSaved();}));
+  $('chartTitle').textContent='monthly mean temperature, '+SIM_YEAR_LABELS[S.step];
+  $('chartLegend').innerHTML=`<span style="color:var(--terracotta)">operative, inside</span><span style="color:var(--ink-faint)">dry bulb, outside</span>`+(bnow?'<span style="color:var(--ink)">baseline, inside</span>':'')+svs.map(o=>`<span style="color:${o.sv.color}">${esc(o.sv.name)}</span>`).join('');
+  drawChart(now,bnow,svs.map(o=>({c:o.sv.color,v:o.now.monthly_t_op})));
+  updateActiveSaved();
+}
+/* facade labels: wall 1-4 with the direction it really faces (north angle counterclockwise from +Y) */
+const WALL_OF={N:[1,0],E:[2,90],S:[3,180],W:[4,270]};
+function facadeLabel(d){
+  const [n,am]=WALL_OF[d],az=((am+(+S.p.north_angle||0))%360+360)%360;
+  const sec=['N','NE','E','SE','S','SW','W','NW'][Math.round(az/45)%8];
+  return `wall ${n} · ${sec}`;
+}
+function refreshFacadeLabels(){
+  FACADES.forEach(([d])=>{const a=$('fl_'+d);if(a)a.textContent=facadeLabel(d);
+    const l=document.querySelector(`label[for="in_ovh_${d}"]`);if(l)l.textContent=facadeLabel(d);});
+}
+
+/* saved morphologies live in memory only: reload = start from scratch */
+function persistSaved(){postSaved();}
+function loadSaved(){try{localStorage.removeItem('vfShoeboxSaved');}catch(e){}S.saved=[];S.savedN=0;}
+function saveMorphology(){
+  if(!S.results){setStatus('Run a simulation first, then save it.',true);return;}
+  if(S.saved.length>=SAVE_MAX){setStatus(`${SAVE_MAX} morphologies are saved. Remove one (×) before saving another.`,true);return;}
+  const same=S.saved.find(x=>JSON.stringify([x.p,x.station])===JSON.stringify([S.runP,S.runStation]));
+  if(same){setStatus('This exact shoebox is already saved as '+same.name+'. Change something and run again first.',true);return;}
+  const used=new Set(S.saved.map(x=>x.color)),color=SAVE_COLORS.find(c=>!used.has(c))||SAVE_COLORS[0];
+  S.savedN+=1;
+  let img=null;try{if(V.ren){V.ren.render(V.scene,V.cam);img=V.ren.domElement.toDataURL('image/png');}}catch(e){}
+  S.saved.push({name:'morphology_'+S.savedN,color,station:S.runStation,stationLabel:S.runLabel,p:S.runP,results:S.results,base:S.base,img});
+  persistSaved();renderResults();
+  setStatus('Saved as morphology_'+S.savedN+'. Double-click its name in the table to rename it.',false);
+}
+/* click on a saved column: put that morphology back into the panel, the 3D view and the results */
+function loadMorphology(i){
+  const sv=S.saved[i];if(!sv||S.busy)return;
+  S.p=Object.assign({},S.cfg.baseline,JSON.parse(JSON.stringify(sv.p||{})));
+  if(sv.station&&S.cfg.stations.some(x=>x.id===sv.station)){S.station=sv.station;S.pin=null;S.pinNote=null;const el=$('station');if(el)el.value=S.station;setPinInfo('');drawLink();styleStations();updateStationLine();}
+  syncInputs();rebuildBuilding();
+  S.results=sv.results;if(sv.base)S.base=sv.base;
+  S.runP=JSON.parse(JSON.stringify(S.p));S.runStation=S.station;
+  S.lastKey=currentKey();
+  refreshDerived();updateStale();renderResults();
+  setStatus('Loaded '+sv.name+'. Change anything and run to explore from here.',false);
+}
+function updateActiveSaved(){
+  const k=currentKey();
+  document.querySelectorAll('#sbSaved tr[data-i]').forEach(tr=>{const sv=S.saved[+tr.dataset.i];tr.classList.toggle('act',!!sv&&JSON.stringify([sv.p,sv.station])===k);});
+}
+/* morphologyROULETTE: a random shoebox (climate and station stay), then run it */
+function roulette(){
+  if(S.busy)return;
+  const c=S.cfg,R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
+  const rnd=(k,lo,hi)=>{const l=c.limits[k],st=SLIDERS[k].step;lo=Math.max(lo,l[0]);hi=Math.min(hi,l[1]);return +(Math.round((lo+R()*(hi-lo))/st)*st).toFixed(3);};
+  const p=Object.assign({},c.baseline);
+  p.width=rnd('width',3,10);p.depth=rnd('depth',3,10);p.storeys=1+Math.floor(R()*3);p.storey_h=rnd('storey_h',2.4,3.6);
+  p.elevated=R()<0.2;p.terrain='auto';p.infiltration=R()<0.7?'historic':'modern';
+  p.north_angle=Math.floor(R()*360);
+  p.roof=pick(c.roofs);
+  p.attic_type='auto';p.shutters=R()<0.3;p.context=pick(c.contexts);p.nb_gap=p.context==='exposed'?5:+(1+Math.round(R()*18)/2).toFixed(1);p.roof_open=R()<0.2?+(0.3+R()*0.9).toFixed(2):0;p.roof_thick=rnd('roof_thick',0.05,0.4);
+  p.buffer_h=(p.roof==='flat'&&R()<0.5)?0:+(0.5+R()*2.5).toFixed(1);
+  p.wall_thick=rnd('wall_thick',0.1,0.8);
+  p.glazing=pick(c.glazings.filter(g=>g.id!=='open')).id;
+  p.wall_mat=pick(c.wall_mats.filter(m=>m.k!=null)).id;p.roof_mat=pick(c.roof_mats.filter(m=>m.k!=null)).id;
+  FACADES.forEach(([d])=>{
+    p['open_'+d]=pick(OPEN_IDS);
+    p['wwr_'+d]=rnd('wwr_'+d,0,60);
+    p['ovh_'+d]=R()<0.5?0:rnd('ovh_'+d,0.2,1.5);
+  });
+  S.p=p;syncInputs();onParamsChanged();
+  run();
+}
+function drawChart(now,bnow,saved){
+  const svg=$('chart');if(!svg)return;
+  const a=now.monthly_t_op,b=now.monthly_t_out,c0=bnow?bnow.monthly_t_op:[];
+  const lo=WORLD[0],hi=WORLD[1];
+  const X0=30,X1=322,Y0=8,Y1=206,x=i=>X0+(X1-X0)*i/11,y=v=>Y1-(Y1-Y0)*(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo);
+  const path=s=>s.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  let grid='';
+  for(let v=lo;v<=hi;v+=10){
+    grid+=`<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'var(--ink-faint)':'var(--line-soft)'}"/><text x="${X0-4}" y="${y(v)+3}" font-size="8.5" text-anchor="end" fill="var(--ink-faint)">${v}</text>`;
+  }
+  const mons='JFMAMJJASOND'.split('').map((m,i)=>`<text x="${x(i)}" y="222" font-size="8.5" text-anchor="middle" fill="var(--ink-faint)">${m}</text>`).join('');
+  svg.innerHTML=grid+mons+
+    `<path d="${path(b)}" fill="none" stroke="var(--ink-faint)" stroke-width="1" stroke-dasharray="3 2.5"/>`+
+    `<path d="${path(a)}" fill="none" stroke="var(--terracotta)" stroke-width="1.1"/>`+
+    (bnow?`<path d="${path(c0)}" fill="none" stroke="var(--ink)" stroke-width="0.9" stroke-dasharray="1.2 2.4" stroke-linecap="round"/>`:'')+
+    (saved||[]).map(o=>`<path d="${path(o.v)}" fill="none" stroke="${o.c}" stroke-width="0.9"/>`+o.v.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="1.5" fill="${o.c}"/>`).join('')).join('');
+}
+
+/* ------------------------------------------------------------------ */
+/* three.js shoebox                                                     */
+/* ------------------------------------------------------------------ */
+/* v11: muted material colours by family (same palette as the atlas simulation tab) */
+function matCol(id,roof){
+  const k=String(id||'').toLowerCase();
+  if(k.startsWith('hb:'))return '#BDBDBD';
+  const fam=[[/snow|ice/,'#E4E9EC'],[/turf|sod|green/,'#7E8D64'],[/thatch|straw|reed|grass|palm|organic/,'#B9A66C'],[/timber|wood|bamboo|log/,'#A98760'],
+    [/brick|fired|tile|terracotta|ceramic/,'#B47A5E'],[/earth|adobe|rammed|clay|cob|mud|loam|wattle|daub/,'#C6A06A'],
+    [/stone|granite|basalt|lime|coral|marble|slate|tuff/,'#A6A29A'],[/concrete|cement|block/,'#9EA3A7'],[/metal|steel|iron|corrugated|zinc|alu/,'#8D9AA6'],
+    [/wool|felt|textile|hide/,'#C2B49A'],[/glass/,'#A9C3CF']];
+  for(const [re,c] of fam)if(re.test(k))return c;
+  return roof?'#9C9690':'#B5B1AA';
+}
+function disposeDeep(o){o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material){if(m.material.map)m.material.map.dispose();m.material.dispose();}});}
+function valSprite(txt){
+  const c=document.createElement('canvas');c.width=256;c.height=48;const x=c.getContext('2d');
+  x.font='bold 22px monospace';const w=Math.min(250,x.measureText(txt).width+18);
+  x.fillStyle=cssVar('--paper')||'#fff';x.globalAlpha=.92;x.fillRect(128-w/2,6,w,36);x.globalAlpha=1;
+  x.strokeStyle=cssVar('--ink')||'#111';x.lineWidth=1.5;x.strokeRect(128-w/2,6,w,36);
+  x.fillStyle=cssVar('--ink')||'#111';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,25);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  s.scale.set(4.4,4.4*48/256,1);s.renderOrder=6;return s;
+}
+function arrow3(a,b,col,op){   /* a, b: model coords [x, y, z] */
+  const A=new THREE.Vector3(a[0],a[2],-a[1]),B=new THREE.Vector3(b[0],b[2],-b[1]);
+  const g=new THREE.Group(),d=new THREE.Vector3().subVectors(B,A),L=d.length();if(L<1e-6)return g;d.normalize();
+  const hl=Math.min(L*.35,.25+L*.18),r=hl*.38,mat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op||.9,depthTest:false});
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(r*.28,r*.28,L-hl,6),mat);sh.position.copy(A).addScaledVector(d,(L-hl)/2);sh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);g.add(sh);
+  const hd=new THREE.Mesh(new THREE.ConeGeometry(r,hl,10),mat.clone());hd.position.copy(B).addScaledVector(d,-hl/2);hd.quaternion.copy(sh.quaternion);g.add(hd);
+  g.renderOrder=5;return g;
+}
+const V={ok:false,scene:null,cam:null,ren:null,bld:null,floor:null,g:null,G:null,selZone:null,vlab:null,arrows:null,apMeshes:[],ang:{th:-0.6,ph:0.85},rad:14,tgt:null,dirty:true,compass:null};
+
+function initViewer(){
+  const box=$('viewer');
+  if(typeof THREE==='undefined'){box.insertAdjacentHTML('beforeend','<div class="viewer-fallback">3D preview unavailable (three.js did not load)</div>');return;}
+  V.scene=new THREE.Scene();
+  V.cam=new THREE.PerspectiveCamera(36,1,0.1,200);
+  V.ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  V.ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  box.insertBefore(V.ren.domElement,box.firstChild);
+  V.scene.add(new THREE.AmbientLight(0xffffff,0.72));
+  const dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(6,10,8);V.scene.add(dl);
+  V.bld=new THREE.Group();V.scene.add(V.bld);
+  V.tgt=new THREE.Vector3(0,1.4,0);
+  V.ok=true;
+  const resize=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;V.ren.setSize(w,h);V.cam.aspect=w/h;V.cam.updateProjectionMatrix();V.dirty=true;};
+  new ResizeObserver(resize).observe(box);resize();
+  /* orbit */
+  let drag=null;
+  /* only a press on the 3D canvas itself rotates: buttons, sliders and overlays keep their clicks */
+  box.addEventListener('pointerdown',e=>{if(e.target!==V.ren.domElement||e.button!==0)return;drag={x:e.clientX,y:e.clientY};box.setPointerCapture(e.pointerId);});
+  box.addEventListener('pointermove',e=>{if(!drag)return;V.ang.th-=(e.clientX-drag.x)*0.008;V.ang.ph=Math.max(0.15,Math.min(1.5,V.ang.ph-(e.clientY-drag.y)*0.008));drag={x:e.clientX,y:e.clientY};V.dirty=true;});
+  box.addEventListener('pointerup',()=>{drag=null;});box.addEventListener('pointercancel',()=>{drag=null;});
+  box.addEventListener('wheel',e=>{if(e.target!==V.ren.domElement)return;e.preventDefault();V.rad=Math.max(5,Math.min(40,V.rad*(1+Math.sign(e.deltaY)*0.08)));V.dirty=true;},{passive:false});
+  const loop=()=>{
+    if(V.dirty){
+      const r=V.rad,th=V.ang.th,ph=V.ang.ph;
+      V.cam.position.set(V.tgt.x+r*Math.sin(ph)*Math.sin(th),V.tgt.y+r*Math.cos(ph),V.tgt.z+r*Math.sin(ph)*Math.cos(th));
+      V.cam.lookAt(V.tgt);V.ren.render(V.scene,V.cam);V.dirty=false;
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+/* model coordinates (x east, y north, z up) to three (x, z, -y) */
+function mbox(g,sx,sy,sz,cx,cy,cz,color,opacity,edges){
+  const geo=new THREE.BoxGeometry(sx,sz,sy);
+  const mat=new THREE.MeshLambertMaterial({color:color,transparent:opacity<1,opacity:opacity,depthWrite:opacity>=1});
+  const m=new THREE.Mesh(geo,mat);m.position.set(cx,cz,-cy);g.add(m);
+  if(edges){
+    const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:new THREE.Color(cssVar('--ink')),transparent:true,opacity:edges}));
+    l.position.copy(m.position);g.add(l);
+  }
+  return m;
+}
+function disposeGroup(g){
+  while(g.children.length){
+    const c=g.children.pop();
+    if(c.geometry)c.geometry.dispose();
+    if(c.material)c.material.dispose();
+  }
+}
+function textSprite(txt){
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const g=c.getContext('2d');g.fillStyle=cssVar('--ink');g.font='bold 40px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,32,34);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  s.scale.set(0.9,0.9,1);return s;
+}
+/* viewer geometry comes from the server: the model that is simulated (build_case_model + the atlas viz code) */
+const GEO={key:null,data:null,asked:null,last:null,timer:null};
+function geoQuery(){
+  const st=S.cfg.stations.find(x=>x.id===S.station);
+  const q=new URLSearchParams({p:JSON.stringify(S.p)});
+  if(st&&st.lat!=null)q.set('lat',st.lat);
+  return q.toString();
+}
+function ensureGeo(){
+  const key=geoQuery();
+  if(GEO.key===key||GEO.asked===key)return;
+  clearTimeout(GEO.timer);
+  GEO.timer=setTimeout(()=>{
+    GEO.asked=key;
+    fetch(API+'/api/geometry?'+key).then(r=>r.json()).then(j=>{
+      if(j.error){GEO.asked=null;setStatus('Model: '+j.error,true);return;}
+      GEO.key=key;GEO.data=j;GEO.last=j;
+      if(geoQuery()===key)rebuildBuilding();
+    }).catch(()=>{GEO.asked=null;});
+  },220);
+}
+function polyMesh(g,polys,color,opacity,edgeOpacity){
+  /* polygons [[x,y,z],...] in model coordinates (x east, y north, z up), convex: triangle fan */
+  const pos=[];
+  polys.forEach(P=>{for(let i=1;i<P.length-1;i++)[P[0],P[i],P[i+1]].forEach(v=>pos.push(v[0],v[2],-v[1]));});
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
+  const mat=new THREE.MeshLambertMaterial({color:color,transparent:opacity<1,opacity:opacity,depthWrite:opacity>=1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  const m=new THREE.Mesh(geo,mat);g.add(m);
+  if(edgeOpacity){
+    const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),new THREE.LineBasicMaterial({color:new THREE.Color(cssVar('--ink')),transparent:true,opacity:edgeOpacity}));
+    g.add(l);
+  }
+  return m;
+}
+/* box rotated about the vertical axis: len along the direction angle (model frame), centre in model coords */
+function rbox(g,len,thick,h,cx,cy,cz,ang,color,opacity,edges){
+  const geo=new THREE.BoxGeometry(len,h,thick);
+  const mat=new THREE.MeshLambertMaterial({color:color,transparent:opacity<1,opacity:opacity,depthWrite:opacity>=1});
+  const m=new THREE.Mesh(geo,mat);m.position.set(cx,cz,-cy);m.rotation.y=ang;g.add(m);
+  if(edges){const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:new THREE.Color(cssVar('--ink')),transparent:true,opacity:edges}));
+    l.position.copy(m.position);l.rotation.copy(m.rotation);g.add(l);}
+  return m;
+}
+const t2m=v=>[v[0],-v[2],v[1]];   /* three [x, z, -y] -> model [x, y, z] */
+function rebuildBuilding(){
+  if(!V.ok)return;
+  ensureGeo();
+  const G=(GEO.data&&GEO.key===geoQuery())?GEO.data:GEO.last;
+  disposeGroup(V.bld);V.floor=null;
+  if(!G){V.dirty=true;return;}
+  const p=S.p,B=G.building,poly=B.polygon_2d,bz=B.base_z,eH=B.eave_height,t=B.wall_thick_m||0.2;
+  const g=new THREE.Group();
+  const wc=matCol(p.wall_mat,false),rc=matCol(p.roof_mat,true);V.apMeshes=[];V.vlab=null;V.arrows=null;
+  const xs=poly.map(q=>q[0]),ys=poly.map(q=>q[1]),w=Math.max(...xs)-Math.min(...xs),d=Math.max(...ys)-Math.min(...ys);
+  /* walls (outer face = footprint, thickness inward), lowest floor to eave */
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.05)continue;
+    const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,nx=dy,ny=-dx;      /* outward normal (CCW ring) */
+    rbox(g,L,t,eH-bz,(a[0]+b[0])/2-nx*t/2,(a[1]+b[1])/2-ny*t/2,(bz+eH)/2,Math.atan2(dy,dx),wc,0.45,0.5);
+  }
+  /* windows as simulated: one plane per aperture on the outer wall face (pushed 1.5 cm out so it does not flicker) */
+  (G.apertures||[]).forEach(ap=>{
+    const n=ap.normal||[0,0],o=0.015;
+    const q=[ap.p0,ap.p1,ap.p2,ap.p3].map(v=>[v[0]+n[0]*o,v[1]+n[1]*o,v[2]]);
+    const oc=OPEN_COL[ap.type]||OPEN_COL.opening_fixed;
+    const am=polyMesh(g,[q],oc[0],oc[1],0.8);
+    am.material=new THREE.MeshBasicMaterial({color:oc[0],transparent:true,opacity:oc[1],depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    V.apMeshes.push({mesh:am,type:ap.type,op0:oc[1],ap});
+  });
+  (G.shutters||[]).forEach(sh=>polyMesh(g,[[sh.p0,sh.p1,sh.p2,sh.p3]],'#5c5c5c',0.92,0.6));
+  /* slabs */
+  const inner=B.inner_polygon_2d||poly,ixs=inner.map(q=>q[0]),iys=inner.map(q=>q[1]);
+  const iw=Math.max(...ixs)-Math.min(...ixs),id=Math.max(...iys)-Math.min(...iys);
+  (G.slabs||[]).forEach(sl=>{
+    if(sl.kind==='interior')mbox(g,iw,id,sl.t,0,0,sl.z-sl.t/2,'#b4b4b4',0.45,0.4);
+    else mbox(g,w,d,sl.t,0,0,sl.z-sl.t/2,sl.kind==='exposed_floor'?'#9a9a9a':'#7a7a7a',0.8,0.5);
+  });
+  /* posts under an elevated house */
+  if((G.posts||[]).length&&B.elevated_h>0){   /* v11: posts as plain lines */
+    const pos=[];G.posts.forEach(([x,y])=>pos.push(x,0,-y,x,B.elevated_h,-y));
+    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.add(new THREE.LineSegments(pg,new THREE.LineBasicMaterial({color:new THREE.Color(cssVar('--ink-soft')||'#555')})));
+  }
+  /* v11: wall parts above the eave (gable triangles, the high wall of a shed, a flat-topped roof space) */
+  if(G.upper_walls&&G.upper_walls.length)polyMesh(g,G.upper_walls.map(P=>P.map(t2m)),wc,0.45,0.5);
+  /* roof: real shape from the model code; flat roof = slab at the eave */
+  let top=B.ridge_height||eH;
+  const ro=S.roofSolid?1:0.2;
+  if(G.roof_surfaces&&G.roof_surfaces.length){polyMesh(g,G.roof_surfaces.map(P=>P.map(t2m)),rc,ro,0.55);}
+  else{const rt=p.roof_thick||0.15;mbox(g,w,d,rt,0,0,eH+rt/2,rc,S.roofSolid?1:0.2,0.5);top=eH+rt;}
+  if(G.roof_opening)polyMesh(g,[G.roof_opening],'#1a1a1a',0.85,0.9);
+  /* eaves (the shades of the model) */
+  (G.eaves||[]).forEach(P=>polyMesh(g,[P.map(t2m)],cssVar('--slate')||'#33424E',0.9,0.6));
+  /* neighbours (8 boxes, oriented with the long axis), on the ground */
+  let nbExtent=0;
+  (G.neighbours||[]).forEach(nb=>{
+    rbox(g,nb.size[0],nb.size[1],nb.height,nb.center[0],nb.center[1],nb.height/2,Math.atan2(nb.axis[1],nb.axis[0]),'#9aa0a6',0.3,0.5);
+    nbExtent=Math.max(nbExtent,Math.hypot(nb.center[0],nb.center[1])+Math.max(nb.size[0],nb.size[1])/2);
+  });
+  /* zones: floor of the selected living zone coloured by the metric, labels */
+  const liv=(G.zones||[]).filter(z=>z.kind==='living');
+  const zi=S.zone==null?liv.length-1:Math.min(S.zone,liv.length-1);
+  liv.forEach((z,i)=>{
+    const fg=new THREE.PlaneGeometry(Math.max(iw-0.02,0.1),Math.max(id-0.02,0.1));fg.rotateX(-Math.PI/2);
+    const fm=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0xbbbbbb,transparent:i!==zi,opacity:i===zi?1:0.25}));
+    fm.position.set(0,z.z0+0.03,0);g.add(fm);if(i===zi){V.floor=fm;V.selZone=z;}
+  });
+  (G.zones||[]).forEach(z=>{const sp=textSprite(z.name.replace('living_','L').replace('attic_','A'));sp.position.set(0,(z.z0+z.z1)/2,0);sp.scale.set(0.8,0.8,1);g.add(sp);});
+  g.rotation.y=-p.north_angle*Math.PI/180;
+  V.bld.add(g);V.g=g;V.G=G;
+  /* ground ring and north marker stay fixed to the compass */
+  if(V.compass){V.scene.remove(V.compass);disposeGroup(V.compass);}
+  V.compass=new THREE.Group();
+  const R=Math.max(Math.max(w,d)*0.5+Math.max(p.ovh_N,p.ovh_E,p.ovh_S,p.ovh_W,t)+2.2,nbExtent+0.8);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(R-0.02,R,64),new THREE.MeshBasicMaterial({color:new THREE.Color(cssVar('--ink-faint')),side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=0.005;V.compass.add(ring);
+  const n=textSprite('N');n.position.set(0,0.5,-R-0.7);V.compass.add(n);
+  const tick=new THREE.Mesh(new THREE.PlaneGeometry(0.07,0.7),new THREE.MeshBasicMaterial({color:new THREE.Color(cssVar('--terracotta')),side:THREE.DoubleSide}));
+  tick.rotation.x=-Math.PI/2;tick.position.set(0,0.01,-R+0.2);V.compass.add(tick);
+  V.scene.add(V.compass);
+  V.tgt.set(0,(Math.min(0,bz)+top)/2,0);
+  V.rad=Math.max(w,d,top)*2.4+R*0.9+2;
+  updateFloor();sbOverlays();
+  V.dirty=true;
+}
+function updateFloor(){
+  if(!V.ok)return;
+  const st=sbVPState();
+  let col=new THREE.Color(cssVar('--paper-deep')||'#bbbbbb');
+  if(st&&st.val!=null){const c=cmap(st.norm(st.val),st.cm);col=new THREE.Color(c[0],c[1],c[2]);}
+  if(V.floor)V.floor.material.color=col;
+  const cm=st?st.cm:'tcp';
+  $('viewerTag').textContent=st?st.label+(st.val!=null?': '+sbF(st.val,st.cm==='ach'?2:1)+st.unit:''):'floor colour after the first run';
+  $('legendBar').style.background=gradientCss(cm);$('legLo').textContent=st?st.range[0]:'';$('legHi').textContent=st?st.range[1]:'';
+  if(V.vlab&&V.g){V.g.remove(V.vlab);disposeDeep(V.vlab);}V.vlab=null;
+  if(V.arrows&&V.g){V.g.remove(V.arrows);disposeDeep(V.arrows);}V.arrows=null;
+  const vent=st&&SB.tab==='vent';
+  (V.apMeshes||[]).forEach(o=>{const op=o.type==='opening_w'||o.type==='opening_open';o.mesh.material.opacity=vent?(op?0.85:0.08):o.op0;o.mesh.material.transparent=true;});
+  if(st&&SB.tab==='temp'&&st.val!=null&&V.g&&V.selZone){
+    V.vlab=valSprite((SB.tv==='op'?'T_op ':'T_air ')+st.val.toFixed(1)+' °C');
+    V.vlab.position.set(0,(V.selZone.z0+V.selZone.z1)/2+0.45,0);V.g.add(V.vlab);
+  }
+  const w=st&&st.wind;
+  if(vent&&w&&w.dir_deg!=null&&V.g){
+    /* wind direction in the compass frame -> model frame (north angle counterclockwise from +Y) */
+    const th=(w.dir_deg-(+S.p.north_angle||0))*Math.PI/180,fx=Math.sin(th),fy=Math.cos(th);
+    V.arrows=new THREE.Group();
+    V.apMeshes.forEach(o=>{
+      const ap=o.ap;if(!(o.type==='opening_w'||o.type==='opening_open')||!ap.normal)return;
+      const nx=ap.normal[0],ny=ap.normal[1],d=nx*fx+ny*fy;if(Math.abs(d)<0.2)return;
+      const P=[ap.p0,ap.p1,ap.p2,ap.p3],cx=P.reduce((t,q)=>t+q[0],0)/4,cy=P.reduce((t,q)=>t+q[1],0)/4,cz=P.reduce((t,q)=>t+q[2],0)/4;
+      const e1=Math.hypot(ap.p1[0]-ap.p0[0],ap.p1[1]-ap.p0[1],ap.p1[2]-ap.p0[2]),e2=Math.hypot(ap.p3[0]-ap.p0[0],ap.p3[1]-ap.p0[1],ap.p3[2]-ap.p0[2]);
+      const L=0.5+Math.sqrt(e1*e2)*0.9;
+      if(d>0)V.arrows.add(arrow3([cx+nx*L,cy+ny*L,cz],[cx-nx*0.3,cy-ny*0.3,cz],0x2E6FD6));
+      else V.arrows.add(arrow3([cx-nx*0.1,cy-ny*0.1,cz],[cx+nx*L,cy+ny*L,cz],0xE8821E));
+    });
+    const B=V.G&&V.G.building,poly=B?B.polygon_2d:[[0,0]],span=Math.max(...poly.map(q=>Math.hypot(q[0],q[1])))||3;
+    V.arrows.add(arrow3([fx*span*2.1,fy*span*2.1,0.2],[fx*span*1.35,fy*span*1.35,0.2],0x333333,0.8));
+    const lab=valSprite(`wind ${w.sector} ${w.speed} m/s`);lab.position.set(fx*span*2.3,0.9,-fy*span*2.3);lab.scale.multiplyScalar(1.3);V.arrows.add(lab);
+    V.g.add(V.arrows);
+  }
+  V.dirty=true;
+}
+
+/* ------------------------------------------------------------------ */
+/* start                                                                */
+/* ------------------------------------------------------------------ */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');
+  $('themeToggle').innerHTML=t==='dark'?'&#9728;':'&#9790;';
+  try{localStorage.setItem('atlasTheme',t);}catch(e){}
+  applyPalette(S.step);
+  if(V.ok){rebuildBuilding();}
+  if(S.results)renderResults();
+}
+$('themeToggle').addEventListener('click',()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'));
+$('stepSlider').addEventListener('input',e=>{
+  S.step=parseInt(e.target.value,10);
+  $('stepYear').textContent=SIM_YEAR_LABELS[S.step];
+  applyPalette(S.step);
+  if(S.results)renderResults();else updateFloor();
+});
+
+document.querySelectorAll('#sbPer button').forEach(b=>b.addEventListener('click',()=>sbSet('per',b.dataset.per)));
+document.querySelectorAll('#sbTabs button').forEach(b=>b.addEventListener('click',()=>sbSet('tab',b.dataset.t)));
+$('cmpBase').addEventListener('change',e=>sbSet('cmp',e.target.checked));
+$('roofBtn').addEventListener('click',()=>{S.roofSolid=!S.roofSolid;$('roofBtn').textContent='roof: '+(S.roofSolid?'solid':'transparent');rebuildBuilding();});
+
+/* ------------------------------------------------------------------ */
+/* map: a pin picks the nearest station within ELEV_BAND m of its elevation */
+/* ------------------------------------------------------------------ */
+const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,dl=(c-a)*r,dg=(d-b)*r,x=Math.sin(dl/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
+function setPinInfo(t,warn){const el=$('pinInfo');if(!el)return;el.textContent=t;el.classList.toggle('warn',!!warn);}
+function updateStationLine(){
+  const st=S.cfg.stations.find(x=>x.id===S.station),el=$('stationLine');if(!el)return;
+  const n=S.pinNote;
+  el.textContent=(st?st.label:'no station')+(n&&n.d!=null?` · ${n.d<10?n.d.toFixed(1):Math.round(n.d)} km from pin`:'');
+}
+function stationPick(id){   /* a dot on the map was clicked: take that station, no pin */
+  S.station=id;S.pin=null;S.pinNote=null;
+  const el=$('station');if(el)el.value=id;
+  setPinInfo('');drawLink();styleStations();updateStationLine();onParamsChanged(false);openBox();
+}
+function initMap(){
+  const box=$('bigmap');if(!box)return;
+  if(typeof L==='undefined'){
+    box.innerHTML='<div class="map-off" style="flex-direction:column;gap:8px;">Map unavailable (it needs internet). Choose a station:<div><select id="fbSel" style="width:260px">'+S.cfg.stations.map(s=>`<option value="${s.id}">${s.label}</option>`).join('')+'</select> <button class="btn" id="fbGo">open</button></div></div>';
+    $('fbGo').addEventListener('click',()=>stationPick($('fbSel').value));
+    return;
+  }
+  S.map=L.map(box,{worldCopyJump:true,minZoom:2}).setView([30,15],2);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap'}).addTo(S.map);
+  S.layers.st={};const pts=[];
+  S.cfg.stations.forEach(s=>{
+    if(s.lat==null||s.lon==null)return;
+    const m=L.circleMarker([s.lat,s.lon],{radius:4,weight:1,color:'#1E2A33',fillColor:'#3A4A57',fillOpacity:.8}).addTo(S.map);
+    m.bindTooltip(s.label+(s.elev!=null?', '+Math.round(s.elev)+' m':''));
+    m.on('click',e=>{L.DomEvent.stopPropagation(e);stationPick(s.id);});
+    S.layers.st[s.id]=m;pts.push([s.lat,s.lon]);
+  });
+  if(pts.length)S.map.fitBounds(pts,{padding:[40,40],maxZoom:5});
+  S.map.on('click',e=>setPin(e.latlng.lat,e.latlng.lng));
+  styleStations();drawLink();
+}
+function styleStations(){
+  if(!S.map)return;
+  const P=S.pin;
+  S.cfg.stations.forEach(s=>{
+    const m=S.layers.st&&S.layers.st[s.id];if(!m)return;
+    const sel=s.id===S.station,inb=!P||P.elev==null||(s.elev!=null&&Math.abs(s.elev-P.elev)<=ELEV_BAND);
+    m.setStyle({radius:sel?8:5,fillColor:sel?'#111111':(inb?'#3A4A57':'#B5B5B5'),color:sel?'#111111':(inb?'#1E2A33':'#9A9A9A'),fillOpacity:sel?1:(inb?.85:.6)});
+    if(sel)m.bringToFront();
+  });
+}
+function drawLink(){
+  if(!S.map)return;
+  ['pin','link'].forEach(k=>{if(S.layers[k]){S.map.removeLayer(S.layers[k]);S.layers[k]=null;}});
+  const P=S.pin,st=S.cfg.stations.find(x=>x.id===S.station);
+  if(P){S.layers.pin=L.circleMarker([P.lat,P.lon],{radius:7,weight:2,color:'#111',fillColor:'#fff',fillOpacity:1}).addTo(S.map);}
+  if(P&&st&&st.lat!=null){S.layers.link=L.polyline([[P.lat,P.lon],[st.lat,st.lon]],{color:'#111',weight:1.5,dashArray:'5 5'}).addTo(S.map);}
+}
+async function setPin(lat,lon){
+  S.pin={lat,lon,elev:null};
+  drawLink();$('mapStatus').textContent='looking up elevation…';
+  try{
+    const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+lat.toFixed(4)+'&longitude='+lon.toFixed(4));
+    const j=await r.json();
+    S.pin.elev=Array.isArray(j.elevation)&&j.elevation[0]!=null?j.elevation[0]:null;
+  }catch(e){S.pin.elev=null;}
+  $('mapStatus').textContent='';
+  chooseFromPin();
+  openBox();
+}
+function chooseFromPin(){
+  const P=S.pin;if(!P)return;
+  const st=S.cfg.stations.filter(s=>s.lat!=null&&s.lon!=null);
+  if(!st.length){setPinInfo('No station with coordinates found.',true);return;}
+  const rank=a=>a.map(s=>({s,d:hav(P.lat,P.lon,s.lat,s.lon)})).sort((x,y)=>x.d-y.d);
+  let pick,note='',warn=false;
+  if(P.elev!=null){
+    const inb=st.filter(s=>s.elev!=null&&Math.abs(s.elev-P.elev)<=ELEV_BAND);
+    if(inb.length)pick=rank(inb)[0];
+    else{pick=rank(st)[0];warn=true;note=` No station within ±${ELEV_BAND} m of the pin elevation, so the nearest one is used anyway.`;}
+  }else{pick=rank(st)[0];warn=true;note=' Elevation lookup failed (offline?). Nearest station used, elevation not checked.';}
+  S.station=pick.s.id;const el=$('station');if(el)el.value=pick.s.id;
+  const dz=(P.elev!=null&&pick.s.elev!=null)?Math.round(pick.s.elev-P.elev):null;
+  S.pinNote={d:pick.d,dz,warn};
+  setPinInfo(`Pin ${P.lat.toFixed(2)}, ${P.lon.toFixed(2)}`+(P.elev!=null?`, ${Math.round(P.elev)} m`:'')+` → ${pick.s.label}, ${pick.d<10?pick.d.toFixed(1):Math.round(pick.d)} km`+(dz!=null?`, station ${Math.round(pick.s.elev)} m (${dz>=0?'+':''}${dz} m)`:'')+'.'+note,warn);
+  drawLink();styleStations();updateStationLine();onParamsChanged(false);
+}
+/* two views: the full map first, the shoebox after a click */
+function openBox(){
+  $('mapView').hidden=true;$('boxView').hidden=false;$('mapBtn').hidden=false;
+  rebuildBuilding();if(V.ok)V.dirty=true;
+}
+function showMapView(){
+  $('boxView').hidden=true;$('mapView').hidden=false;$('mapBtn').hidden=true;
+  if(S.map){S.map.invalidateSize();drawLink();styleStations();}
+}
+/* minimal (everything reduced) or info (all explanations) */
+function applyMode(min){
+  S.min=!!min;
+  document.body.classList.toggle('min',S.min);
+  const b=$('infoBtn');b.classList.toggle('on',!S.min);
+  b.title=S.min?'minimal mode: click for info mode':'info mode: click for minimal mode';
+  try{localStorage.setItem('vfShoeboxMin',S.min?'1':'0');}catch(e){}
+}
+
+async function start(){
+  let m0=false;try{m0=localStorage.getItem('vfShoeboxMin')==='1';}catch(e){}
+  applyMode(m0);
+  $('infoBtn').addEventListener('click',()=>applyMode(!S.min));
+  $('mapBtn').addEventListener('click',showMapView);
+  loadSaved();
+  initViewer();
+  applyPalette(0);
+  $('themeToggle').innerHTML=document.documentElement.getAttribute('data-theme')==='dark'?'&#9728;':'&#9790;';
+  try{
+    const r=await fetch(API+'/api/config');
+    S.cfg=await r.json();
+  }catch(e){
+    $('params').innerHTML=API?'<div class="empty">The online simulation server is not reachable right now (it may be starting up). Reload the page in a minute.</div>':'<div class="empty">The page cannot reach the simulation server. Start shoebox_server.py with the ladybug-tools Python and open http://localhost:5050 in the browser.</div>';
+    return;
+  }
+  S.p=Object.assign({},S.cfg.defaults);
+  const pref=S.cfg.stations.find(s=>/seiyun/i.test(s.id));
+  S.station=pref?pref.id:(S.cfg.stations[0]?S.cfg.stations[0].id:null);
+  buildPanel();refreshUsage();
+  initMap();
+  updateStationLine();
+  refreshDerived();
+  rebuildBuilding();
+  updateFloor();
+  const q=new URLSearchParams(location.search),qlat=parseFloat(q.get('lat')),qlon=parseFloat(q.get('lon'));
+  if(isFinite(qlat)&&isFinite(qlon)){if(S.map)S.map.setView([qlat,qlon],6);setPin(qlat,qlon);}
+}
+start();
+</script>
+</body>
+</html>
