@@ -2554,7 +2554,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v459 alpha</span>
+    <span class="vf-version">v460 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2569,7 +2569,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v459 alpha</span>
+    <span class="vf-version">v460 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -2987,7 +2987,7 @@ const EGG_SHAPES = {"CS_003": {"env": [[0.0, 0.0342], [1.0, 0.0], [0.8368, 0.412
 
 const SCENARIOS=['Present','2050','2080'];
 const SCENARIO_PERIODS=['(2011-2025)','(2036-2065)','(2066-2095)'];
-const SCENARIO_MAIN=['Δ00 years  TMYx','Δ50 years  SSP5-8.5','Δ80 years  SSP5-8.5'];
+const SCENARIO_MAIN=['Δ00  TMYx','Δ50  SSP5-8.5','Δ80  SSP5-8.5'];
 const SCENARIOS_LONG=SCENARIO_MAIN.map((m,i)=>m+' '+SCENARIO_PERIODS[i]);
 const KGCOLOR={A:'#D98E4A',B:'#B5562E',C:'#33424E',D:'#6B6B2E'};
 const KGNAME={A:'Tropical (A)',B:'Arid (B)',C:'Temperate (C)',D:'Continental (D)'};
@@ -9266,7 +9266,7 @@ function renderPanel(){
 
 function renderSlider(){
   document.getElementById('scenarioSlider').value=scn;
-  document.getElementById('scenarioTicks').innerHTML=SCENARIO_MAIN.map((l,i)=>`<span class="scenario-tick ${i===scn?'active':''}" data-idx="${i}"><span class="tk-a">${l}<br><span class="scenario-period">${SCENARIO_PERIODS[i]}</span></span><span class="tk-b">${['Δ00','Δ50','Δ80'][i]} years</span></span>`).join('');
+  document.getElementById('scenarioTicks').innerHTML=SCENARIO_MAIN.map((l,i)=>`<span class="scenario-tick ${i===scn?'active':''}" data-idx="${i}"><span class="tk-a">${l}<br><span class="scenario-period">${SCENARIO_PERIODS[i]}</span></span><span class="tk-b">${['Δ00','Δ50','Δ80'][i]}</span></span>`).join('');
   const onScenarioChange=()=>{
     const panel=document.getElementById('csPanel');
     _preserveScroll=panel?panel.scrollTop:null;
@@ -14746,6 +14746,205 @@ function skPages(doc,list,S,G,newPage){
   return pages.length;
 }
 
+/* ---------- v460: shoebox DXF: clean CAD lines of the chosen shoeboxes (floor plans, sections A-A, elevations) ----------
+   Same geometry as the sketch sheets (compactGeo of shoebox.html). AutoCAD R12 ASCII (opens in ArchiCAD, AutoCAD, Rhino,
+   Vectorworks, LibreCAD, QCAD), model space, 1 drawing unit = 1 metre, real size (no scale). Only lines, polylines, circles
+   and texts on named layers, no hatches and no blocks, so it stays easy to edit.
+   Layout per shoebox, one column each: plan on top, section A-A underneath on the same x axis, elevations 1-4 in a row below. */
+const DX={plan:true,sec:true,elev:true,busy:false};
+const DX_LAYERS=[['VF_WALL',7,'Plan: walls, cut through the windows'],['VF_OPENING',4,'Plan + section: windows and openings'],
+  ['VF_ROOF_ABOVE',8,'Plan: roof edge and roof opening above (dashed)','DASHED'],['VF_CUT',7,'Section: cut walls, slabs, roof'],
+  ['VF_BEYOND',8,'Section: seen beyond the cut'],['VF_GROUND',7,'Ground line'],['VF_ELEV',7,'Elevations: outline, roof, posts'],
+  ['VF_ELEV_OPENING',4,'Elevations: windows'],['VF_ANNO',3,'Section line, north arrow, levels'],['VF_TEXT',2,'Titles and labels']];
+const DX_ORDER=['N','E','S','W'];
+/* viewer side of each facade (unit vector) and the horizontal axis u as seen by the viewer (left to right) */
+const DX_VIEW={N:{v:[0,1],u:p=>-p[0]},E:{v:[1,0],u:p=>p[1]},S:{v:[0,-1],u:p=>p[0]},W:{v:[-1,0],u:p=>-p[1]}};
+function dxAscii(s){return String(s).replace(/×/g,'x').replace(/[·–—]/g,'-').replace(/±/g,'%%p').replace(/[^\x20-\x7e]/g,'');}
+function dxWriter(){
+  const E=[],f=v=>(Math.round(v*10000)/10000).toString(),ext=[1e9,1e9,-1e9,-1e9];
+  const grow=p=>{ext[0]=Math.min(ext[0],p[0]);ext[1]=Math.min(ext[1],p[1]);ext[2]=Math.max(ext[2],p[0]);ext[3]=Math.max(ext[3],p[1]);};
+  const W={E,ext,
+    line(l,a,b){if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-5)return;grow(a);grow(b);E.push('0','LINE','8',l,'10',f(a[0]),'20',f(a[1]),'30','0','11',f(b[0]),'21',f(b[1]),'31','0');},
+    poly(l,pts,closed){
+      const P=pts.filter((p,i)=>i===0||Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])>1e-5);
+      if(closed&&P.length>2&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<1e-5)P.pop();
+      if(P.length<2)return;if(P.length===2&&closed)return W.line(l,P[0],P[1]);
+      P.forEach(grow);E.push('0','POLYLINE','8',l,'66','1','10','0','20','0','30','0','70',closed?'1':'0');
+      P.forEach(p=>E.push('0','VERTEX','8',l,'10',f(p[0]),'20',f(p[1]),'30','0'));E.push('0','SEQEND','8',l);},
+    rect(l,a,c){W.poly(l,[[a[0],a[1]],[c[0],a[1]],[c[0],c[1]],[a[0],c[1]]],true);},
+    circle(l,c,r){grow([c[0]-r,c[1]-r]);grow([c[0]+r,c[1]+r]);E.push('0','CIRCLE','8',l,'10',f(c[0]),'20',f(c[1]),'30','0','40',f(r));},
+    text(l,s,p,h,align){const j=align==='c'?1:align==='r'?2:0;grow(p);
+      E.push('0','TEXT','8',l,'10',f(p[0]),'20',f(p[1]),'30','0','40',f(h),'1',dxAscii(s));
+      if(j)E.push('72',String(j),'11',f(p[0]),'21',f(p[1]),'31','0');}
+  };
+  return W;
+}
+function dxFile(W){
+  const L=DX_LAYERS,x=W.ext,H=['0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$INSUNITS','70','6','9','$LTSCALE','40','1',
+    '9','$EXTMIN','10',String(x[0]),'20',String(x[1]),'30','0','9','$EXTMAX','10',String(x[2]),'20',String(x[3]),'30','0','0','ENDSEC',
+    '0','SECTION','2','TABLES','0','TABLE','2','LTYPE','70','2',
+    '0','LTYPE','2','CONTINUOUS','70','0','3','Solid line','72','65','73','0','40','0.0',
+    '0','LTYPE','2','DASHED','70','0','3','__ __ __','72','65','73','2','40','0.45','49','0.3','49','-0.15','0','ENDTAB',
+    '0','TABLE','2','LAYER','70',String(L.length+1),'0','LAYER','2','0','70','0','62','7','6','CONTINUOUS'];
+  L.forEach(([n,c,d,lt])=>H.push('0','LAYER','2',n,'70','0','62',String(c),'6',lt||'CONTINUOUS'));
+  H.push('0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES');
+  return H.concat(W.E,['0','ENDSEC','0','EOF']).join('\r\n')+'\r\n';
+}
+/* a polygon's normal (Newell), x / y / z */
+function dxNormal(P){let n=[0,0,0];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1]);}
+  const l=Math.hypot(...n)||1;return n.map(v=>v/l);}
+/* the vertical extent of everything, as for the sketch sheets */
+function dxExtents(g){
+  const roofPts=[...(g.roof||[]),...(g.eaves||[])].flat(),B=skBox([...(g.poly||[]),...roofPts.map(v=>[v[0],v[1]])]);
+  const xs=[B[0],B[1]];[...(g.roof||[]),...(g.eaves||[])].forEach(P=>{const c=skCutY0(P);if(c)xs.push(c[0][0],c[1][0]);});
+  const rt=g.roof_t||0.15,gz=g.ground||0;
+  return {B,X0:Math.min(...xs)-0.6,X1:Math.max(...xs)+0.6,gz,Z0:gz-0.35,Z1:Math.max(g.ridge||0,g.eave||0)+rt+0.3,rt};
+}
+/* ===== plan: walls broken at the windows of the lowest living zone ===== */
+function dxPlan(W,b,ox,oy){
+  const g=b.geo,t=g.t||0.3,T=p=>[ox+p[0],oy+p[1]],O=g.poly||[],I=g.inner||[];
+  const z=skLowestLiving(g),aps=(g.ap||[]).filter(a=>!z||a.zone===z.name);
+  const rp=[...(g.roof||[]),...(g.eaves||[])].flat();
+  if(rp.length){const R=skBox(rp.map(v=>[v[0],v[1]]));W.rect('VF_ROOF_ABOVE',T([R[0],R[2]]),T([R[1],R[3]]));}
+  if(g.rop)W.poly('VF_ROOF_ABOVE',g.rop.map(v=>T(v)),true);
+  const sub=(a,bb,iv)=>{const L=Math.hypot(bb[0]-a[0],bb[1]-a[1]),d=[(bb[0]-a[0])/L,(bb[1]-a[1])/L],P=s=>[a[0]+d[0]*s,a[1]+d[1]*s];
+    let cur=0;iv.map(v=>[Math.max(0,Math.min(v[0],v[1])),Math.min(L,Math.max(v[0],v[1]))]).sort((p,q)=>p[0]-q[0]).forEach(([s,e])=>{if(s>cur+1e-4)W.line('VF_WALL',T(P(cur)),T(P(s)));cur=Math.max(cur,e);});
+    if(L>cur+1e-4)W.line('VF_WALL',T(P(cur)),T(P(L)));};
+  const par=(a,bb,p)=>{const L=Math.hypot(bb[0]-a[0],bb[1]-a[1]),d=[(bb[0]-a[0])/L,(bb[1]-a[1])/L];return {s:(p[0]-a[0])*d[0]+(p[1]-a[1])*d[1],off:Math.abs((p[0]-a[0])*d[1]-(p[1]-a[1])*d[0]),L,d};};
+  let ok=O.length>2&&I.length>2;const used=new Set();
+  if(ok)O.forEach((a,i)=>{
+    const bb=O[(i+1)%O.length],L=Math.hypot(bb[0]-a[0],bb[1]-a[1]),d=[(bb[0]-a[0])/L,(bb[1]-a[1])/L],mid=[(a[0]+bb[0])/2,(a[1]+bb[1])/2];
+    let best=-1,bd=1e9;I.forEach((c,j)=>{const e=I[(j+1)%I.length],Lj=Math.hypot(e[0]-c[0],e[1]-c[1]);if(Lj<1e-6)return;const dj=[(e[0]-c[0])/Lj,(e[1]-c[1])/Lj];
+      if(d[0]*dj[0]+d[1]*dj[1]<0.999)return;const m2=[(c[0]+e[0])/2,(c[1]+e[1])/2],dist=Math.hypot(m2[0]-mid[0],m2[1]-mid[1]);if(dist<bd){bd=dist;best=j;}});
+    if(best<0){ok=false;return;}
+    const c=I[best],e=I[(best+1)%I.length],ivO=[],ivI=[];
+    aps.forEach((ap,k)=>{const q0=ap.q[0],q1=ap.q[1],p0=par(a,bb,q0),p1=par(a,bb,q1);
+      if(p0.off>0.06||p1.off>0.06||Math.max(p0.s,p1.s)<-0.01||Math.min(p0.s,p1.s)>L+0.01)return;
+      const n=ap.n||[0,0],i0=[q0[0]-n[0]*t,q0[1]-n[1]*t],i1=[q1[0]-n[0]*t,q1[1]-n[1]*t];used.add(k);
+      ivO.push([p0.s,p1.s]);ivI.push([par(c,e,i0).s,par(c,e,i1).s]);});
+    sub(a,bb,ivO);sub(c,e,ivI);
+  });
+  if(!ok){W.poly('VF_WALL',O.map(T),true);if(I.length)W.poly('VF_WALL',I.map(T),true);}
+  aps.forEach(a=>{
+    const n=a.n||[0,0],q0=a.q[0],q1=a.q[1],at=(q,fr)=>[q[0]-n[0]*t*fr,q[1]-n[1]*t*fr];
+    W.line('VF_WALL',T(at(q0,0)),T(at(q0,1)));W.line('VF_WALL',T(at(q1,0)),T(at(q1,1)));
+    if(a.type==='opening_fixed')W.line('VF_OPENING',T(at(q0,0.5)),T(at(q1,0.5)));
+    else if(a.type!=='opening_open')[0.4,0.6].forEach(fr=>W.line('VF_OPENING',T(at(q0,fr)),T(at(q1,fr))));
+  });
+  return aps;
+}
+function dxPlanAnno(W,b,E,ox,oy,aps){
+  const g=b.geo,T=p=>[ox+p[0],oy+p[1]],B=E.B,O=skBox(g.poly||[]);
+  /* section line A-A along y = 0, end ticks towards north (the viewing direction), letter at the left */
+  const sl=T([E.X0+0.2,0]),sr=T([E.X1-0.2,0]);W.line('VF_ANNO',sl,sr);[sl,sr].forEach(p=>W.line('VF_ANNO',p,[p[0],p[1]+0.35]));
+  W.text('VF_TEXT','A',[sl[0]-0.12,sl[1]-0.1],0.25,'r');
+  /* north arrow as in the DXF template: circle + line from the centre to north */
+  const a=(g.north||0)*Math.PI/180,c=T([E.X1-0.3,B[3]+0.9]),r=0.4;W.circle('VF_ANNO',c,r);W.line('VF_ANNO',c,[c[0]-Math.sin(a)*r,c[1]+Math.cos(a)*r]);
+  const cx=(O[0]+O[1])/2,cy=(O[2]+O[3])/2,h=0.18;
+  W.text('VF_TEXT',skWallLabel('N',g.north),T([cx,B[3]+0.25]),h,'c');
+  W.text('VF_TEXT',skWallLabel('S',g.north),T([cx,B[2]-0.45]),h,'c');
+  W.text('VF_TEXT',skWallLabel('W',g.north),T([B[0]-0.2,cy+0.45]),h,'r');
+  W.text('VF_TEXT',skWallLabel('E',g.north),T([B[1]+0.2,cy+0.45]),h);
+  const t=g.t||0.3,z=skLowestLiving(g);
+  const cut=aps.length?((Math.min(...aps.map(a=>a.q[0][2]))+Math.max(...aps.map(a=>a.q[2][2])))/2-(z?z.z0:0)):1.2;
+  W.text('VF_TEXT',b.name+' - plan'+(g.storeys>1?' (x '+g.storeys+' storeys)':''),T([E.X0,B[2]-1.05]),0.3);
+  W.text('VF_TEXT',(O[1]-O[0]).toFixed(2)+' x '+(O[3]-O[2]).toFixed(2)+' m outside - walls '+(t*100).toFixed(0)+' cm - cut +'+cut.toFixed(2)+' m above floor',T([E.X0,B[2]-1.4]),0.16);
+}
+/* ===== section A-A along y = 0, looking north, same x axis as the plan ===== */
+function dxSection(W,b,E,ox,oy){
+  const g=b.geo,t=g.t||0.3,T=(x,zz)=>[ox+x,oy+zz],gz=E.gz,I=skBox(g.inner||g.poly||[]),O=skBox(g.poly||[]);
+  const base=g.base||gz,eave=g.eave||base+3,rt=E.rt,xw=O[0],xe=O[1];
+  [...(g.roof||[]),...(g.eaves||[])].filter(P=>P.every(v=>v[1]>=-1e-6)).forEach(P=>W.poly('VF_BEYOND',P.map(v=>T(v[0],v[2])),true));
+  W.line('VF_GROUND',T(E.X0,gz),T(E.X1,gz));
+  if(g.elevated)[...new Set((g.posts||[]).map(p=>+p[0].toFixed(2)))].forEach(u=>W.line('VF_CUT',T(u,gz),T(u,base-0.05)));
+  (g.slabs||[]).forEach(s=>W.rect('VF_CUT',T(I[0],s.z),T(I[1],s.z-(s.t||0.15))));
+  const wallBot=g.elevated?base-((g.slabs||[]).find(s=>Math.abs(s.z-base)<0.01)||{t:0.05}).t:gz;
+  [['W',xw,xw+t],['E',xe-t,xe]].forEach(([c,u0,u1])=>{
+    const ops=(g.ap||[]).filter(a=>a.c===c&&Math.min(a.q[0][1],a.q[1][1])<=0&&Math.max(a.q[0][1],a.q[1][1])>=0).map(a=>({z0:a.q[0][2],z1:a.q[2][2],type:a.type})).sort((p,q)=>p.z0-q.z0);
+    let zc=wallBot;const pieces=[];ops.forEach(o=>{if(o.z0>zc)pieces.push([zc,o.z0]);zc=Math.max(zc,o.z1);});if(eave>zc)pieces.push([zc,eave]);
+    pieces.forEach(([za,zb])=>W.rect('VF_CUT',T(u0,za),T(u1,zb)));
+    ops.forEach(o=>{if(o.type==='opening_open')return;const um=(u0+u1)/2;
+      if(o.type==='opening_fixed')W.line('VF_OPENING',T(um,o.z0),T(um,o.z1));
+      else[-0.1,0.1].forEach(d=>W.line('VF_OPENING',T(um+d*t,o.z0),T(um+d*t,o.z1)));});
+  });
+  (g.upper||[]).forEach(P=>{const s=skCutY0(P);if(!s||Math.abs(s[0][0]-s[1][0])>0.05)return;const u=(s[0][0]+s[1][0])/2,ua=u>0?u-t:u;
+    W.rect('VF_CUT',T(ua,Math.min(s[0][1],s[1][1])),T(ua+t,Math.max(s[0][1],s[1][1])));});
+  [...(g.roof||[]),...(g.eaves||[])].forEach(P=>{const s=skCutY0(P);if(!s)return;
+    W.poly('VF_CUT',[T(s[0][0],s[0][1]),T(s[1][0],s[1][1]),T(s[1][0],s[1][1]+rt),T(s[0][0],s[0][1]+rt)],true);});
+  (g.zones||[]).forEach(zn=>W.text('VF_TEXT',zn.name,T((I[0]+I[1])/2,(zn.z0+zn.z1)/2-0.06),0.14,'c'));
+  dxLevels(W,g,E,T,E.X1);
+  W.text('VF_TEXT',skWallLabel('W',g.north),T(E.X0,gz-0.6),0.16);W.text('VF_TEXT',skWallLabel('E',g.north),T(E.X1,gz-0.6),0.16,'r');
+  const ht=Math.max(g.ridge||0,eave)-gz;
+  W.text('VF_TEXT',b.name+' - section A-A',T(E.X0,gz-1.15),0.3);
+  W.text('VF_TEXT','height '+ht.toFixed(2)+' m - '+(g.roof_form||'')+' roof'+(g.elevated?' - floor +'+(base-gz).toFixed(2)+' m':'')+' - layer VF_BEYOND: seen beyond the cut',T(E.X0,gz-1.5),0.16);
+}
+function dxLevels(W,g,E,T,xr){
+  const gz=E.gz,base=g.base||gz,eave=g.eave||base+3,lv=[[gz,'%%p0.00']];
+  if(g.elevated)lv.push([base,null]);(g.slabs||[]).filter(s=>s.z>base+0.01).forEach(s=>lv.push([s.z,null]));lv.push([eave,null]);
+  if((g.ridge||0)>eave+0.05)lv.push([g.ridge,null]);
+  const seen=new Set();lv.forEach(([zz,lab])=>{const k=zz.toFixed(2);if(seen.has(k))return;seen.add(k);const p=T(xr,zz);
+    W.line('VF_ANNO',[p[0]-0.15,p[1]],[p[0]+0.1,p[1]]);W.text('VF_TEXT',lab||('+'+(zz-gz).toFixed(2)),[p[0]+0.16,p[1]-0.06],0.14);});
+}
+/* ===== elevation of one facade (N / E / S / W = walls 1-4), seen from outside ===== */
+function dxElevRange(g,d){
+  const V=DX_VIEW[d],us=[...(g.poly||[]).map(p=>V.u(p)),...[...(g.roof||[]),...(g.eaves||[])].flat().map(v=>V.u(v))];
+  return [Math.min(...us),Math.max(...us)];
+}
+function dxElevation(W,b,E,d,ox,oy){
+  const g=b.geo,V=DX_VIEW[d],[u0]=dxElevRange(g,d),T=(u,zz)=>[ox+(u-u0)+0.6,oy+zz],P3=v=>T(V.u(v),v[2]);
+  const gz=E.gz,base=g.base||gz,eave=g.eave||base+3,rt=E.rt,O=g.poly||[],ou=O.map(p=>V.u(p)),c=[(skBox(O)[0]+skBox(O)[1])/2,(skBox(O)[2]+skBox(O)[3])/2];
+  const [ua,ub]=dxElevRange(g,d);
+  W.line('VF_GROUND',T(ua-0.6,gz),T(ub+0.6,gz));
+  const wallBot=g.elevated?base-((g.slabs||[]).find(s=>Math.abs(s.z-base)<0.01)||{t:0.05}).t:gz;
+  W.rect('VF_ELEV',T(Math.min(...ou),wallBot),T(Math.max(...ou),eave));
+  if(g.elevated&&wallBot>gz+0.01)[...new Set((g.posts||[]).map(p=>+V.u(p).toFixed(2)))].forEach(u=>W.line('VF_ELEV',T(u,gz),T(u,wallBot)));
+  /* gable and upper walls that face this side */
+  (g.upper||[]).forEach(P=>{const n=dxNormal(P),m=P.reduce((s,v)=>[s[0]+v[0]/P.length,s[1]+v[1]/P.length],[0,0]);
+    let nh=[n[0],n[1]];if(nh[0]*(m[0]-c[0])+nh[1]*(m[1]-c[1])<0)nh=[-nh[0],-nh[1]];
+    if(nh[0]*V.v[0]+nh[1]*V.v[1]>0.3)W.poly('VF_ELEV',P.map(P3),true);});
+  /* roof faces: facing this side -> outline of the top face; edge-on (flat roof, gable seen from its end) -> the roof band */
+  [...(g.roof||[]),...(g.eaves||[])].forEach(P=>{let n=dxNormal(P);if(n[2]<0)n=n.map(v=>-v);const dot=n[0]*V.v[0]+n[1]*V.v[1];
+    if(dot>0.05)W.poly('VF_ELEV',P.map(v=>T(V.u(v),v[2]+rt)),true);
+    else if(dot>-0.05){const pts=P.map(v=>[V.u(v),v[2]]),ax=Math.abs(Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])))>1e-3?0:1;
+      pts.sort((p,q)=>p[ax]-q[ax]||p[1-ax]-q[1-ax]);const A=pts[0],Bp=pts[pts.length-1];
+      W.poly('VF_ELEV',[T(A[0],A[1]),T(Bp[0],Bp[1]),T(Bp[0],Bp[1]+rt),T(A[0],A[1]+rt)],true);}});
+  /* windows of this facade, all storeys */
+  (g.ap||[]).filter(a=>a.c===d).forEach(a=>{const Q=a.q.map(P3);W.poly('VF_ELEV_OPENING',Q,true);
+    if(a.type==='opening_w'){const us=Q.map(p=>p[0]),zs=Q.map(p=>p[1]),k=0.05;W.rect('VF_ELEV_OPENING',[Math.min(...us)+k,Math.min(...zs)+k],[Math.max(...us)-k,Math.max(...zs)-k]);}});
+  dxLevels(W,g,E,T,ub+0.6);
+  W.text('VF_TEXT',b.name+' - elevation '+skWallLabel(d,g.north),T(ua-0.6,gz-1.15),0.3);
+}
+/* the whole drawing: one column per shoebox */
+function dxBuild(list,opt){
+  const W=dxWriter();let ox=0;
+  list.forEach(b=>{
+    const g=b.geo;if(!g){W.text('VF_TEXT',b.name+': no geometry, open the shoebox, run it again and save it again',[ox,0],0.3);ox+=20;return;}
+    const E=dxExtents(g),h=E.Z1-E.Z0,GAP=3.2;let y=0,w=E.X1-E.X0;
+    if(opt.plan){const oy=y-E.B[3]-1.6;const aps=dxPlan(W,b,ox-E.X0,oy);dxPlanAnno(W,b,E,ox-E.X0,oy,aps);y=oy+E.B[2]-1.5-GAP;}
+    if(opt.sec){const oy=y-(E.Z1-E.gz);dxSection(W,b,E,ox-E.X0,oy);y=oy-(E.gz-E.Z0)-1.6-GAP;}
+    if(opt.elev){const oy=y-(E.Z1-E.gz);let ex=ox;
+      DX_ORDER.forEach(d=>{const r=dxElevRange(g,d);dxElevation(W,b,E,d,ex,oy);ex+=(r[1]-r[0])+1.2+2.6;});w=Math.max(w,ex-ox);}
+    ox+=w+6;
+  });
+  return dxFile(W);
+}
+async function fsMakeDxf(){
+  if(DX.busy)return;
+  const sel=skSelected();if(!sel.length){dxStatus('Choose at least one shoebox above.',true);return;}
+  if(!DX.plan&&!DX.sec&&!DX.elev){dxStatus('Tick floor plans, sections or elevations.',true);return;}
+  DX.busy=true;
+  try{
+    const txt=dxBuild(sel,DX),ll=FS.all&&FS.all[0]?FS.all[0].ll:null;
+    const name='vernacularFUTURES_shoebox'+(ll?'_'+ll.lat.toFixed(2)+'_'+ll.lng.toFixed(2):'')+'.dxf';
+    const url=URL.createObjectURL(new Blob([txt],{type:'application/dxf'})),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    const parts=[DX.plan&&'plans',DX.sec&&'sections',DX.elev&&'elevations'].filter(Boolean);
+    dxStatus('Done: '+name+' ('+sel.length+' shoebox'+(sel.length>1?'es':'')+', '+parts.join(' + ')+', 1 unit = 1 m)',false);
+  }catch(e){console.error(e);dxStatus('The DXF could not be made: '+(e&&e.message||e),true);}
+  DX.busy=false;
+}
+function dxStatus(t,warn){const el=document.getElementById('dxStatus');if(el){el.textContent=t||'';el.classList.toggle('warn',!!warn);}}
+
 async function fsMakeHandout(){
   if(HO.busy||!FS.all)return;
   const scns=[0,1,2].filter(i=>HO.scn[i]);if(!scns.length){hoStatus('Choose at least one scenario.',true);return;}
@@ -14797,10 +14996,15 @@ function fsHandoutStage(){
     (n?'<div class="ho-lbl">start your design with these shoeboxes (max 6)</div><div class="ho-sb">'+(FS.sbSaved||[]).map(b=>'<label><input type="checkbox" data-sb="'+aqEsc(b.name)+'"'+(skSelected().some(x=>x.name===b.name)?' checked':'')+'><i style="background:'+aqEsc(b.color||'#555')+'"></i>'+aqEsc(b.name)+'<span>'+aqEsc(b.station||'')+'</span></label>').join('')+'</div>'+
       '<div class="ho-lbl">scale of the sketch sheets (plan + section, A4)</div><div class="ho-scn ho-scale">'+[200,100,50].map(v=>'<label><input type="radio" name="hoScale" value="'+v+'"'+(SK.scale===v?' checked':'')+'> 1:'+v+'</label>').join('')+'</div><div class="ho-fit" id="hoFit"></div>':'')+
     '<p class="fs-note">Page order: page 1 of each chosen scenario, then page 2 of each, then the sketch sheets.</p>'+
-    '<button type="button" class="avgt-launch-btn ho-btn" id="hoGo">download PDF handout</button><div class="ho-status" id="hoStatus"></div></div>';
+    '<button type="button" class="avgt-launch-btn ho-btn" id="hoGo">download PDF handout</button><div class="ho-status" id="hoStatus"></div>'+
+    (n?'<div class="ho-lbl">shoebox DXF: clean CAD lines of the chosen shoeboxes, real size, 1 unit = 1 m</div><div class="ho-scn ho-dx">'+
+      [['plan','floor plans'],['sec','sections'],['elev','elevations']].map(([k,l])=>'<label><input type="checkbox" data-dx="'+k+'"'+(DX[k]?' checked':'')+'> '+l+'</label>').join('')+'</div>'+
+      '<button type="button" class="avgt-launch-btn ho-btn" id="dxGo">download shoebox DXF</button><div class="ho-status" id="dxStatus"></div>':'')+'</div>';
   host.querySelectorAll('.ho-scn input[data-i]').forEach(cb=>cb.addEventListener('change',()=>{HO.scn[+cb.dataset.i]=cb.checked;document.getElementById('hoAll').checked=HO.scn.every(Boolean);}));
   document.getElementById('hoAll').addEventListener('change',e=>{HO.scn=[e.target.checked,e.target.checked,e.target.checked];host.querySelectorAll('.ho-scn input[data-i]').forEach(cb=>cb.checked=e.target.checked);});
   document.getElementById('hoGo').addEventListener('click',fsMakeHandout);
+  const dxGo=document.getElementById('dxGo');if(dxGo)dxGo.addEventListener('click',fsMakeDxf);
+  host.querySelectorAll('.ho-dx input[data-dx]').forEach(cb=>cb.addEventListener('change',()=>{DX[cb.dataset.dx]=cb.checked;}));
   const fit=()=>{const el=document.getElementById('hoFit');if(!el)return;const sel=skSelected();
     if(!sel.length){el.textContent='No shoebox chosen: the handout has no page 2 and no sketch sheets.';el.className='ho-fit';return;}
     const ck=skCheck(sel,SK.scale);el.textContent=ck.ok?'fits on '+ck.pages+' sketch sheet'+(ck.pages>1?'s':'')+' at 1:'+SK.scale+'.':ck.msg;el.className='ho-fit'+(ck.ok?'':' warn');};
