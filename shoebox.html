@@ -177,6 +177,8 @@ body.min details,body.min .module,body.min #methodNote,body.min .pin-info:not(.w
 .strat-i .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#1a1a1a;}
 .strat-i .ic svg{width:100%;height:100%;}
 .strat-i .pc{font-weight:600;color:var(--ink);margin-top:2px;}
+.strat-more{margin-top:10px;font-size:9px;color:var(--ink-soft);}.strat-more b{display:block;margin-bottom:5px;color:var(--ink);font-weight:600;}
+.strat-i.sm{width:34px;}.strat-i.sm .ic{width:32px;height:32px;}
 .strat-tip{position:fixed;z-index:50;width:300px;background:var(--paper);border:1px solid var(--line-strong);padding:9px 11px;font-size:10.5px;line-height:1.45;color:var(--ink);box-shadow:0 4px 18px rgba(0,0,0,.18);pointer-events:none;}
 .strat-tip h5{margin:0 0 5px;font-size:11px;}
 .strat-tip table{border-collapse:collapse;width:100%;margin:4px 0 6px;}
@@ -505,8 +507,10 @@ const GUY_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 83.1 84.63">
 S.strats=null;
 function stratCardHTML(){
   const it=S.strats;
-  const row=it&&it.length?`<div class="strat-row">${it.map((x,i)=>`<div class="strat-i" data-i="${i}"><div class="ic" style="background:${STRAT_CAT_COL[x.cat]||'#C7C7C7'}">${x.icon||''}</div><div>${stratLabel(x.key)}</div>${x.pct!=null?`<div class="pc">${Math.round(x.pct)} %</div>`:''}</div>`).join('')}</div>
-     <div class="note">Most typical strategies near your pin (from findSTRATEGIES). Hover one to see which shoebox parameters to change.</div>`
+  const ic=x=>`<div class="ic" style="background:${STRAT_CAT_COL[x.cat]||'#C7C7C7'}">${x.icon||''}</div>`,more=it?it.slice(8):[];
+  const row=it&&it.length?`<div class="strat-row">${it.slice(0,8).map((x,i)=>`<div class="strat-i" data-i="${i}">${ic(x)}<div>${stratLabel(x.key)}</div>${x.pct!=null?`<div class="pc">${Math.round(x.pct)} %</div>`:''}</div>`).join('')}</div>`+
+     (more.length?`<div class="strat-more"><b>also found</b><div class="strat-row">${more.map((x,j)=>`<div class="strat-i sm" data-i="${j+8}" title="${stratLabel(x.key)}${x.pct!=null?' '+Math.round(x.pct)+' %':''}">${ic(x)}</div>`).join('')}</div></div>`:'')+
+     `<div class="note">Typical strategies near your pin, the same list as in findSTRATEGIES (8 most typical, then also found). Hover one to see which shoebox parameters to change.</div>`
    :`<div class="note">Opened on its own: the strategies appear here when the shoebox is opened from findSTRATEGIES on the website.</div>`;
   return card('strategies',row+`<div class="apply-wrap"><button class="apply-btn" disabled>&gt;applySTRATEGIES</button><div class="apply-soon">${GUY_SVG}<span>Will be added soon</span></div></div>`).replace('class="card-window"','class="card-window strat-card"');
 }
@@ -526,7 +530,7 @@ function wireStrats(){
   });
 }
 function setStrats(items){
-  S.strats=(items||[]).filter(x=>x&&x.key).slice(0,8);
+  S.strats=(items||[]).filter(x=>x&&x.key);   /* v464: all of them, as in the findSTRATEGIES tab: 8 typical + also found */
   const old=document.querySelector('.strat-card');if(old){old.outerHTML=stratCardHTML();wireStrats();}
 }
 (function(){
