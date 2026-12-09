@@ -576,6 +576,7 @@ main{flex:1;overflow:hidden;min-height:0;display:flex;flex-direction:column;}
 .bpc-data{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px 14px;margin:0 0 12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
 .bpc-kv{display:flex;flex-direction:column;font:500 10px var(--mono);color:var(--ink-faint);text-transform:uppercase;}
 .bpc-kv b{font:600 12px var(--mono);color:var(--ink);text-transform:none;}
+.bpc-kv b .bpc-st-dist{display:block;font-weight:400;font-size:10px;color:var(--ink-faint);}
 .bpc-desc{font-size:13px;line-height:1.55;color:var(--ink-soft);margin:0 0 12px;}
 .bpc-src{font:500 12px var(--mono);}
 .bpc-src a{color:var(--terracotta);word-break:break-all;}
@@ -2554,7 +2555,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v460 alpha</span>
+    <span class="vf-version">v463 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2569,7 +2570,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v460 alpha</span>
+    <span class="vf-version">v463 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -3589,7 +3590,8 @@ function selectBpc(id){
 function bpcDataRow(c){
   const kv=(k,v)=>`<div class="bpc-kv"><span>${k}</span><b>${v}</b></div>`;
   return '<div class="bpc-data">'+kv('Country',aqEsc(c.country||'-'))+kv('Year',aqEsc(c.year||'-'))+kv('Type',aqEsc(c.type||'-'))+
-    kv('Coordinates',c.hasCoord?c.lat.toFixed(3)+'°, '+c.lon.toFixed(3)+'°':'<span class="nodata">none yet</span>')+kv('Elevation',c.elev!=null?Math.round(c.elev)+' m':'-')+'</div>';
+    kv('Coordinates',c.hasCoord?c.lat.toFixed(3)+'°, '+c.lon.toFixed(3)+'°':'<span class="nodata">none yet</span>')+kv('Elevation',c.elev!=null?Math.round(c.elev)+' m':'-')+
+    kv('EPW station',c.epw?aqEsc(c.epw.replace(/_TMYx\.\d{4}-\d{4}\.epw/,'').replace(/_/g,' '))+' <span class="bpc-st-dist"></span>':'<span class="nodata">none yet</span>')+'</div>';
 }
 function bpcSourceHTML(c){
   const s=c.source?String(c.source).trim():'';
@@ -3665,11 +3667,11 @@ function wireBpcDetail(c,slot){
 }
 function showBpcPanel(c){
   const el=document.getElementById('bpcPanel'),grid=document.getElementById('bpcvGrid');if(!el)return;
-  el.innerHTML=bpcDetailHTML(c,'P');wireBpcDetail(c,'P');
+  el.innerHTML=bpcDetailHTML(c,'P');wireBpcDetail(c,'P');updateStationMarker(c,mapB);
   grid.classList.add('with-panel');setTimeout(()=>{if(mapB)mapB.invalidateSize();},60);
 }
 function closeBpcPanel(){
-  selectedBpc=null;
+  selectedBpc=null;clearStationMarker();
   const el=document.getElementById('bpcPanel'),grid=document.getElementById('bpcvGrid');
   if(el)el.innerHTML='';if(grid)grid.classList.remove('with-panel');
   setTimeout(()=>{if(mapB)mapB.invalidateSize();},60);
@@ -5675,10 +5677,12 @@ async function fetchStationCoord(epwFilename){
 }
 
 function clearStationMarker(){
-  if(stationMarker&&map){try{map.removeLayer(stationMarker);}catch(e){}}
-  if(stationLine&&map){try{if(stationLine._stHit)map.removeLayer(stationLine._stHit);}catch(e){}try{map.removeLayer(stationLine);}catch(e){}}
+  _stationReq++;   /* v462: a slower earlier fetch must not draw after a newer selection */
+  if(stationMarker){try{stationMarker.remove();}catch(e){}}
+  if(stationLine){try{if(stationLine._stHit)stationLine._stHit.remove();}catch(e){}try{stationLine.remove();}catch(e){}}
   stationMarker=null;stationLine=null;
 }
+let _stationReq=0;
 
 function haversineKm(lat1,lon1,lat2,lon2){
   const R=6371,toR=Math.PI/180;
@@ -5687,11 +5691,12 @@ function haversineKm(lat1,lon1,lat2,lon2){
   return +(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))).toFixed(1);
 }
 
-async function updateStationMarker(c){
-  clearStationMarker();
-  if(MOCK||!c||!c.epw||!c.lat||!map)return;
-  const coord=await fetchStationCoord(c.epw);
-  if(!coord)return;
+/* v462: also for best practice cases (c.isBpc), on the main map or the map of the best practice view (mp) */
+async function updateStationMarker(c,mp){
+  clearStationMarker();mp=mp||map;
+  if(MOCK||!c||!c.epw||c.lat==null||!mp)return;
+  const req=_stationReq,coord=await fetchStationCoord(c.epw);
+  if(!coord||req!==_stationReq)return;
   /* square station marker, themes via CSS variable */
   const icon=L.divIcon({
     className:'station-marker-icon',
@@ -5699,20 +5704,21 @@ async function updateStationMarker(c){
     iconSize:[10,10],iconAnchor:[5,5],
   });
   stationMarker=L.marker([coord.lat,coord.lon],{icon,interactive:true,zIndexOffset:-100})
-    .addTo(map)
+    .addTo(mp)
     .bindTooltip(`EPW station: ${c.epw.replace(/_TMYx\.\d{4}-\d{4}\.epw/,'').replace(/_/g,' ')}`,{permanent:false,direction:'top'});
   /* dotted connecting line, read the theme colour from CSS vars */
   const lineColor=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#ccc';
   const stLatLngs=[[c.lat,c.lon],[coord.lat,coord.lon]];
   const stTip=`EPW station link${coord.name?', '+coord.name:''}`;
-  const stHit=L.polyline(stLatLngs,{color:'#000',weight:12,opacity:0,interactive:true}).addTo(map);
+  const stHit=L.polyline(stLatLngs,{color:'#000',weight:12,opacity:0,interactive:true}).addTo(mp);
   stHit.bindTooltip(stTip,{sticky:true});
   stationLine=L.polyline(stLatLngs,{
     color:lineColor,weight:1,opacity:0.5,dashArray:'4 7',
-  }).addTo(map);
+  }).addTo(mp);
   stationLine.bindTooltip(stTip,{sticky:true});
   stationLine._stHit=stHit;
   /* update the distance + station elevation kvlines in the panel */
+  if(c.isBpc){document.querySelectorAll('.bpc-st-dist').forEach(el=>{el.innerHTML=`${haversineKm(c.lat,c.lon,coord.lat,coord.lon).toFixed(1)} km away${coord.elev!=null?', '+coord.elev+' m':''}`;});return;}
   const distEl=document.getElementById('stationDist-A');
   const stElevEl=document.getElementById('stationElev-A');
   if(distEl&&c.lat!=null&&c.lon!=null){
@@ -9202,7 +9208,7 @@ function renderPanel(){
   const wasCompare=grid&&grid.classList.contains('compare-active');
   if(!selectedId&&selectedBpc){
     const _bc=byBpc(selectedBpc);
-    if(_bc){pickingCompare=false;compareId=null;clearStationMarker();clearSimLines();if(grid)grid.classList.remove('compare-active');el.innerHTML=bpcDetailHTML(_bc,'A');wireBpcDetail(_bc,'A');return;}
+    if(_bc){pickingCompare=false;compareId=null;clearSimLines();if(grid)grid.classList.remove('compare-active');el.innerHTML=bpcDetailHTML(_bc,'A');wireBpcDetail(_bc,'A');updateStationMarker(_bc,map);return;}
   }
   if(!selectedId){
     pickingCompare=false;compareId=null;
@@ -12543,7 +12549,7 @@ document.getElementById('fetchMap').addEventListener('click',()=>{
   Object.keys(EPW_CACHE).forEach(k=>delete EPW_CACHE[k]);
   clearStationMarker();
   if(!MOCK)setAppMode('full');
-  else{rebuildMarkers();if(selectedId){const c=byId(selectedId);if(c)updateStationMarker(c);}}
+  else{rebuildMarkers();if(selectedId){const c=byId(selectedId);if(c)updateStationMarker(c);}else if(selectedBpc){const c=byBpc(selectedBpc);if(c)updateStationMarker(c,bpcViewActive()?mapB:map);}}
 });
 document.getElementById('fetchCase').addEventListener('click',async()=>{
   if(!selectedId){
@@ -14539,7 +14545,7 @@ function hoPage2(doc,A,s,G){
   hoHeader(doc,A,s,G.guy);
   hoH(doc,'Your shoeboxes',28,118);
   hoSetFont(doc,'Regular',6);doc.setTextColor(...HO_SOFT);
-  doc.text(doc.splitTextToSize('EnergyPlus zone model of the shoebox tool, top living zone, warm season (3 warmest months of the present-day file), ASHRAE 55 adaptive comfort 80 %. Zone-only runs without Radiance: solar gains are probably underestimated.',540),28,130);
+  doc.text(doc.splitTextToSize('EnergyPlus zone model of the shoebox tool, top living zone, whole year (8760 h), ASHRAE 55 adaptive comfort 80 %. Zone-only runs without Radiance: solar gains are probably underestimated.',540),28,130);
   const SK=['present','ssp585_2050','ssp585_2080'][s];
   G.sb.slice(0,6).forEach((b,i)=>{
     const x=28+(i%2)*277,y=150+Math.floor(i/2)*224,w=263,h=212;hoBox(doc,x,y,w,h);
@@ -14550,16 +14556,16 @@ function hoPage2(doc,A,s,G){
     const p=b.params||{};hoSetFont(doc,'Regular',6.2);doc.setTextColor(...HO_INK);
     [p.width+' x '+p.depth+' m, '+p.storeys+' storey'+(p.storeys>1?'s':'')+' x '+p.storey_h+' m',
      'roof '+p.roof+', wall '+p.wall,'windows N/E/S/W '+(p.wwr||[]).map(v=>Math.round(v)).join('/')+' %',
-     (p.shutters?'shutters, ':'')+(p.context||'exposed')+(p.nb_gap!=null?', neighbours '+p.nb_gap+' m':'')].forEach((t,j)=>hoText(doc,hoClip(doc,t,124),x+134,y+40+j*9));
+     (p.shutters?'shutters, ':'')+(p.context||'exposed')+(p.nb_gap!=null?', neighbours '+p.nb_gap+' m':'')+(p.court?', courtyard '+p.court.w+' x '+p.court.d+' m':'')].forEach((t,j)=>hoText(doc,hoClip(doc,t,124),x+134,y+40+j*9));
     const v=b.scn&&b.scn[SK];
-    hoSetFont(doc,'Regular',5.5);doc.setTextColor(...HO_SOFT);hoText(doc,'warm season, '+['Δ00','Δ50','Δ80'][s].replace('Δ','+')+' years',x+10,y+112);
+    hoSetFont(doc,'Regular',5.5);doc.setTextColor(...HO_SOFT);{const t='whole year, ',tx=x+10+doc.getTextWidth(t);hoText(doc,t,x+10,y+112);hoText(doc,['00','50','80'][s],tx+hoDelta(doc,tx,y+112,5.5,HO_SOFT),y+112);}
     if(!v){hoSetFont(doc,'Italic',7);hoText(doc,'no result for this scenario',x+10,y+126);return;}
     const rows=[['TCP thermal comfort',v.tcp,[30,107,60]],['HSP heat stress',v.hsp,[232,130,30]],['CSP cold stress',v.csp,[46,111,214]]];
     rows.forEach((r,j)=>{const yy=y+124+j*17;hoSetFont(doc,'Regular',6.5);doc.setTextColor(...HO_INK);hoText(doc,r[0],x+10,yy);
       doc.setFillColor(...HO_GREY);doc.rect(x+100,yy-4.5,120,5,'F');doc.setFillColor(...r[2]);doc.rect(x+100,yy-4.5,120*Math.max(0,Math.min(1,(r[1]||0)/100)),5,'F');
       hoSetFont(doc,'Bold',6.5);hoText(doc,r[1]==null?'n/a':(+r[1]).toFixed(1)+' %',x+w-8,yy,{align:'right'});});
     hoSetFont(doc,'Regular',6.5);doc.setTextColor(...HO_INK);
-    hoText(doc,'operative temperature, mean '+(v.top_mean!=null?v.top_mean.toFixed(1)+' °C':'n/a')+', peak '+(v.top_peak!=null?v.top_peak.toFixed(1)+' °C':'n/a'),x+10,y+184);
+    hoText(doc,'operative temperature, year mean '+(v.top_mean!=null?v.top_mean.toFixed(1)+' °C':'n/a')+', peak '+(v.top_peak!=null?v.top_peak.toFixed(1)+' °C':'n/a'),x+10,y+184);
   });
   hoFoot(doc,'Saved in the shoebox step of findSTRATEGIES (max 6).');
 }
@@ -14664,6 +14670,9 @@ function skDrawPair(doc,b,L,x,y){
   if(g.rop){doc.setLineDashPattern([1.2,1],0);doc.setDrawColor(...SK_FAINT);doc.setLineWidth(0.35);skPoly(doc,g.rop.map(v=>TP(v[0],v[1])),'S');doc.setLineDashPattern([],0);}
   doc.setFillColor(...SK_POCHE);skPoly(doc,out,'F');doc.setFillColor(255,255,255);skPoly(doc,inn,'F');
   doc.setDrawColor(...SK_LINE);doc.setLineWidth(0.45);skPoly(doc,out,'S');skPoly(doc,inn,'S');
+  if(g.hole){const ch=g.hole.map(p=>TP(p[0],p[1])),ci=(g.ihole||g.hole).map(p=>TP(p[0],p[1]));   /* v463: courtyard walls (poché ring), court open */
+    doc.setFillColor(...SK_POCHE);skPoly(doc,ci,'F');doc.setFillColor(255,255,255);skPoly(doc,ch,'F');doc.setDrawColor(...SK_LINE);doc.setLineWidth(0.45);skPoly(doc,ci,'S');skPoly(doc,ch,'S');
+    const hb=skBox(g.hole),cc=TP((hb[0]+hb[1])/2,(hb[2]+hb[3])/2);skText(doc,'courtyard',cc[0],cc[1]-1.2,{align:'center'},4.6,'Regular',SK_FAINT);}
   const z=skLowestLiving(g),aps=(g.ap||[]).filter(a=>!z||a.zone===z.name);
   aps.forEach(a=>{
     const n=a.n||[0,0],q0=a.q[0],q1=a.q[1],i0=[q0[0]-n[0]*t,q0[1]-n[1]*t],i1=[q1[0]-n[0]*t,q1[1]-n[1]*t];
@@ -14689,7 +14698,7 @@ function skDrawPair(doc,b,L,x,y){
   const cut=aps.length?((Math.min(...aps.map(a=>a.q[0][2]))+Math.max(...aps.map(a=>a.q[2][2])))/2-(z?z.z0:0)):1.2;
   const yT=y+L.planH-8;
   skTitle(doc,b,'plan'+(g.storeys>1?' · × '+g.storeys+' storeys':''),x,yT);
-  skText(doc,W.toFixed(2)+' × '+D.toFixed(2)+' m outside · walls '+(t*100).toFixed(0)+' cm · cut +'+cut.toFixed(2)+' m above floor'+(g.nb_gap!=null?' · neighbours '+g.context+' '+g.nb_gap+' m':''),x+2.6,yT+4,{},5);
+  skText(doc,W.toFixed(2)+' × '+D.toFixed(2)+' m outside'+(g.court?' · courtyard '+g.court[0]+' × '+g.court[1]+' m':'')+' · walls '+(t*100).toFixed(0)+' cm · cut +'+cut.toFixed(2)+' m above floor'+(g.nb_gap!=null?' · neighbours '+g.context+' '+g.nb_gap+' m':''),x+2.6,yT+4,{},5);
   /* ===== section A-A, same x axis ===== */
   const y2=y+L.planH+SK_VGAP,TS=(px,zz)=>[X(px),y2+6+(L.Z1-zz)*f],gz=g.ground||0,I=skBox(g.inner||g.poly||[]);
   const base=g.base||gz,eave=g.eave||base+3,rt=g.roof_t||0.15,xw=O[0],xe=O[1];
@@ -14698,10 +14707,12 @@ function skDrawPair(doc,b,L,x,y){
   /* ground */
   const ga=TS(L.X0,gz),gb=TS(L.X1,gz-0.3);skRect(doc,ga,gb,[238,238,238],null);skLine(doc,ga,[gb[0],ga[1]],0.8,SK_LINE);
   if(g.elevated){[...new Set((g.posts||[]).map(p=>+p[0].toFixed(2)))].forEach(u=>skLine(doc,TS(u,gz),TS(u,base-0.05),0.5,SK_LINE));}
-  (g.slabs||[]).forEach(s=>skRect(doc,TS(I[0],s.z),TS(I[1],s.z-(s.t||0.15)),SK_POCHE,SK_LINE));
+  const IH=g.hole?skBox(g.ihole||g.hole):null,HB=g.hole?skBox(g.hole):null,spans=IH?[[I[0],IH[0]],[IH[1],I[1]]]:[[I[0],I[1]]];
+  (g.slabs||[]).forEach(s=>spans.forEach(([u0,u1])=>skRect(doc,TS(u0,s.z),TS(u1,s.z-(s.t||0.15)),SK_POCHE,SK_LINE)));
   const wallBot=g.elevated?base-((g.slabs||[]).find(s=>Math.abs(s.z-base)<0.01)||{t:0.05}).t:gz;
-  [['W',xw,xw+t],['E',xe-t,xe]].forEach(([c,u0,u1])=>{
-    const ops=(g.ap||[]).filter(a=>a.c===c&&Math.min(a.q[0][1],a.q[1][1])<=0&&Math.max(a.q[0][1],a.q[1][1])>=0).map(a=>({z0:a.q[0][2],z1:a.q[2][2],type:a.type})).sort((p,q)=>p.z0-q.z0);
+  /* outer walls W / E, v463: plus the courtyard walls (their outer face looks into the court: west court wall faces east) */
+  [['W',xw,xw+t,false],['E',xe-t,xe,false]].concat(HB?[['E',HB[0]-t,HB[0],true],['W',HB[1],HB[1]+t,true]]:[]).forEach(([c,u0,u1,ct])=>{
+    const ops=(g.ap||[]).filter(a=>a.c===c&&!!a.court===ct&&Math.min(a.q[0][1],a.q[1][1])<=0&&Math.max(a.q[0][1],a.q[1][1])>=0).map(a=>({z0:a.q[0][2],z1:a.q[2][2],type:a.type})).sort((p,q)=>p.z0-q.z0);
     let zc=wallBot;const pieces=[];ops.forEach(o=>{if(o.z0>zc)pieces.push([zc,o.z0]);zc=Math.max(zc,o.z1);});if(eave>zc)pieces.push([zc,eave]);
     pieces.forEach(([za,zb])=>skRect(doc,TS(u0,zb),TS(u1,za),SK_POCHE,SK_LINE));
     ops.forEach(o=>{if(o.type==='opening_open')return;const um=(u0+u1)/2;
@@ -14710,10 +14721,12 @@ function skDrawPair(doc,b,L,x,y){
   });
   (g.upper||[]).forEach(P=>{const s=skCutY0(P);if(!s||Math.abs(s[0][0]-s[1][0])>0.05)return;const u=(s[0][0]+s[1][0])/2,ua=u>0?u-t:u;
     skRect(doc,TS(ua,Math.max(s[0][1],s[1][1])),TS(ua+t,Math.min(s[0][1],s[1][1])),SK_POCHE,SK_LINE);});
+  if(HB&&(g.cupper||[]).length&&g.ridge>eave+0.02)[[HB[0]-t,HB[0]],[HB[1],HB[1]+t]].forEach(([u0,u1])=>skRect(doc,TS(u0,g.ridge),TS(u1,eave),SK_POCHE,SK_LINE));
   [...(g.roof||[]),...(g.eaves||[])].forEach(P=>{const s=skCutY0(P);if(!s)return;
     const pts=[TS(s[0][0],s[0][1]),TS(s[1][0],s[1][1]),TS(s[1][0],s[1][1]+rt),TS(s[0][0],s[0][1]+rt)];
     doc.setFillColor(...SK_POCHE);skPoly(doc,pts,'F');doc.setDrawColor(...SK_LINE);doc.setLineWidth(0.45);skPoly(doc,pts,'S');});
-  (g.zones||[]).forEach(zn=>{const p=TS((I[0]+I[1])/2,(zn.z0+zn.z1)/2);skText(doc,zn.name,p[0],p[1]+0.8,{align:'center'},4.6,'Regular',SK_FAINT);});
+  (g.zones||[]).forEach(zn=>{const p=TS(IH?(I[0]+IH[0])/2:(I[0]+I[1])/2,(zn.z0+zn.z1)/2);skText(doc,zn.name,p[0],p[1]+0.8,{align:'center'},4.6,'Regular',SK_FAINT);});
+  if(HB){const p=TS((HB[0]+HB[1])/2,gz+0.4);skText(doc,'courtyard',p[0],p[1],{align:'center'},4.6,'Regular',SK_FAINT);}
   const lv=[[gz,'±0.00']];if(g.elevated)lv.push([base,null]);(g.slabs||[]).filter(s=>s.z>base+0.01).forEach(s=>lv.push([s.z,null]));lv.push([eave,null]);
   if((g.ridge||0)>eave+0.05)lv.push([g.ridge,null]);
   const seen=new Set();lv.forEach(([zz,lab])=>{const k=zz.toFixed(2);if(seen.has(k))return;seen.add(k);const p=TS(L.X1,zz);
@@ -14811,6 +14824,10 @@ function dxPlan(W,b,ox,oy){
     let cur=0;iv.map(v=>[Math.max(0,Math.min(v[0],v[1])),Math.min(L,Math.max(v[0],v[1]))]).sort((p,q)=>p[0]-q[0]).forEach(([s,e])=>{if(s>cur+1e-4)W.line('VF_WALL',T(P(cur)),T(P(s)));cur=Math.max(cur,e);});
     if(L>cur+1e-4)W.line('VF_WALL',T(P(cur)),T(P(L)));};
   const par=(a,bb,p)=>{const L=Math.hypot(bb[0]-a[0],bb[1]-a[1]),d=[(bb[0]-a[0])/L,(bb[1]-a[1])/L];return {s:(p[0]-a[0])*d[0]+(p[1]-a[1])*d[1],off:Math.abs((p[0]-a[0])*d[1]-(p[1]-a[1])*d[0]),L,d};};
+  const pairs=[[O,I]];if(g.hole)pairs.push([g.hole,g.ihole||[]]);   /* v463: the courtyard ring too */
+  const sgn=P=>P.reduce((s2,p,i)=>{const q=P[(i+1)%P.length];return s2+p[0]*q[1]-q[0]*p[1];},0);
+  pairs.forEach(([O,I])=>{
+  if(I.length>2&&Math.sign(sgn(I))!==Math.sign(sgn(O)))I=I.slice().reverse();   /* same turning sense, so the edges pair up */
   let ok=O.length>2&&I.length>2;const used=new Set();
   if(ok)O.forEach((a,i)=>{
     const bb=O[(i+1)%O.length],L=Math.hypot(bb[0]-a[0],bb[1]-a[1]),d=[(bb[0]-a[0])/L,(bb[1]-a[1])/L],mid=[(a[0]+bb[0])/2,(a[1]+bb[1])/2];
@@ -14825,6 +14842,8 @@ function dxPlan(W,b,ox,oy){
     sub(a,bb,ivO);sub(c,e,ivI);
   });
   if(!ok){W.poly('VF_WALL',O.map(T),true);if(I.length)W.poly('VF_WALL',I.map(T),true);}
+  });
+  if(g.hole){const hb=skBox(g.hole);W.text('VF_TEXT','courtyard',T([(hb[0]+hb[1])/2,(hb[2]+hb[3])/2]),0.18,'c');}
   aps.forEach(a=>{
     const n=a.n||[0,0],q0=a.q[0],q1=a.q[1],at=(q,fr)=>[q[0]-n[0]*t*fr,q[1]-n[1]*t*fr];
     W.line('VF_WALL',T(at(q0,0)),T(at(q0,1)));W.line('VF_WALL',T(at(q1,0)),T(at(q1,1)));
@@ -14848,7 +14867,7 @@ function dxPlanAnno(W,b,E,ox,oy,aps){
   const t=g.t||0.3,z=skLowestLiving(g);
   const cut=aps.length?((Math.min(...aps.map(a=>a.q[0][2]))+Math.max(...aps.map(a=>a.q[2][2])))/2-(z?z.z0:0)):1.2;
   W.text('VF_TEXT',b.name+' - plan'+(g.storeys>1?' (x '+g.storeys+' storeys)':''),T([E.X0,B[2]-1.05]),0.3);
-  W.text('VF_TEXT',(O[1]-O[0]).toFixed(2)+' x '+(O[3]-O[2]).toFixed(2)+' m outside - walls '+(t*100).toFixed(0)+' cm - cut +'+cut.toFixed(2)+' m above floor',T([E.X0,B[2]-1.4]),0.16);
+  W.text('VF_TEXT',(O[1]-O[0]).toFixed(2)+' x '+(O[3]-O[2]).toFixed(2)+' m outside'+(g.court?' - courtyard '+g.court[0]+' x '+g.court[1]+' m':'')+' - walls '+(t*100).toFixed(0)+' cm - cut +'+cut.toFixed(2)+' m above floor',T([E.X0,B[2]-1.4]),0.16);
 }
 /* ===== section A-A along y = 0, looking north, same x axis as the plan ===== */
 function dxSection(W,b,E,ox,oy){
@@ -14857,10 +14876,11 @@ function dxSection(W,b,E,ox,oy){
   [...(g.roof||[]),...(g.eaves||[])].filter(P=>P.every(v=>v[1]>=-1e-6)).forEach(P=>W.poly('VF_BEYOND',P.map(v=>T(v[0],v[2])),true));
   W.line('VF_GROUND',T(E.X0,gz),T(E.X1,gz));
   if(g.elevated)[...new Set((g.posts||[]).map(p=>+p[0].toFixed(2)))].forEach(u=>W.line('VF_CUT',T(u,gz),T(u,base-0.05)));
-  (g.slabs||[]).forEach(s=>W.rect('VF_CUT',T(I[0],s.z),T(I[1],s.z-(s.t||0.15))));
+  const IH=g.hole?skBox(g.ihole||g.hole):null,HB=g.hole?skBox(g.hole):null,spans=IH?[[I[0],IH[0]],[IH[1],I[1]]]:[[I[0],I[1]]];
+  (g.slabs||[]).forEach(s=>spans.forEach(([u0,u1])=>W.rect('VF_CUT',T(u0,s.z),T(u1,s.z-(s.t||0.15)))));
   const wallBot=g.elevated?base-((g.slabs||[]).find(s=>Math.abs(s.z-base)<0.01)||{t:0.05}).t:gz;
-  [['W',xw,xw+t],['E',xe-t,xe]].forEach(([c,u0,u1])=>{
-    const ops=(g.ap||[]).filter(a=>a.c===c&&Math.min(a.q[0][1],a.q[1][1])<=0&&Math.max(a.q[0][1],a.q[1][1])>=0).map(a=>({z0:a.q[0][2],z1:a.q[2][2],type:a.type})).sort((p,q)=>p.z0-q.z0);
+  [['W',xw,xw+t,false],['E',xe-t,xe,false]].concat(HB?[['E',HB[0]-t,HB[0],true],['W',HB[1],HB[1]+t,true]]:[]).forEach(([c,u0,u1,ct])=>{
+    const ops=(g.ap||[]).filter(a=>a.c===c&&!!a.court===ct&&Math.min(a.q[0][1],a.q[1][1])<=0&&Math.max(a.q[0][1],a.q[1][1])>=0).map(a=>({z0:a.q[0][2],z1:a.q[2][2],type:a.type})).sort((p,q)=>p.z0-q.z0);
     let zc=wallBot;const pieces=[];ops.forEach(o=>{if(o.z0>zc)pieces.push([zc,o.z0]);zc=Math.max(zc,o.z1);});if(eave>zc)pieces.push([zc,eave]);
     pieces.forEach(([za,zb])=>W.rect('VF_CUT',T(u0,za),T(u1,zb)));
     ops.forEach(o=>{if(o.type==='opening_open')return;const um=(u0+u1)/2;
@@ -14869,9 +14889,11 @@ function dxSection(W,b,E,ox,oy){
   });
   (g.upper||[]).forEach(P=>{const s=skCutY0(P);if(!s||Math.abs(s[0][0]-s[1][0])>0.05)return;const u=(s[0][0]+s[1][0])/2,ua=u>0?u-t:u;
     W.rect('VF_CUT',T(ua,Math.min(s[0][1],s[1][1])),T(ua+t,Math.max(s[0][1],s[1][1])));});
+  if(HB&&(g.cupper||[]).length&&g.ridge>eave+0.02)[[HB[0]-t,HB[0]],[HB[1],HB[1]+t]].forEach(([a,b2])=>W.rect('VF_CUT',T(a,eave),T(b2,g.ridge)));
   [...(g.roof||[]),...(g.eaves||[])].forEach(P=>{const s=skCutY0(P);if(!s)return;
     W.poly('VF_CUT',[T(s[0][0],s[0][1]),T(s[1][0],s[1][1]),T(s[1][0],s[1][1]+rt),T(s[0][0],s[0][1]+rt)],true);});
-  (g.zones||[]).forEach(zn=>W.text('VF_TEXT',zn.name,T((I[0]+I[1])/2,(zn.z0+zn.z1)/2-0.06),0.14,'c'));
+  (g.zones||[]).forEach(zn=>W.text('VF_TEXT',zn.name,T(IH?(I[0]+IH[0])/2:(I[0]+I[1])/2,(zn.z0+zn.z1)/2-0.06),0.14,'c'));
+  if(HB)W.text('VF_TEXT','courtyard',T((HB[0]+HB[1])/2,gz+0.3),0.14,'c');
   dxLevels(W,g,E,T,E.X1);
   W.text('VF_TEXT',skWallLabel('W',g.north),T(E.X0,gz-0.6),0.16);W.text('VF_TEXT',skWallLabel('E',g.north),T(E.X1,gz-0.6),0.16,'r');
   const ht=Math.max(g.ridge||0,eave)-gz;
@@ -14903,13 +14925,14 @@ function dxElevation(W,b,E,d,ox,oy){
     let nh=[n[0],n[1]];if(nh[0]*(m[0]-c[0])+nh[1]*(m[1]-c[1])<0)nh=[-nh[0],-nh[1]];
     if(nh[0]*V.v[0]+nh[1]*V.v[1]>0.3)W.poly('VF_ELEV',P.map(P3),true);});
   /* roof faces: facing this side -> outline of the top face; edge-on (flat roof, gable seen from its end) -> the roof band */
-  [...(g.roof||[]),...(g.eaves||[])].forEach(P=>{let n=dxNormal(P);if(n[2]<0)n=n.map(v=>-v);const dot=n[0]*V.v[0]+n[1]*V.v[1];
+  if(g.hole&&(g.roof||[]).length){const zt=g.roof[0][0][2];W.rect('VF_ELEV',T(Math.min(...ou),zt),T(Math.max(...ou),zt+rt));}   /* courtyard: flat-topped block, one roof band */
+  [...(g.hole?[]:(g.roof||[])),...(g.eaves||[])].forEach(P=>{let n=dxNormal(P);if(n[2]<0)n=n.map(v=>-v);const dot=n[0]*V.v[0]+n[1]*V.v[1];
     if(dot>0.05)W.poly('VF_ELEV',P.map(v=>T(V.u(v),v[2]+rt)),true);
     else if(dot>-0.05){const pts=P.map(v=>[V.u(v),v[2]]),ax=Math.abs(Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])))>1e-3?0:1;
       pts.sort((p,q)=>p[ax]-q[ax]||p[1-ax]-q[1-ax]);const A=pts[0],Bp=pts[pts.length-1];
       W.poly('VF_ELEV',[T(A[0],A[1]),T(Bp[0],Bp[1]),T(Bp[0],Bp[1]+rt),T(A[0],A[1]+rt)],true);}});
   /* windows of this facade, all storeys */
-  (g.ap||[]).filter(a=>a.c===d).forEach(a=>{const Q=a.q.map(P3);W.poly('VF_ELEV_OPENING',Q,true);
+  (g.ap||[]).filter(a=>a.c===d&&!a.court).forEach(a=>{const Q=a.q.map(P3);W.poly('VF_ELEV_OPENING',Q,true);
     if(a.type==='opening_w'){const us=Q.map(p=>p[0]),zs=Q.map(p=>p[1]),k=0.05;W.rect('VF_ELEV_OPENING',[Math.min(...us)+k,Math.min(...zs)+k],[Math.max(...us)-k,Math.max(...zs)-k]);}});
   dxLevels(W,g,E,T,ub+0.6);
   W.text('VF_TEXT',b.name+' - elevation '+skWallLabel(d,g.north),T(ua-0.6,gz-1.15),0.3);

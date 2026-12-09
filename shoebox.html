@@ -435,7 +435,13 @@ const SLIDERS={
   ovh_N:{label:'north',unit:'m',dec:2,step:0.05},ovh_E:{label:'east',unit:'m',dec:2,step:0.05},
   ovh_S:{label:'south',unit:'m',dec:2,step:0.05},ovh_W:{label:'west',unit:'m',dec:2,step:0.05},
   nb_gap:{label:'distance',unit:'m',dec:1,step:0.5},
+  court_w:{label:'width (E-W)',unit:'m',dec:1,step:0.5},court_d:{label:'depth (N-S)',unit:'m',dec:1,step:0.5},
+  wwr_C:{label:'window %',unit:'%',dec:0,step:1},
 };
+/* v13 courtyard: centred, open to the sky. Same rule as the server: at least COURT_MIN m, rooms of at least COURT_ROOM m (inside) all around */
+const COURT_MIN=1.0,COURT_ROOM=2.0;
+function courtEff(p){const t=+p.wall_thick||0,f=(v,dim)=>Math.min(+v||0,dim-2*(2*t+COURT_ROOM));
+  const w=f(p.court_w,p.width),d=f(p.court_d,p.depth);return (w>=COURT_MIN&&d>=COURT_MIN)?{w:+w.toFixed(2),d:+d.toFixed(2)}:null;}
 /* ---- strategies from findSTRATEGIES (v12) ----------------------------------------------------
    The shoebox only shows them when it is opened from findSTRATEGIES on the website (postMessage
    {type:'vf-strategies',items:[{key,cat,pct,icon}]} or ?strat=key:pct,key:pct). Standalone: greyed.
@@ -487,8 +493,8 @@ const STRAT_TIPS={
   ventilated_roof_convection:{t:[['roof space (buffer height)','↑'],['attic type','sealed_ventilated']],s:['givoni94']},
   stack_effect:{t:[['storey height','↑'],['roof opening','↑'],['storeys','↑']],s:['givoni94','santa']},
   solar_chimney_stack_effect:{t:[['solar chimney','–',NA],['roof opening','↑ (closest stand-in)']],s:['santa']},
-  atrium_stack_effect:{t:[['atrium','–',NA+' (no courts)'],['roof opening','↑']],s:['santa']},
-  courtyard_stack_effect:{t:[['courtyard','–',NA+' (no courts)'],['neighbours','clustered (closest stand-in)']],s:['givoni94']},
+  atrium_stack_effect:{t:[['atrium (covered)','–',NA],['courtyard','↑ (open stand-in)'],['roof opening','↑']],s:['santa']},
+  courtyard_stack_effect:{t:[['courtyard size','↑'],['courtyard windows','opening_w or opening_open'],['storeys','↑ (deeper, shadier court)']],s:['givoni94']},
   thermal_emissive_roof:{t:[['night-sky radiation','–',NA+' (emissivity fixed)'],['roof thickness','↓ (cools faster at night)']],s:['givoni94']},
   water_features_evaporation:{t:[['evaporative cooling','–',NA]],s:['givoni94']},
   vegetative_evaporation:{t:[['plants, green roof','–',NA]],s:['givoni94','akbari']},
@@ -532,9 +538,9 @@ function setStrats(items){
 function shoeboxSummary(){
   const one=sv=>{const out={name:sv.name,color:sv.color,station:sv.stationLabel||sv.station,img:sv.img||null,geo:sv.geo||null,
       params:{width:sv.p.width,depth:sv.p.depth,storeys:sv.p.storeys,storey_h:sv.p.storey_h,roof:sv.p.roof,wall:sv.p.wall_mat+' '+sv.p.wall_thick+' m',
-        wwr:[sv.p.wwr_N,sv.p.wwr_E,sv.p.wwr_S,sv.p.wwr_W],shutters:sv.p.shutters,context:sv.p.context,nb_gap:sv.p.context==='exposed'?null:sv.p.nb_gap},scn:{}};
+        wwr:[sv.p.wwr_N,sv.p.wwr_E,sv.p.wwr_S,sv.p.wwr_W],shutters:sv.p.shutters,context:sv.p.context,nb_gap:sv.p.context==='exposed'?null:sv.p.nb_gap,court:courtEff(sv.p)},scn:{}};
     SCN.forEach(s=>{const r=sv.results&&sv.results[s];const z=r&&r.zones&&r.zones[r.zones.length-1];
-      out.scn[s]=z?{tcp:z.tcp_s,hsp:z.hsp_s,csp:z.csp_s,top_peak:z.t_op_peak_warm,top_mean:z.t_op_mean_warm}:null;});
+      out.scn[s]=z?{tcp:z.tcp,hsp:z.hsp,csp:z.csp,top_peak:z.t_op_peak,top_mean:z.t_op_mean}:null;   /* whole year (handout shows yearly values) */});
     return out;};
   return (S.saved||[]).map(one);   /* the website lets you choose max 6 */
 }
@@ -576,6 +582,10 @@ function buildPanel(){
       `<div class="note" id="roofNote"></div>`+
       `<div class="seg" id="elevSeg"><button data-v="0">on the ground</button><button data-v="1">elevated ${c.fixed.elevated_h} m</button></div>`+
       `<div class="note">Storeys: + storey / − storey in the viewport (one living zone per storey, living_01 at the bottom). Walls 1-4 keep their number when you turn the house with the north angle; the label shows where each wall faces. Eave height = storeys x storey height. Buffer height = roof space above the eave (gable, hipped, shed: ridge minus eave, ridge along the long axis); flat roof with a buffer = flat-topped roof space. Roof space: open_to_roof = no ceiling (air boundary), closed_used = interior slab, sealed_ventilated = interior slab + ${c.fixed.attic_vent_ach} ACH; auto = closed_used. Elevated: the house sits ${c.fixed.elevated_h} m above the ground on posts, timber floor with outside air below, leakier floor (${c.fixed.infil_floor_elevated} m³/s m²), neighbours stay on the ground.</div>`)+
+    card('courtyard',
+      sliderRow('court_w')+sliderRow('court_d')+`<div class="note" id="courtNote"></div>`+
+      `<div class="facade"><div class="row"><label>courtyard walls</label><select id="open_C" data-open="C">${openOpts}</select></div>${sliderRow('wwr_C')}</div>`+
+      `<div class="note">A courtyard in the middle of the house, open to the sky (0 = none). Its walls are outside walls with their own opening type and window %, one window per courtyard wall and storey. The house has to be big enough: rooms of at least ${COURT_ROOM} m (inside) all around, courtyard at least ${COURT_MIN} m; a larger value is cut back. With a gable, hipped or shed roof the roof space is simulated as a flat-topped block of equal volume around the courtyard (as in the corpus).</div>`)+
     card('walls',
       `<select id="wall_mat">${optsOf(c.wall_mats)}</select>`+`<div id="wallT">${sliderRow('wall_thick')}</div>`+
       `<div class="readout" id="wallRO1"><span>k <b id="kWall"></b> W/mK</span><span>density <b id="rWall"></b> kg/m³</span><span>cp <b id="cpWall"></b> J/kgK</span></div>
@@ -624,7 +634,7 @@ function buildPanel(){
   document.querySelectorAll('#params input[type=range]').forEach(el=>el.addEventListener('input',()=>{
     S.p[el.dataset.k]=parseFloat(el.value);
     if(el.dataset.k==='nb_gap'&&S.p.context==='exposed'){S.p.context='clustered';setSeg('ctxSeg','clustered');}
-    refreshSliderLabel(el.dataset.k);refreshRoofRows();refreshNb();
+    refreshSliderLabel(el.dataset.k);refreshRoofRows();refreshNb();refreshCourt();
     onParamsChanged();
   }));
   $('station').addEventListener('change',e=>{S.station=e.target.value;S.pinNote=null;onParamsChanged(false);drawLink();styleStations();updateStationLine();});
@@ -645,6 +655,9 @@ function buildPanel(){
 }
 /* neighbour distance: faded when exposed (still draggable: dragging it turns neighbours on) */
 function refreshNb(){const r=document.getElementById('row_nb_gap');if(r)r.style.opacity=S.p.context==='exposed'?'.45':'';}
+function refreshCourt(){const n=$('courtNote');if(!n)return;const c=courtEff(S.p),asked=(+S.p.court_w>0||+S.p.court_d>0);
+  n.innerHTML=c?`courtyard ${c.w} x ${c.d} m = ${(c.w*c.d).toFixed(1)} m²`+((c.w<+S.p.court_w-1e-6||c.d<+S.p.court_d-1e-6)?' <b>(cut back to fit the house)</b>':''):(asked?'<b>no courtyard</b>: too small or the house is too small (make the house wider / deeper)':'no courtyard');
+  ['wwr_C','open_C'].forEach(k=>{const el=k==='open_C'?$('open_C'):$('row_wwr_C');if(el)el.closest('.facade').style.opacity=c?'':'.45';});}
 /* write S.p into every input */
 function syncInputs(){
   Object.keys(SLIDERS).forEach(k=>{const el=$('in_'+k);if(el){el.value=S.p[k];refreshSliderLabel(k);}});
@@ -652,8 +665,8 @@ function syncInputs(){
   $('roof_form').value=S.p.roof==='attic'?'gable':S.p.roof;$('attic_type').value=S.p.attic_type;
   setSeg('shutSeg',S.p.shutters?'1':'0');setSeg('elevSeg',S.p.elevated?'1':'0');setSeg('ctxSeg',S.p.context);
   setSeg('terSeg',S.p.terrain);setSeg('glazSeg',S.p.glazing);setSeg('infSeg',S.p.infiltration);
-  FACADES.forEach(([d])=>{$('open_'+d).value=S.p['open_'+d];});
-  refreshRoofRows();refreshNb();
+  FACADES.forEach(([d])=>{$('open_'+d).value=S.p['open_'+d];});if($('open_C'))$('open_C').value=S.p.open_C||'opening_w';
+  refreshRoofRows();refreshNb();refreshCourt();
 }
 function matchBaseline(){
   S.p=Object.assign({},S.cfg.baseline);
@@ -710,7 +723,7 @@ function refreshOpenVals(){
 }
 const DIFF_GROUPS=[['geometry',['width','depth','storeys','storey_h','north_angle','roof','buffer_h','attic_type','elevated']],['walls',['wall_mat','wall_thick']],['roof',['roof_mat','roof_thick','roof_open']],
   ['slabs',['int_slab','int_slab_t','ground_slab','ground_slab_t','exposed_floor','exposed_floor_t']],
-  ['windows',['glazing','shutters','infiltration','wwr_N','wwr_E','wwr_S','wwr_W']],['openings',['open_N','open_E','open_S','open_W']],['shading',['ovh_N','ovh_E','ovh_S','ovh_W']],['context',['context','nb_gap','terrain']]];
+  ['windows',['glazing','shutters','infiltration','wwr_N','wwr_E','wwr_S','wwr_W']],['openings',['open_N','open_E','open_S','open_W']],['shading',['ovh_N','ovh_E','ovh_S','ovh_W']],['context',['context','nb_gap','terrain']],['courtyard',['court_w','court_d','wwr_C','open_C']]];
 function diffGroups(){
   const b=S.cfg.baseline;
   return DIFF_GROUPS.filter(([n,ks])=>ks.some(k=>S.p[k]!==b[k])).map(x=>x[0]);
@@ -1158,6 +1171,8 @@ function roulette(){
   p.wall_thick=rnd('wall_thick',0.1,0.8);
   p.glazing=pick(c.glazings.filter(g=>g.id!=='open')).id;
   p.wall_mat=pick(c.wall_mats.filter(m=>m.k!=null)).id;p.roof_mat=pick(c.roof_mats.filter(m=>m.k!=null)).id;
+  p.court_w=p.court_d=0;
+  if(R()<0.15){p.width=rnd('width',12,20);p.depth=rnd('depth',12,20);p.court_w=+(3+R()*5).toFixed(1);p.court_d=+(3+R()*5).toFixed(1);p.open_C=pick(OPEN_IDS);p.wwr_C=Math.round(10+R()*50);}
   FACADES.forEach(([d])=>{
     p['open_'+d]=pick(OPEN_IDS);
     p['wwr_'+d]=rnd('wwr_'+d,0,60);
@@ -1288,13 +1303,27 @@ function geoQueryFor(p,stationId){
 function compactGeo(g,p){
   const m=v=>[+v[0].toFixed(3),+(-v[2]).toFixed(3),+v[1].toFixed(3)],r3=v=>v.map(x=>+(+x).toFixed(3));
   const b=g.building||{};
-  return {poly:b.polygon_2d,inner:b.inner_polygon_2d,t:b.wall_thick_m,base:b.base_z,ground:b.ground_z,eave:b.eave_height,ridge:b.ridge_height,
+  const out={poly:b.polygon_2d,inner:b.inner_polygon_2d,t:b.wall_thick_m,base:b.base_z,ground:b.ground_z,eave:b.eave_height,ridge:b.ridge_height,
     roof_form:b.roof_form_simulated||b.roof_form,elevated:(b.elevated_h||0)>0,roof_t:p.roof_thick,
     zones:(g.zones||[]).map(z=>({name:z.name,kind:z.kind,z0:z.z0,z1:z.z1})),slabs:g.slabs||[],
-    ap:(g.apertures||[]).map(a=>({c:a.cardinal,type:a.type,zone:a.zone,n:a.normal,q:[a.p0,a.p1,a.p2,a.p3].map(r3)})),
+    ap:(g.apertures||[]).map(a=>({c:a.cardinal,type:a.type,zone:a.zone,n:a.normal,court:!!a.courtyard,q:[a.p0,a.p1,a.p2,a.p3].map(r3)})),
     roof:(g.roof_surfaces||[]).map(P=>P.map(m)),eaves:(g.eaves||[]).map(P=>P.map(m)),upper:(g.upper_walls||[]).map(P=>P.map(m)),
     rop:g.roof_opening?g.roof_opening.map(r3):null,posts:g.posts||[],storeys:p.storeys,north:+p.north_angle||0,top:g.top_living,
     context:p.context,nb_gap:p.context==='exposed'?null:p.nb_gap};
+  /* v13 courtyard: hole of the outline (outer face of the courtyard walls) and the inner face; the roof space is a
+     flat-topped block around the court (as simulated): 4 roof strips at its top, outer walls up to it (court walls: cupper) */
+  const H=(b.holes_2d||[])[0];
+  if(H){
+    out.hole=H;out.ihole=(b.inner_holes_2d||[])[0]||null;
+    const O=out.poly,ox=O.map(q=>q[0]),oy=O.map(q=>q[1]),x0=Math.min(...ox),x1=Math.max(...ox),y0=Math.min(...oy),y1=Math.max(...oy);
+    const hx=H.map(q=>q[0]),hy=H.map(q=>q[1]),c0=Math.min(...hx),c1=Math.max(...hx),d0=Math.min(...hy),d1=Math.max(...hy);
+    const eave=out.eave,zt=Math.max(eave,...out.zones.map(z=>z.z1)),R=(a,b,c,d,z)=>[[a,b,z],[c,b,z],[c,d,z],[a,d,z]];
+    out.roof=[R(x0,y0,x1,d0,zt),R(x0,d1,x1,y1,zt),R(x0,d0,c0,d1,zt),R(c1,d0,x1,d1,zt)];
+    const wall=(ring,cw)=>ring.map((a,i)=>{const b2=ring[(i+1)%ring.length];return [[a[0],a[1],eave],[b2[0],b2[1],eave],[b2[0],b2[1],zt],[a[0],a[1],zt]];});
+    out.upper=zt>eave+0.02?wall(O):[];out.cupper=zt>eave+0.02?wall(H):[];
+    out.ridge=zt;out.roof_form=(out.roof_form||'flat')+(zt>eave+0.02?' block':'');out.court=[+(c1-c0).toFixed(2),+(d1-d0).toFixed(2)];
+  }
+  return out;
 }
 function geoQuery(){
   const st=S.cfg.stations.find(x=>x.id===S.station);
@@ -1339,6 +1368,19 @@ function rbox(g,len,thick,h,cx,cy,cz,ang,color,opacity,edges){
   return m;
 }
 const t2m=v=>[v[0],-v[2],v[1]];   /* three [x, z, -y] -> model [x, y, z] */
+/* v13: plan polygon with holes (courtyard) -> slab / floor, model coordinates [x, y] */
+function shapeOf(outer,holes){const sh=new THREE.Shape(outer.map(q=>new THREE.Vector2(q[0],q[1])));(holes||[]).forEach(h=>sh.holes.push(new THREE.Path(h.map(q=>new THREE.Vector2(q[0],q[1])))));return sh;}
+function ringSlab(g,outer,holes,z0,t,color,opacity,edges){
+  const geo=new THREE.ExtrudeGeometry(shapeOf(outer,holes),{depth:Math.max(t,0.01),bevelEnabled:false});geo.rotateX(-Math.PI/2);geo.translate(0,z0,0);
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:color,transparent:opacity<1,opacity:opacity,depthWrite:opacity>=1}));g.add(m);
+  if(edges)g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),new THREE.LineBasicMaterial({color:new THREE.Color(cssVar('--ink')),transparent:true,opacity:edges})));
+  return m;
+}
+/* walls along a ring (outer face on the ring, thickness to the right of travel = into the house for the CCW outline and the CW courtyard) */
+function ringWalls(g,ring,t,z0,z1,color){
+  for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.05||z1-z0<0.01)continue;
+    const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,nx=dy,ny=-dx;rbox(g,L,t,z1-z0,(a[0]+b[0])/2-nx*t/2,(a[1]+b[1])/2-ny*t/2,(z0+z1)/2,Math.atan2(dy,dx),color,0.45,0.5);}
+}
 function rebuildBuilding(){
   if(!V.ok)return;
   ensureGeo();
@@ -1349,12 +1391,9 @@ function rebuildBuilding(){
   const g=new THREE.Group();
   const wc=matCol(p.wall_mat,false),rc=matCol(p.roof_mat,true);V.apMeshes=[];V.vlab=null;V.arrows=null;
   const xs=poly.map(q=>q[0]),ys=poly.map(q=>q[1]),w=Math.max(...xs)-Math.min(...xs),d=Math.max(...ys)-Math.min(...ys);
-  /* walls (outer face = footprint, thickness inward), lowest floor to eave */
-  for(let i=0;i<poly.length;i++){
-    const a=poly[i],b=poly[(i+1)%poly.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.05)continue;
-    const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,nx=dy,ny=-dx;      /* outward normal (CCW ring) */
-    rbox(g,L,t,eH-bz,(a[0]+b[0])/2-nx*t/2,(a[1]+b[1])/2-ny*t/2,(bz+eH)/2,Math.atan2(dy,dx),wc,0.45,0.5);
-  }
+  /* walls (outer face = footprint, thickness inward), lowest floor to eave; v13: also the courtyard walls */
+  const holes=B.holes_2d||[],court=holes.length>0;
+  ringWalls(g,poly,t,bz,eH,wc);holes.forEach(h=>ringWalls(g,h,t,bz,eH,wc));
   /* windows as simulated: one plane per aperture on the outer wall face (pushed 1.5 cm out so it does not flicker) */
   (G.apertures||[]).forEach(ap=>{
     const n=ap.normal||[0,0],o=0.015;
@@ -1368,7 +1407,10 @@ function rebuildBuilding(){
   /* slabs */
   const inner=B.inner_polygon_2d||poly,ixs=inner.map(q=>q[0]),iys=inner.map(q=>q[1]);
   const iw=Math.max(...ixs)-Math.min(...ixs),id=Math.max(...iys)-Math.min(...iys);
+  const iholes=B.inner_holes_2d&&B.inner_holes_2d.length?B.inner_holes_2d:holes;
   (G.slabs||[]).forEach(sl=>{
+    if(court){if(sl.kind==='interior')ringSlab(g,inner,iholes,sl.z-sl.t,sl.t,'#b4b4b4',0.45,0.4);
+      else ringSlab(g,poly,holes,sl.z-sl.t,sl.t,sl.kind==='exposed_floor'?'#9a9a9a':'#7a7a7a',0.8,0.5);return;}
     if(sl.kind==='interior')mbox(g,iw,id,sl.t,0,0,sl.z-sl.t/2,'#b4b4b4',0.45,0.4);
     else mbox(g,w,d,sl.t,0,0,sl.z-sl.t/2,sl.kind==='exposed_floor'?'#9a9a9a':'#7a7a7a',0.8,0.5);
   });
@@ -1379,12 +1421,19 @@ function rebuildBuilding(){
     g.add(new THREE.LineSegments(pg,new THREE.LineBasicMaterial({color:new THREE.Color(cssVar('--ink-soft')||'#555')})));
   }
   /* v11: wall parts above the eave (gable triangles, the high wall of a shed, a flat-topped roof space) */
-  if(G.upper_walls&&G.upper_walls.length)polyMesh(g,G.upper_walls.map(P=>P.map(t2m)),wc,0.45,0.5);
-  /* roof: real shape from the model code; flat roof = slab at the eave */
   let top=B.ridge_height||eH;
   const ro=S.roofSolid?1:0.2;
+  if(court){
+    /* v13 courtyard: the roof space is simulated as a flat-topped block of equal volume around the court, drawn so */
+    const zt=Math.max(eH,...(G.zones||[]).map(z=>z.z1)),rt=p.roof_thick||0.15;
+    if(zt>eH+0.02){ringWalls(g,poly,t,eH,zt,wc);holes.forEach(h=>ringWalls(g,h,t,eH,zt,wc));}
+    ringSlab(g,poly,holes,zt,rt,rc,ro,0.55);top=zt+rt;
+  }else{
+  if(G.upper_walls&&G.upper_walls.length)polyMesh(g,G.upper_walls.map(P=>P.map(t2m)),wc,0.45,0.5);
+  /* roof: real shape from the model code; flat roof = slab at the eave */
   if(G.roof_surfaces&&G.roof_surfaces.length){polyMesh(g,G.roof_surfaces.map(P=>P.map(t2m)),rc,ro,0.55);}
   else{const rt=p.roof_thick||0.15;mbox(g,w,d,rt,0,0,eH+rt/2,rc,S.roofSolid?1:0.2,0.5);top=eH+rt;}
+  }
   if(G.roof_opening)polyMesh(g,[G.roof_opening],'#1a1a1a',0.85,0.9);
   /* eaves (the shades of the model) */
   (G.eaves||[]).forEach(P=>polyMesh(g,[P.map(t2m)],cssVar('--slate')||'#33424E',0.9,0.6));
@@ -1398,11 +1447,12 @@ function rebuildBuilding(){
   const liv=(G.zones||[]).filter(z=>z.kind==='living');
   const zi=S.zone==null?liv.length-1:Math.min(S.zone,liv.length-1);
   liv.forEach((z,i)=>{
-    const fg=new THREE.PlaneGeometry(Math.max(iw-0.02,0.1),Math.max(id-0.02,0.1));fg.rotateX(-Math.PI/2);
+    const fg=court?new THREE.ShapeGeometry(shapeOf(inner,iholes)):new THREE.PlaneGeometry(Math.max(iw-0.02,0.1),Math.max(id-0.02,0.1));fg.rotateX(-Math.PI/2);
     const fm=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0xbbbbbb,transparent:i!==zi,opacity:i===zi?1:0.25}));
     fm.position.set(0,z.z0+0.03,0);g.add(fm);if(i===zi){V.floor=fm;V.selZone=z;}
   });
-  (G.zones||[]).forEach(z=>{const sp=textSprite(z.name.replace('living_','L').replace('attic_','A'));sp.position.set(0,(z.z0+z.z1)/2,0);sp.scale.set(0.8,0.8,1);g.add(sp);});
+  const labX=court?(Math.min(...ixs)+Math.min(...holes[0].map(q=>q[0])))/2:0;   /* courtyard: zone labels in the west wing */
+  (G.zones||[]).forEach(z=>{const sp=textSprite(z.name.replace('living_','L').replace('attic_','A'));sp.position.set(labX,(z.z0+z.z1)/2,0);sp.scale.set(0.8,0.8,1);g.add(sp);});
   g.rotation.y=-p.north_angle*Math.PI/180;
   V.bld.add(g);V.g=g;V.G=G;
   /* ground ring and north marker stay fixed to the compass */
