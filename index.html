@@ -2555,7 +2555,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v464 alpha</span>
+    <span class="vf-version">v468 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2570,7 +2570,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v464 alpha</span>
+    <span class="vf-version">v468 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -5515,6 +5515,7 @@ function wireChartHoverTips(container){
   if(!container)return;
   const tip=document.getElementById('chartTip');
   container.querySelectorAll('[data-tip]').forEach(el=>{
+    el.setAttribute('data-tip-own','1');   /* v467: has its own tooltip, the global findSTRATEGIES tip stays away */
     el.addEventListener('mouseenter',()=>{tip.textContent=el.getAttribute('data-tip');tip.style.display='block';});
     el.addEventListener('mousemove',e=>{tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';});
     el.addEventListener('mouseleave',()=>{tip.style.display='none';});
@@ -8898,7 +8899,7 @@ function rdWireSvg(root,slot){
     b.addEventListener('click',e=>{e.stopPropagation();toggle(b.dataset.axis,true);});
   });
   const show=(e,t)=>{tip.textContent=t;tip.style.display='block';const r=wrap.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x>r.width-250)x=r.width-250;tip.style.left=x+'px';tip.style.top=y+'px';};
-  wrap.querySelectorAll('[data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>show(e,el.getAttribute('data-tip')));el.addEventListener('mouseleave',()=>{tip.style.display='none';});});
+  wrap.querySelectorAll('[data-tip]').forEach(el=>{el.setAttribute('data-tip-own','1');el.addEventListener('mousemove',e=>show(e,el.getAttribute('data-tip')));el.addEventListener('mouseleave',()=>{tip.style.display='none';});});
 }
 function rdRerender(){
   Object.keys(RD_CASEBY).forEach(slot=>{
@@ -14177,7 +14178,8 @@ function initFsTip(){
     t.style.left=x+'px';t.style.top=y+'px';
   };
   document.addEventListener('mouseover',e=>{
-    const el=e.target.closest?e.target.closest('[data-tip]'):null;
+    let el=e.target.closest?e.target.closest('[data-tip]'):null;
+    if(el&&el.hasAttribute('data-tip-own'))el=null;   /* v467: chart tooltips are shown by their own code (no double tip) */
     if(!el){cur=null;t.hidden=true;return;}
     if(el===cur){place(e);return;}
     cur=el;const p=String(el.getAttribute('data-tip')).split('|');
@@ -15086,7 +15088,7 @@ async function fsPinClimate(lat,lon){
         if(!best||ds<best.ds)best={x:p.x,st:p.st,ds:ds};
       });
     }
-    if(best){out.station=best.x.c.epw.replace(/_TMYx\.\d{4}-\d{4}\.epw/,'').replace(/_/g,' ');out.stElev=best.st.elev;return pick({c:best.x.c,d:best.ds},'EPW station '+out.station+', '+Math.round(best.ds)+' km from the pin, station elevation '+Math.round(best.st.elev)+' m, pin elevation '+Math.round(elev)+' m.',false);}
+    if(best){out.station=best.x.c.epw.replace(/_TMYx\.\d{4}-\d{4}\.epw/,'').replace(/_/g,' ');out.stElev=best.st.elev;out.stLat=best.st.lat;out.stLon=best.st.lon;return pick({c:best.x.c,d:best.ds},'EPW station '+out.station+', '+Math.round(best.ds)+' km from the pin, station elevation '+Math.round(best.st.elev)+' m, pin elevation '+Math.round(elev)+' m.',false);}
   }
   /* no usable EPW header: use the case study positions and their own elevations */
   if(elev!=null){
@@ -15186,7 +15188,18 @@ function fsDrawCircle(){
 function fsClearCircle(){if(FS.circle&&map){map.removeLayer(FS.circle);}FS.circle=null;}
 function fsRemovePin(){
   if(FS.pin&&map){FS.pin.closePopup();map.removeLayer(FS.pin);}
-  FS.pin=null;fsClearCircle();FS.anim=false;
+  FS.pin=null;fsClearCircle();fsClearStation();FS.anim=false;
+}
+/* v468: the EPW station the pin climate comes from: square marker + dotted line to the pin, as for a case study */
+function fsClearStation(){[FS.stM,FS.stL,FS.stH].forEach(l=>{if(l){try{l.remove();}catch(e){}}});FS.stM=FS.stL=FS.stH=null;}
+function fsDrawStation(ll,clim){
+  fsClearStation();if(!map||!clim||clim.stLat==null||clim.stLon==null)return;
+  const name='EPW station: '+clim.station+' (pin climate)',km=haversineKm(ll.lat,ll.lng,clim.stLat,clim.stLon);
+  const icon=L.divIcon({className:'station-marker-icon',html:'<div class="station-sq"></div>',iconSize:[10,10],iconAnchor:[5,5]});
+  FS.stM=L.marker([clim.stLat,clim.stLon],{icon,interactive:true,zIndexOffset:-100}).addTo(map).bindTooltip(name+(clim.stElev!=null?', '+Math.round(clim.stElev)+' m':''),{direction:'top'});
+  const col=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#ccc',pts=[[ll.lat,ll.lng],[clim.stLat,clim.stLon]],tip='EPW station link, '+km.toFixed(1)+' km';
+  FS.stH=L.polyline(pts,{color:'#000',weight:12,opacity:0,interactive:true}).addTo(map).bindTooltip(tip,{sticky:true});
+  FS.stL=L.polyline(pts,{color:col,weight:1,opacity:0.5,dashArray:'4 7'}).addTo(map).bindTooltip(tip,{sticky:true});
 }
 function fsBindPopup(){
   const pop=FS.pin.getPopup();
@@ -15212,7 +15225,7 @@ function fsPlacePin(ll){
     FS.pin=L.marker(ll,{draggable:true,icon:fsPinIcon(),zIndexOffset:900}).addTo(map);
     FS.pin.bindPopup(fsPopupHTML(ll),{className:'fs-pop',closeOnClick:false,autoClose:false,autoPan:true,autoPanPaddingTopLeft:[20,80],autoPanPaddingBottomRight:[20,20],maxWidth:320});
     FS.pin.on('popupopen',()=>setTimeout(fsBindPopup,0));
-    FS.pin.on('dragstart',()=>fsClearCircle());
+    FS.pin.on('dragstart',()=>{fsClearCircle();fsClearStation();});
     FS.pin.on('dragend',()=>{const p=FS.pin.getLatLng().wrap();FS.pin.setLatLng(p);FS.pin.setPopupContent(fsPopupHTML(p));FS.pin.openPopup();setTimeout(fsBindPopup,0);});
     /* flies in from offscreen */
     const p=map.latLngToContainerPoint(ll),sz=map.getSize();
@@ -15221,7 +15234,7 @@ function fsPlacePin(ll){
   }else{
     /* flies from where it hovered to the new spot */
     const a=map.latLngToContainerPoint(FS.pin.getLatLng()),b=map.latLngToContainerPoint(ll);
-    FS.pin.closePopup();fsClearCircle();fsResetUfo();
+    FS.pin.closePopup();fsClearCircle();fsClearStation();fsResetUfo();
     FS.pin.setLatLng(ll);FS.pin.setPopupContent(fsPopupHTML(ll));
     const d=Math.hypot(a.x-b.x,a.y-b.y);
     fsLand(fsFly(a.x-b.x,a.y-b.y,Math.max(450,Math.min(1100,d*1.1)),false));
@@ -15251,7 +15264,7 @@ async function fsStart(mode){
       /* v442: present / 2050 / 2080 are computed at once; the climate time maschine slider switches between them.
          Future = climate analogue: the case studies whose PRESENT Köppen zone is the pin's zone in that scenario
          (how people already build for that climate today). */
-      const clim=await fsPinClimate(ll.lat,ll.lng);
+      const clim=await fsPinClimate(ll.lat,ll.lng);fsDrawStation(ll,clim);
       const zones=clim.zones||[clim.zone,null,null];
       const near=CASES.filter(c=>c.hasCoord).map(c=>({c:c,d:haversineKm(ll.lat,ll.lng,c.lat,c.lon)})).filter(x=>x.d<=FS.radius).sort((a,b)=>a.d-b.d).map(x=>x.c);
       const k0=c=>c.koppen&&c.koppen[0];

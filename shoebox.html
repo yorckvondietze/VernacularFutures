@@ -50,7 +50,10 @@ button,select,input{font-family:inherit;}
 
 .row{display:grid;grid-template-columns:88px 1fr 66px;align-items:center;gap:8px;}
 .row label{font-size:11px;color:var(--ink-soft);}
-.row .val{font-size:11px;font-weight:600;text-align:right;color:var(--ink);}
+.row .val{font-size:11px;font-weight:600;text-align:right;color:var(--ink);cursor:text;border-bottom:1px dotted transparent;}
+.row .val:hover{border-bottom-color:var(--ink-faint);}
+.row .val-in{width:100%;box-sizing:border-box;font:600 11px var(--mono);text-align:right;padding:1px 3px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);}
+.row .val.over{font-style:italic;border-bottom:1px dashed var(--ink-soft);}
 input[type=range]{width:100%;cursor:pointer;margin:0;-webkit-appearance:none;appearance:none;background:transparent;height:16px;}
 input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line-strong);border-radius:0;}
 input[type=range]::-moz-range-track{height:4px;background:var(--line-strong);border-radius:0;}
@@ -217,6 +220,10 @@ body.min details,body.min .module,body.min #methodNote,body.min .pin-info:not(.w
 .sb-store button{font-family:var(--mono);font-size:10px;padding:4px 7px;min-width:74px;text-align:center;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;}
 .sb-store button:hover{background:var(--ink);color:var(--paper);}
 .sb-store button:disabled{opacity:.35;cursor:not-allowed;background:var(--paper);color:var(--ink);}
+.row.has-lock{grid-template-columns:88px 1fr 66px 22px;}
+.lk{width:22px;height:22px;padding:0;border:1px solid transparent;background:none;color:var(--ink-faint);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.lk:hover{color:var(--ink);border-color:var(--line-strong);}.lk.on{color:var(--paper);background:var(--ink);}
+.row input[type=range]:disabled{opacity:.4;cursor:not-allowed;}
 .sb-leg{right:12px;bottom:46px;width:260px;text-align:right;}
 .sb-leg .legend-bar{height:6px;border:1px solid var(--line);margin:3px 0 2px;}
 .sb-bottom{left:12px;right:12px;bottom:8px;display:flex;align-items:center;gap:8px;font-size:9px;color:var(--ink-faint);background:color-mix(in srgb,var(--paper) 82%,transparent);padding:4px 8px;border:1px solid var(--line);}
@@ -318,12 +325,12 @@ body.min details,body.min .module,body.min #methodNote,body.min .pin-info:not(.w
       <div class="sb-cmp"><label><input type="checkbox" id="cmpBase"> compare with baseline</label><span class="win-title info" id="resMeta"></span>
         <button class="btn" id="saveBtn" title="keep this shoebox as a coloured line and a row to compare with" disabled>save morphology</button></div>
       <div id="sbGraph"><div class="empty">No results yet. Set the parameters on the left and press Run simulation. Each run simulates three climates (TMYx, 2050 and 2080), and the slider then moves between them.</div></div>
-      <div id="sbTable" class="sb-tablewrap"></div>
       <div class="card-window" id="sbSavedCard" style="margin-top:14px;">
         <div class="card-titlebar"><span class="win-title">saved morphologies and monthly mean temperature</span></div>
         <div class="card-body"><div class="sb-saved" id="sbSaved"></div>
           <div class="win-title" style="margin:6px 0 4px;" id="chartTitle"></div><svg id="chart" viewBox="0 0 330 230" width="100%" style="max-width:560px"></svg><div class="legend" id="chartLegend"></div></div>
       </div>
+      <div id="sbTable" class="sb-tablewrap" style="margin-top:14px;"></div>
       <div class="note" id="methodNote" style="margin-top:8px;"></div>
     </div>
   </div>
@@ -579,7 +586,7 @@ function buildPanel(){
        <select id="station" class="info">${stationOpts||'<option value="">no EPW set found</option>'}</select>
        <div class="note">Present TMYx 2011 to 2025 plus the SSP5-8.5 morphs for 2050 and 2080. The warm season is taken from the present-day file and kept for 2050 / 2080.</div>`)+
     card('geometry',
-      sliderRow('width')+sliderRow('depth')+sliderRow('storey_h')+sliderRow('north_angle')+
+      sliderRow('width')+sliderRow('depth')+areaRow()+`<div class="note" id="lockNote"></div>`+sliderRow('storey_h')+sliderRow('north_angle')+
       `<div class="row"><label for="roof_form">roof form</label><select id="roof_form">${c.roofs.map(r=>`<option value="${r}">${r}</option>`).join('')}</select></div>`+
       sliderRow('buffer_h')+
       `<div class="row" id="row_attic"><label for="attic_type">roof space</label><select id="attic_type">${c.attic_types.map(r=>`<option value="${r}">${pretty(r)}</option>`).join('')}</select></div>`+
@@ -636,7 +643,9 @@ function buildPanel(){
   syncInputs();
 
   document.querySelectorAll('#params input[type=range]').forEach(el=>el.addEventListener('input',()=>{
+    if(el.dataset.k==='area'){geomLink('area',parseFloat(el.value));onParamsChanged();return;}
     S.p[el.dataset.k]=parseFloat(el.value);
+    if(el.dataset.k==='width'||el.dataset.k==='depth')geomLink(el.dataset.k);
     if(el.dataset.k==='nb_gap'&&S.p.context==='exposed'){S.p.context='clustered';setSeg('ctxSeg','clustered');}
     refreshSliderLabel(el.dataset.k);refreshRoofRows();refreshNb();refreshCourt();
     onParamsChanged();
@@ -656,6 +665,7 @@ function buildPanel(){
   $('saveBtn').addEventListener('click',saveMorphology);
   $('rouletteBtn').addEventListener('click',roulette);
   wireStrats();
+  addLocks();S.histBase=JSON.stringify(S.p);refreshUndo();
 }
 /* neighbour distance: faded when exposed (still draggable: dragging it turns neighbours on) */
 function refreshNb(){const r=document.getElementById('row_nb_gap');if(r)r.style.opacity=S.p.context==='exposed'?'.45':'';}
@@ -670,7 +680,7 @@ function syncInputs(){
   setSeg('shutSeg',S.p.shutters?'1':'0');setSeg('elevSeg',S.p.elevated?'1':'0');setSeg('ctxSeg',S.p.context);
   setSeg('terSeg',S.p.terrain);setSeg('glazSeg',S.p.glazing);setSeg('infSeg',S.p.infiltration);
   FACADES.forEach(([d])=>{$('open_'+d).value=S.p['open_'+d];});if($('open_C'))$('open_C').value=S.p.open_C||'opening_w';
-  refreshRoofRows();refreshNb();refreshCourt();
+  refreshRoofRows();refreshNb();refreshCourt();refreshGeom();
 }
 function matchBaseline(){
   S.p=Object.assign({},S.cfg.baseline);
@@ -681,7 +691,29 @@ function setSeg(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.c
 function refreshSliderLabel(k){
   const s=SLIDERS[k],el=$('val_'+k);if(!el)return;
   el.textContent=(+S.p[k]).toFixed(s.dec)+(s.unit?' '+s.unit:'');
+  const l=S.cfg&&S.cfg.limits[k];el.classList.toggle('over',!!l&&(S.p[k]>l[1]+1e-9||S.p[k]<l[0]-1e-9));
+  el.title=l?'click to type a value'+(hardLim(k)[1]>l[1]?' (up to '+hardLim(k)[1]+(s.unit?' '+s.unit:'')+', beyond the slider)':''):'';
 }
+/* v466: type a value instead of dragging. The slider covers the usual range, a typed value may go up to the hard limit of the model */
+function hardLim(k){const c=S.cfg||{};return (c.hard_limits&&c.hard_limits[k])||(c.limits&&c.limits[k])||[-1e9,1e9];}
+function editVal(span){
+  if(!span||span.querySelector('input'))return;const k=span.id.replace('val_','');
+  const cur=k==='area'?(S.p.width*S.p.depth):+S.p[k];if(k==='area'&&S.lock==='area')return;if((k==='width'||k==='depth')&&S.lock===k)return;
+  const old=span.textContent,inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.className='val-in';inp.value=+cur.toFixed(k==='area'?1:(SLIDERS[k]||{dec:2}).dec);
+  span.textContent='';span.appendChild(inp);inp.focus();inp.select();let done=false;
+  const finish=ok=>{if(done)return;done=true;
+    const v=parseFloat(String(inp.value).replace(',','.'));span.textContent=old;
+    if(!ok||!isFinite(v)){if(k==='area')refreshGeom();else refreshSliderLabel(k);return;}
+    if(k==='area'){const hw=hardLim('width'),hd=hardLim('depth');geomLink('area',Math.min(hw[1]*hd[1],Math.max(hw[0]*hd[0],v)));onParamsChanged();return;}
+    let x=k==='north_angle'?((v%360)+360)%360:v;const h=hardLim(k);x=Math.min(h[1],Math.max(h[0],x));
+    S.p[k]=x;const el=$('in_'+k);if(el)el.value=x;
+    if(k==='nb_gap'&&S.p.context==='exposed'){S.p.context='clustered';setSeg('ctxSeg','clustered');}
+    if(k==='width'||k==='depth')geomLink(k);
+    refreshSliderLabel(k);refreshRoofRows();refreshNb();refreshCourt();refreshGeom();onParamsChanged();};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finish(true);}else if(e.key==='Escape'){e.preventDefault();finish(false);}});
+  inp.addEventListener('blur',()=>finish(true));
+}
+document.addEventListener('click',e=>{const sp=e.target.closest&&e.target.closest('#params .row .val');if(sp)editVal(sp);});
 const isGen=v=>String(v||'').startsWith('HB:');
 function refreshRoofRows(){
   const f=S.p.roof!=='flat'||S.p.buffer_h>0;
@@ -759,7 +791,71 @@ function refreshAllVals(){
 }
 function refreshDerived(){refreshWallReadout();refreshOpenVals();refreshDiff();refreshAllVals();}
 function currentKey(){return JSON.stringify([S.p,S.station]);}
+/* ---- v465: floor area (m², outside) linked to width and depth, one of the three can be locked ----
+   area locked: moving width changes depth (and back) so width x depth stays the same; width locked: area moves depth;
+   depth locked: area moves width; nothing locked: area scales both and keeps the proportion. Limits as the sliders. */
+S.lock=null;S.lockA=null;
+const LOCK_SVG=on=>`<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="5.5" width="8" height="5.5"/><path d="${on?'M3.8 5.5V3.6a2.2 2.2 0 0 1 4.4 0v1.9':'M3.8 5.5V3.6a2.2 2.2 0 0 1 4.4 0'}"/></svg>`;
+function areaLim(){const w=S.cfg.limits.width,d=S.cfg.limits.depth;return [Math.ceil(w[0]*d[0]),Math.floor(w[1]*d[1])];}
+function areaRow(){const l=areaLim();return `<div class="row" id="row_area"><label for="in_area">floor area</label>
+    <input type="range" id="in_area" data-k="area" min="${l[0]}" max="${l[1]}" step="1" value="${Math.round(S.p.width*S.p.depth)}">
+    <span class="val" id="val_area"></span></div>`;}
+function addLocks(){
+  ['width','depth','area'].forEach(k=>{const r=$('row_'+k);if(!r||r.querySelector('.lk'))return;r.classList.add('has-lock');
+    const b=document.createElement('button');b.type='button';b.className='lk';b.dataset.lock=k;b.title='lock '+(k==='area'?'the floor area':k);
+    b.addEventListener('click',()=>{S.lock=S.lock===k?null:k;S.lockA=S.lock==='area'?S.p.width*S.p.depth:null;refreshGeom();});r.appendChild(b);});
+  refreshGeom();
+}
+function geomLink(k,val){
+  const lw=hardLim('width'),ld=hardLim('depth'),cl=(v,l)=>Math.min(l[1],Math.max(l[0],v)),r1=v=>Math.round(v*10)/10;
+  let w=S.p.width,d=S.p.depth;
+  if(k==='width'&&S.lock==='area'){d=r1(cl(S.lockA/w,ld));w=r1(cl(S.lockA/d,lw));}
+  else if(k==='depth'&&S.lock==='area'){w=r1(cl(S.lockA/d,lw));d=r1(cl(S.lockA/w,ld));}
+  else if(k==='area'){
+    if(S.lock==='width')d=r1(cl(val/w,ld));
+    else if(S.lock==='depth')w=r1(cl(val/d,lw));
+    else{const q=w/d;w=r1(cl(Math.sqrt(val*q),lw));d=r1(cl(val/w,ld));}
+  }
+  S.p.width=w;S.p.depth=d;refreshGeom();refreshCourt();
+}
+function refreshGeom(){
+  if(!S.cfg)return;
+  ['width','depth'].forEach(k=>{const el=$('in_'+k);if(el){el.value=S.p[k];el.disabled=S.lock===k;refreshSliderLabel(k);}});
+  const A=S.p.width*S.p.depth,ea=$('in_area');
+  if(ea){ea.value=Math.round(A);ea.disabled=S.lock==='area';}
+  const c=courtEff(S.p),va=$('val_area');if(va){va.textContent=A.toFixed(1)+' m²';const al=areaLim();va.classList.toggle('over',A>al[1]+0.5||A<al[0]-0.5);va.title=S.lock==='area'?'':'click to type a value';}
+  document.querySelectorAll('.lk').forEach(b=>{const on=S.lock===b.dataset.lock;b.classList.toggle('on',on);b.innerHTML=LOCK_SVG(on);});
+  const n=$('lockNote');
+  if(n)n.innerHTML=(S.lock==='area'?`floor area locked at <b>${S.lockA.toFixed(1)} m²</b>: width and depth trade against each other`+(Math.abs(A-S.lockA)>0.5?' (a slider limit stops it: now '+A.toFixed(1)+' m²)':''):
+    S.lock?`${S.lock} locked: the floor area changes the ${S.lock==='width'?'depth':'width'}`:'floor area = width x depth (outside); lock one of the three with the padlock. Click any value to type it, also beyond the slider')+
+    (c?` · rooms without the courtyard ${(A-c.w*c.d).toFixed(1)} m²`:'');
+}
+/* ---- v465: undo. Every burst of changes (a slider drag, a click) is one step; Ctrl/Cmd + Z or the undo button ---- */
+S.hist=[];S.histBase=null;S.histTimer=null;
+function histTouch(){
+  if(S._undoing)return;
+  const cur=JSON.stringify(S.p);
+  if(S.histBase==null){S.histBase=cur;return;}
+  if(!S.histTimer&&S.histBase!==cur){S.hist.push(S.histBase);if(S.hist.length>100)S.hist.shift();}
+  clearTimeout(S.histTimer);S.histTimer=setTimeout(()=>{S.histBase=JSON.stringify(S.p);S.histTimer=null;},600);
+  refreshUndo();
+}
+function refreshUndo(){document.querySelectorAll('.sb-undo').forEach(b=>b.disabled=!S.hist.length);}
+function sbUndo(){
+  clearTimeout(S.histTimer);S.histTimer=null;
+  const tgt=S.hist.pop();if(!tgt){refreshUndo();return;}
+  S._undoing=true;S.p=JSON.parse(tgt);S.histBase=tgt;
+  if(S.lock==='area')S.lockA=S.p.width*S.p.depth;
+  syncInputs();S.zone=null;onParamsChanged();if(typeof sbOverlays==='function')sbOverlays();
+  S._undoing=false;refreshUndo();
+}
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')){
+    const t=e.target;if(t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'&&t.type!=='checkbox')||t.isContentEditable))return;
+    e.preventDefault();sbUndo();}
+});
 function onParamsChanged(rebuild=true){
+  histTouch();
   refreshFacadeLabels();
   if(rebuild)rebuildBuilding();
   refreshDerived();
@@ -982,7 +1078,7 @@ function sbOverlays(){
   const lim=S.cfg?S.cfg.limits.storeys:[1,4];
   const zl=all.map(z=>{const li=liv.indexOf(z);return li>=0?`<button class="${li===zi?'on':''}" onclick="sbZoneSel(${li})">${z.name}</button>`:`<button disabled>${z.name}</button>`;}).join('');
   $('sbZoneOv').innerHTML=`<div class="sb-ovlab">zones</div><div class="sb-seg col">${zl}</div>
-    <div class="sb-store"><button onclick="sbStorey(1)" ${S.p.storeys>=lim[1]?'disabled':''} title="add a storey (living zone) on top">+ storey</button><button onclick="sbStorey(-1)" ${S.p.storeys<=lim[0]?'disabled':''} title="remove the top storey">− storey</button></div>`;
+    <div class="sb-store"><button onclick="sbStorey(1)" ${S.p.storeys>=lim[1]?'disabled':''} title="add a storey (living zone) on top">+ storey</button><button onclick="sbStorey(-1)" ${S.p.storeys<=lim[0]?'disabled':''} title="remove the top storey">− storey</button><button class="sb-undo" onclick="sbUndo()" ${(S.hist||[]).length?'':'disabled'} title="undo the last change (Ctrl/Cmd + Z)">↶ undo</button></div>`;
 }
 function sbZoneSel(i){S.zone=i;renderResults();rebuildBuilding();}
 function sbStorey(d){
