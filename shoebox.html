@@ -43,10 +43,18 @@ button,select,input{font-family:inherit;}
 .col.right{background:var(--paper);}
 
 .card-window{border:1px solid var(--line);background:var(--paper);flex:none;}
+.grp-t{cursor:pointer;user-select:none;}.grp-t:hover{background:var(--line);}.grp.shut>.card-body{display:none;}.grp.shut>.card-titlebar{border-bottom:none;}
+.grp-c{font:600 13px var(--mono);color:var(--ink-soft);}
+.sub{font:600 10.5px var(--mono);color:var(--ink);text-transform:lowercase;border-top:1px solid var(--line);padding-top:8px;margin-top:4px;}
 .card-titlebar{background:var(--paper-dim);border-bottom:1px solid var(--line);padding:5px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
 .win-title{font-size:10.5px;color:var(--ink-soft);letter-spacing:0.02em;}
 .card-body{padding:10px 12px;display:flex;flex-direction:column;gap:7px;}
 .note{font-size:10.5px;color:var(--ink-faint);line-height:1.5;}
+.chk{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-soft);margin:6px 0 2px;cursor:pointer;}
+.code-out{width:100%;box-sizing:border-box;font:500 11px var(--mono);padding:6px 7px;border:1px solid var(--line-strong);background:var(--paper-deep,#f2f2f2);color:var(--ink);word-break:break-all;min-height:30px;user-select:all;}
+.code-row{display:flex;gap:6px;margin-top:6px;}.code-row input{flex:1;min-width:0;font:11px var(--mono);padding:5px 6px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);}
+.code-msg{font-size:10.5px;margin-top:4px;color:var(--ink-soft);}.code-msg.err{color:#b3261e;}
+.code-leg{font:10px var(--mono);color:var(--ink-faint);line-height:1.55;columns:2;column-gap:14px;margin-top:6px;}
 
 .row{display:grid;grid-template-columns:88px 1fr 66px;align-items:center;gap:8px;}
 .row label{font-size:11px;color:var(--ink-soft);}
@@ -446,7 +454,11 @@ const SLIDERS={
   nb_gap:{label:'distance',unit:'m',dec:1,step:0.5},
   court_w:{label:'width (E-W)',unit:'m',dec:1,step:0.5},court_d:{label:'depth (N-S)',unit:'m',dec:1,step:0.5},
   wwr_C:{label:'window %',unit:'%',dec:0,step:1},
+  wt_N:{label:'north',unit:'m',dec:2,step:0.01},wt_E:{label:'east',unit:'m',dec:2,step:0.01},wt_S:{label:'south',unit:'m',dec:2,step:0.01},wt_W:{label:'west',unit:'m',dec:2,step:0.01},
 };
+/* v15: thickness of each outer wall (0 = same as the wall thickness); courtyard walls keep the wall thickness */
+const wallT=(p,d)=>(+p['wt_'+d]>0?+p['wt_'+d]:+p.wall_thick);
+const perWall=p=>['N','E','S','W'].some(d=>+p['wt_'+d]>0&&Math.abs(+p['wt_'+d]-p.wall_thick)>1e-6);
 /* v13 courtyard: centred, open to the sky. Same rule as the server: at least COURT_MIN m, rooms of at least COURT_ROOM m (inside) all around */
 const COURT_MIN=1.0,COURT_ROOM=2.0;
 function courtEff(p){const t=+p.wall_thick||0,f=(v,dim)=>Math.min(+v||0,dim-2*(2*t+COURT_ROOM));
@@ -549,7 +561,7 @@ function setStrats(items){
 function shoeboxSummary(){
   const one=sv=>{const out={name:sv.name,color:sv.color,station:sv.stationLabel||sv.station,img:sv.img||null,geo:sv.geo||null,
       params:{width:sv.p.width,depth:sv.p.depth,storeys:sv.p.storeys,storey_h:sv.p.storey_h,roof:sv.p.roof,wall:sv.p.wall_mat+' '+sv.p.wall_thick+' m',
-        wwr:[sv.p.wwr_N,sv.p.wwr_E,sv.p.wwr_S,sv.p.wwr_W],shutters:sv.p.shutters,context:sv.p.context,nb_gap:sv.p.context==='exposed'?null:sv.p.nb_gap,court:courtEff(sv.p)},scn:{}};
+        wwr:[sv.p.wwr_N,sv.p.wwr_E,sv.p.wwr_S,sv.p.wwr_W],shutters:sv.p.shutters,gains:sv.p.gains||'vernacular',context:sv.p.context,nb_gap:sv.p.context==='exposed'?null:sv.p.nb_gap,court:courtEff(sv.p),tw:perWall(sv.p)?['N','E','S','W'].map(d=>wallT(sv.p,d)):null,code:morphCode(sv.p)},scn:{}};
     SCN.forEach(s=>{const r=sv.results&&sv.results[s];const z=r&&r.zones&&r.zones[r.zones.length-1];
       out.scn[s]=z?{tcp:z.tcp,hsp:z.hsp,csp:z.csp,top_peak:z.t_op_peak,top_mean:z.t_op_mean}:null;   /* whole year (handout shows yearly values) */});
     return out;};
@@ -564,6 +576,11 @@ function sliderRow(k,label){
     <input type="range" id="in_${k}" data-k="${k}" min="${lim[0]}" max="${lim[1]}" step="${s.step}" value="${S.p[k]}">
     <span class="val" id="val_${k}"></span></div>`;
 }
+/* v470: collapsible parameter groups (volume, wall, roof, openings, shading, context); open state kept for the session */
+S.grpOpen=(()=>{try{return JSON.parse(sessionStorage.getItem('vfSbGroups')||'null')||{volume:true};}catch(e){return {volume:true};}})();
+function group(id,title,body){const open=!!S.grpOpen[id];return `<div class="card-window grp${open?'':' shut'}" data-g="${id}"><div class="card-titlebar grp-t" title="open / close"><span class="win-title">${title}</span><span class="grp-c">${open?'−':'+'}</span></div><div class="card-body">${body}</div></div>`;}
+function wireGroups(){document.querySelectorAll('.grp .grp-t').forEach(t=>t.addEventListener('click',()=>{const g=t.parentElement,id=g.dataset.g,open=g.classList.toggle('shut')===false;
+  S.grpOpen[id]=open;t.querySelector('.grp-c').textContent=open?'−':'+';try{sessionStorage.setItem('vfSbGroups',JSON.stringify(S.grpOpen));}catch(e){}}));}
 function card(title,body){
   return `<div class="card-window"><div class="card-titlebar"><span class="win-title">${title}</span></div><div class="card-body">${body}</div></div>`;
 }
@@ -579,53 +596,63 @@ function buildPanel(){
     card('baseline',
       `<div style="display:flex;gap:10px;align-items:center;"><button class="btn" id="baseBtn" title="set every parameter to the baseline shoebox">match baseline</button><span class="diff" id="diffNote"></span></div>
        <div class="note">The baseline is one plain reference room, the same in every climate: one storey 3.0 m, brick 0.30 m, flat ceramic-tile roof, clay ground slab 0.20 m, single glazing, 10 % windows on every side, opening_w, historic infiltration, no shading, no neighbours. Its line is drawn in the chart.</div>`)+
+    card('morphology code',
+      `<div class="code-out" id="codeOut" title="click to select"></div>
+       <div class="code-row"><button class="btn" id="codeCopy">copy</button><input id="codeIn" placeholder="paste a code, e.g. VF1;w=8;d=6;r=gable;b=1.5" spellcheck="false"><button class="btn" id="codeApply">apply</button></div>
+       <div class="code-msg" id="codeMsg"></div>
+       <details><summary class="note" style="cursor:pointer">how the code works</summary><div class="note">VF1 = the baseline shoebox (version 1 of the code). After it, separated by ; come only the values that differ from the baseline, as key=value. Wall numbers 1-4 as in the viewport (1 north, 2 east, 3 south, 4 west wall of the unturned house). Lengths in m, angles in °, window % in %. Opening types: fix, win, open. Yes/no: 1/0. The climate (station) is not part of the code: the same code gives the same house anywhere.</div><div class="code-leg">${CODE_KEYS.map(([k,c])=>c+' '+codeKeyName(k)).join('<br>')}</div></details>`)+
     card('climate',
       `<div class="station-line" id="stationLine"></div>
        <div><button class="btn" id="toMap">change location</button></div>
        <div class="pin-info" id="pinInfo"></div>
        <select id="station" class="info">${stationOpts||'<option value="">no EPW set found</option>'}</select>
        <div class="note">Present TMYx 2011 to 2025 plus the SSP5-8.5 morphs for 2050 and 2080. The warm season is taken from the present-day file and kept for 2050 / 2080.</div>`)+
-    card('geometry',
+    group('volume','volume',
       sliderRow('width')+sliderRow('depth')+areaRow()+`<div class="note" id="lockNote"></div>`+sliderRow('storey_h')+sliderRow('north_angle')+
+      `<div class="seg" id="elevSeg"><button data-v="0">on the ground</button><button data-v="1">elevated ${c.fixed.elevated_h} m</button></div>`+
+      `<div class="note">Storeys: + storey / − storey in the viewport (one living zone per storey, living_01 at the bottom). Walls 1-4 keep their number when you turn the house with the north angle; the label shows where each wall faces. Eave height = storeys x storey height. Elevated: the house sits ${c.fixed.elevated_h} m above the ground on posts, timber floor with outside air below, leakier floor (${c.fixed.infil_floor_elevated} m³/s m²), neighbours stay on the ground.</div>`+
+      `<div class="sub">courtyard</div>`+sliderRow('court_w')+sliderRow('court_d')+`<div class="note" id="courtNote"></div>`+
+      `<div class="facade"><div class="row"><label>courtyard walls</label><select id="open_C" data-open="C">${openOpts}</select></div>${sliderRow('wwr_C')}</div>`+
+      `<div class="note">A courtyard in the middle of the house, open to the sky (0 = none). Its walls are outside walls with their own opening type and window %, one window per courtyard wall and storey. The house has to be big enough: rooms of at least ${COURT_ROOM} m (inside) all around, courtyard at least ${COURT_MIN} m; a larger value is cut back. With a gable, hipped or shed roof the roof space is simulated as a flat-topped block of equal volume around the courtyard (as in the corpus).</div>`+
+      `<div class="sub">floors</div>
+       <div class="row"><label for="int_slab">interior slab</label><select id="int_slab">${optsOf(c.int_slabs)}</select></div><div id="intT">${sliderRow('int_slab_t')}</div>
+       <div class="row"><label for="ground_slab">ground slab</label><select id="ground_slab">${optsOf(c.ground_slabs)}</select></div><div id="groundT">${sliderRow('ground_slab_t')}</div>
+       <div id="expRow"><div class="row"><label for="exposed_floor">exposed floor</label><select id="exposed_floor">${optsOf(c.exposed_floors)}</select></div><div id="expT">${sliderRow('exposed_floor_t')}</div></div>
+       <div class="note">Interior slab between the storeys and below a closed roof space. auto = fallback from the wall material as in dxf_analyse: ${Object.entries(fb).map(([k,v])=>k+' → '+v[0]+' '+v[1]+' m').join(', ')}. Ground slab on the ground (corpus: earth clay 0.20 m). Exposed floor only when elevated (corpus: timber solid 0.05 m).</div>`+
+      `<div class="sub">use</div>
+       <div class="row"><label for="gains">internal gains</label><select id="gains"><option value="vernacular">vernacular (people only)</option><option value="modern">modern residential</option></select></div>
+       <div class="note">Vernacular = people only, no lighting or electric equipment (as in the corpus). Modern residential = the same people plus lighting${c.gains_modern?' '+c.gains_modern.lighting+' W/m²':''} and equipment${c.gains_modern?' '+c.gains_modern.equipment+' W/m²':''} with their daily schedules (DOE prototype apartment, ASHRAE 90.1-2019).</div>`)+
+    group('wall','wall',
+      `<select id="wall_mat">${optsOf(c.wall_mats)}</select>`+`<div id="wallT">${sliderRow('wall_thick')}`+
+      `<label class="chk"><input type="checkbox" id="wtPer"> different thickness per wall</label><div id="wtRows">${['N','E','S','W'].map(d=>sliderRow('wt_'+d)).join('')}</div></div>`+
+      `<div class="readout" id="wallRO1"><span>k <b id="kWall"></b> W/mK</span><span>density <b id="rWall"></b> kg/m³</span><span>cp <b id="cpWall"></b> J/kgK</span></div>
+       <div class="readout" id="wallRO2"><span>VHC <b id="vWall"></b> kJ/m³K</span><span>U <b id="uWall"></b> W/m²K</span><span>heat capacity <b id="cWall"></b> kJ/m²K</span></div>
+       <div class="note">HB Generic Exterior Wall = the Honeybee library construction (its own layers and thickness); the thickness slider then only changes the drawing.</div>`)+
+    group('roof','roof',
       `<div class="row"><label for="roof_form">roof form</label><select id="roof_form">${c.roofs.map(r=>`<option value="${r}">${r}</option>`).join('')}</select></div>`+
       sliderRow('buffer_h')+
       `<div class="row" id="row_attic"><label for="attic_type">roof space</label><select id="attic_type">${c.attic_types.map(r=>`<option value="${r}">${pretty(r)}</option>`).join('')}</select></div>`+
       `<div class="note" id="roofNote"></div>`+
-      `<div class="seg" id="elevSeg"><button data-v="0">on the ground</button><button data-v="1">elevated ${c.fixed.elevated_h} m</button></div>`+
-      `<div class="note">Storeys: + storey / − storey in the viewport (one living zone per storey, living_01 at the bottom). Walls 1-4 keep their number when you turn the house with the north angle; the label shows where each wall faces. Eave height = storeys x storey height. Buffer height = roof space above the eave (gable, hipped, shed: ridge minus eave, ridge along the long axis); flat roof with a buffer = flat-topped roof space. Roof space: open_to_roof = no ceiling (air boundary), closed_used = interior slab, sealed_ventilated = interior slab + ${c.fixed.attic_vent_ach} ACH; auto = closed_used. Elevated: the house sits ${c.fixed.elevated_h} m above the ground on posts, timber floor with outside air below, leakier floor (${c.fixed.infil_floor_elevated} m³/s m²), neighbours stay on the ground.</div>`)+
-    card('courtyard',
-      sliderRow('court_w')+sliderRow('court_d')+`<div class="note" id="courtNote"></div>`+
-      `<div class="facade"><div class="row"><label>courtyard walls</label><select id="open_C" data-open="C">${openOpts}</select></div>${sliderRow('wwr_C')}</div>`+
-      `<div class="note">A courtyard in the middle of the house, open to the sky (0 = none). Its walls are outside walls with their own opening type and window %, one window per courtyard wall and storey. The house has to be big enough: rooms of at least ${COURT_ROOM} m (inside) all around, courtyard at least ${COURT_MIN} m; a larger value is cut back. With a gable, hipped or shed roof the roof space is simulated as a flat-topped block of equal volume around the courtyard (as in the corpus).</div>`)+
-    card('walls',
-      `<select id="wall_mat">${optsOf(c.wall_mats)}</select>`+`<div id="wallT">${sliderRow('wall_thick')}</div>`+
-      `<div class="readout" id="wallRO1"><span>k <b id="kWall"></b> W/mK</span><span>density <b id="rWall"></b> kg/m³</span><span>cp <b id="cpWall"></b> J/kgK</span></div>
-       <div class="readout" id="wallRO2"><span>VHC <b id="vWall"></b> kJ/m³K</span><span>U <b id="uWall"></b> W/m²K</span><span>heat capacity <b id="cWall"></b> kJ/m²K</span></div>
-       <div class="note">HB Generic Exterior Wall = the Honeybee library construction (its own layers and thickness); the thickness slider then only changes the drawing.</div>`)+
-    card('roof',`<select id="roof_mat">${optsOf(c.roof_mats)}</select>
+      `<div class="note">Buffer height = roof space above the eave (gable, hipped, shed: ridge minus eave, ridge along the long axis); flat roof with a buffer = flat-topped roof space. Roof space: open_to_roof = no ceiling (air boundary), closed_used = interior slab, sealed_ventilated = interior slab + ${c.fixed.attic_vent_ach} ACH; auto = closed_used.</div>`+
+      `<select id="roof_mat">${optsOf(c.roof_mats)}</select>
        <div class="readout" id="roofRO1"><span>k <b id="kRoof"></b> W/mK</span><span>density <b id="rRoof"></b> kg/m³</span><span>cp <b id="cpRoof"></b> J/kgK</span></div>
        <div class="readout" id="roofRO2"><span>VHC <b id="vRoof"></b> kJ/m³K</span><span>U <b id="uRoof"></b> W/m²K</span><span>heat capacity <b id="cRoof"></b> kJ/m²K</span></div>
        <div id="roofT">${sliderRow('roof_thick')}</div>
        ${sliderRow('roof_open')}
        <div class="note">The roof is one layer of this thickness (or the HB generic roof). Roof opening: a square opening_open (no glazing, always open) on the equator-facing slope, area in m² (0 = none).</div>`)+
-    card('slabs',
-      `<div class="row"><label for="int_slab">interior slab</label><select id="int_slab">${optsOf(c.int_slabs)}</select></div><div id="intT">${sliderRow('int_slab_t')}</div>
-       <div class="row"><label for="ground_slab">ground slab</label><select id="ground_slab">${optsOf(c.ground_slabs)}</select></div><div id="groundT">${sliderRow('ground_slab_t')}</div>
-       <div id="expRow"><div class="row"><label for="exposed_floor">exposed floor</label><select id="exposed_floor">${optsOf(c.exposed_floors)}</select></div><div id="expT">${sliderRow('exposed_floor_t')}</div></div>
-       <div class="note">Interior slab between the storeys and below a closed roof space. auto = fallback from the wall material as in dxf_analyse: ${Object.entries(fb).map(([k,v])=>k+' → '+v[0]+' '+v[1]+' m').join(', ')}. Ground slab on the ground (corpus: earth clay 0.20 m). Exposed floor only when elevated (corpus: timber solid 0.05 m).</div>`)+
-    card('windows',
+    group('openings','openings',
       `<div class="seg" id="glazSeg">${c.glazings.filter(g=>g.id!=='open').map(g=>`<button data-v="${g.id}">${g.label}${g.u!=null?', U '+g.u:''}</button>`).join('')}</div>`+
       FACADES.map(([d,n])=>`<div class="facade"><div class="row"><label id="fl_${d}">${n}</label><select id="open_${d}" data-open="${d}">${openOpts}</select></div>${sliderRow('wwr_'+d,'window %')}</div>`).join('')+
-      `<div class="note">Opening type and window to wall ratio per facade, one window per facade and storey (same proportions as the wall, centred). opening_open has no glazing.</div>
-       <div class="seg" id="shutSeg"><button data-v="0">no shutters</button><button data-v="1">wood shutters</button></div>
-       <div class="note">Shutters: exterior wood, closed ${c.shutter.day_start}:00 to ${c.shutter.day_end}:00, on opening_w and opening_fixed windows.</div>
+      `<div class="note">Opening type and window to wall ratio per facade, one window per facade and storey (same proportions as the wall, centred). opening_open has no glazing. Courtyard windows: under volume.</div>
        <div class="seg" id="infSeg">${Object.entries(c.infiltration).map(([k,v])=>`<button data-v="${k}">${k} infiltration ${v}</button>`).join('')}</div>
        <div class="note">Infiltration in m³/s per m² exterior surface (historic 0.0003 = corpus value, modern 0.0001). Roof space: ${c.fixed.infil_attic}.</div>
        <div class="vals" id="openVals"></div>`)+
-    card('shading',
+    group('shading','shading',
       ['N','E','S','W'].map(d=>sliderRow('ovh_'+d)).join('')+
-      `<div class="note">Eave depth per wall, at the eave, from the outer wall face. As in the corpus there is no eave on a gable end (the roof edge is not horizontal there).</div>`)+
-    card('context',
+      `<div class="note">Eave depth per wall, at the eave, from the outer wall face. As in the corpus there is no eave on a gable end (the roof edge is not horizontal there).</div>
+       <div class="seg" id="shutSeg"><button data-v="0">no shutters</button><button data-v="1">smart wood shutters</button></div>
+       <div class="note">Smart shutters: exterior wood, on opening_w and opening_fixed windows. They close only while the room air is above ${c.shutter.setpoint} °C (overheating) and stay open otherwise, so they never block winter sun.</div>`)+
+    group('context','context',
       `<div class="seg" id="ctxSeg">${c.contexts.map(x=>`<button data-v="${x}">${x}</button>`).join('')}</div>
        <div class="note">Neighbours as in the Grasshopper model: 8 boxes around the house (4 sides, 4 corners), aligned with its long axis, as high as the eave (+ elevation). Side boxes ${Math.round(c.neighbour.cover*100)} % of the facade length. Presets: clustered ${c.neighbour.gap.clustered} m, dense ${c.neighbour.gap.dense} m, exposed = no neighbours. The distance slider fine-tunes the gap between the house and the neighbours (1 to 30 m).</div>
        ${sliderRow('nb_gap')}
@@ -664,7 +691,12 @@ function buildPanel(){
   $('runBtn').addEventListener('click',run);
   $('saveBtn').addEventListener('click',saveMorphology);
   $('rouletteBtn').addEventListener('click',roulette);
-  wireStrats();
+  wireStrats();wireGroups();
+  $('gains').addEventListener('change',e=>{S.p.gains=e.target.value;onParamsChanged();});
+  $('codeCopy').addEventListener('click',()=>{const t=morphCode(S.p);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>codeMsg('copied',false)).catch(()=>{const r=document.createRange();r.selectNodeContents($('codeOut'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);codeMsg('selected: press Ctrl/Cmd + C',false);});});
+  const ap=()=>{const r=parseMorphCode($('codeIn').value);if(r.err){codeMsg(r.err,true);return;}S.p=r.p;S.zone=null;syncInputs();onParamsChanged();if(typeof sbOverlays==='function')sbOverlays();codeMsg('applied'+(r.warn.length?' · ignored: '+r.warn.join(', '):''),r.warn.length>0);};
+  $('codeApply').addEventListener('click',ap);$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ap();}});
+  $('wtPer').addEventListener('change',e=>{['N','E','S','W'].forEach(d=>{S.p['wt_'+d]=e.target.checked?+S.p.wall_thick:0;});syncInputs();onParamsChanged();});
   addLocks();S.histBase=JSON.stringify(S.p);refreshUndo();
 }
 /* neighbour distance: faded when exposed (still draggable: dragging it turns neighbours on) */
@@ -679,9 +711,11 @@ function syncInputs(){
   $('roof_form').value=S.p.roof==='attic'?'gable':S.p.roof;$('attic_type').value=S.p.attic_type;
   setSeg('shutSeg',S.p.shutters?'1':'0');setSeg('elevSeg',S.p.elevated?'1':'0');setSeg('ctxSeg',S.p.context);
   setSeg('terSeg',S.p.terrain);setSeg('glazSeg',S.p.glazing);setSeg('infSeg',S.p.infiltration);
-  FACADES.forEach(([d])=>{$('open_'+d).value=S.p['open_'+d];});if($('open_C'))$('open_C').value=S.p.open_C||'opening_w';
-  refreshRoofRows();refreshNb();refreshCourt();refreshGeom();
+  FACADES.forEach(([d])=>{$('open_'+d).value=S.p['open_'+d];});if($('open_C'))$('open_C').value=S.p.open_C||'opening_w';if($('gains'))$('gains').value=S.p.gains||'vernacular';
+  refreshRoofRows();refreshNb();refreshCourt();refreshGeom();refreshWallRows();
 }
+function refreshWallRows(){const on=['N','E','S','W'].some(d=>+S.p['wt_'+d]>0),cb=$('wtPer');if(cb)cb.checked=on;const r=$('wtRows');if(r)r.style.display=on?'':'none';
+  ['N','E','S','W'].forEach(d=>{const el=$('in_wt_'+d);if(el&&on&&!(+S.p['wt_'+d]>0)){S.p['wt_'+d]=+S.p.wall_thick;el.value=S.p.wall_thick;refreshSliderLabel('wt_'+d);}});}
 function matchBaseline(){
   S.p=Object.assign({},S.cfg.baseline);
   syncInputs();
@@ -757,13 +791,57 @@ function refreshOpenVals(){
   });
   $('openVals').innerHTML=h;
 }
-const DIFF_GROUPS=[['geometry',['width','depth','storeys','storey_h','north_angle','roof','buffer_h','attic_type','elevated']],['walls',['wall_mat','wall_thick']],['roof',['roof_mat','roof_thick','roof_open']],
+const DIFF_GROUPS=[['geometry',['width','depth','storeys','storey_h','north_angle','roof','buffer_h','attic_type','elevated']],['walls',['wall_mat','wall_thick','wt_N','wt_E','wt_S','wt_W']],['roof',['roof_mat','roof_thick','roof_open']],
   ['slabs',['int_slab','int_slab_t','ground_slab','ground_slab_t','exposed_floor','exposed_floor_t']],
-  ['windows',['glazing','shutters','infiltration','wwr_N','wwr_E','wwr_S','wwr_W']],['openings',['open_N','open_E','open_S','open_W']],['shading',['ovh_N','ovh_E','ovh_S','ovh_W']],['context',['context','nb_gap','terrain']],['courtyard',['court_w','court_d','wwr_C','open_C']]];
+  ['windows',['glazing','shutters','infiltration','wwr_N','wwr_E','wwr_S','wwr_W']],['openings',['open_N','open_E','open_S','open_W']],['shading',['ovh_N','ovh_E','ovh_S','ovh_W']],['context',['context','nb_gap','terrain']],['courtyard',['court_w','court_d','wwr_C','open_C']],['internal gains',['gains']]];
 function diffGroups(){
   const b=S.cfg.baseline;
   return DIFF_GROUPS.filter(([n,ks])=>ks.some(k=>S.p[k]!==b[k])).map(x=>x[0]);
 }
+/* ---- v15: morphology code. "VF1" = the baseline, then ;key=value for every value that differs from it, in a fixed order.
+   The same code always gives the same house (climate not included). Unknown keys are ignored (newer codes in an older shoebox). */
+const CODE_KEYS=[['width','w'],['depth','d'],['storeys','s'],['storey_h','h'],['north_angle','n'],['roof','r'],['buffer_h','b'],['attic_type','at'],
+  ['roof_thick','rt'],['roof_open','ro'],['elevated','el'],['wall_mat','wm'],['wall_thick','wt'],['wt_N','t1'],['wt_E','t2'],['wt_S','t3'],['wt_W','t4'],
+  ['roof_mat','rm'],['int_slab','is'],['int_slab_t','it'],['ground_slab','gs'],['ground_slab_t','gt'],['exposed_floor','ef'],['exposed_floor_t','et'],
+  ['glazing','gl'],['shutters','sh'],['infiltration','in'],['wwr_N','w1'],['wwr_E','w2'],['wwr_S','w3'],['wwr_W','w4'],['open_N','o1'],['open_E','o2'],['open_S','o3'],['open_W','o4'],
+  ['ovh_N','e1'],['ovh_E','e2'],['ovh_S','e3'],['ovh_W','e4'],['court_w','cw'],['court_d','cd'],['wwr_C','wc'],['open_C','oc'],['context','cx'],['nb_gap','g'],['terrain','te'],['gains','ig']];
+const CODE_OPEN={opening_fixed:'fix',opening_w:'win',opening_open:'open'};
+function codeKeyName(k){const m=k.match(/^(wwr|open|ovh|wt)_([NESWC])$/);if(!m)return k.replace(/_/g,' ');
+  const w={N:'wall 1',E:'wall 2',S:'wall 3',W:'wall 4',C:'courtyard'}[m[2]];return ({wwr:'window %',open:'opening',ovh:'eave',wt:'thickness'})[m[1]]+' '+w;}
+function codeVal(v){if(typeof v==='boolean')return v?'1':'0';if(typeof v==='number')return String(+v.toFixed(3));
+  return CODE_OPEN[v]||String(v).replace(/ /g,'+').replace(/[;=]/g,'');}
+function morphCode(p){
+  const b=(S.cfg&&S.cfg.baseline)||{},out=['VF1'];
+  CODE_KEYS.forEach(([k,c])=>{const v=p[k],bv=b[k];if(v===undefined)return;
+    const same=typeof v==='number'&&typeof bv==='number'?Math.abs(v-bv)<1e-6:v===bv;
+    if(k==='nb_gap'&&p.context==='exposed')return;   /* no neighbours: their distance does nothing */
+    if(!same)out.push(c+'='+codeVal(v));});
+  return out.join(';');
+}
+function parseMorphCode(txt){
+  const parts=String(txt||'').trim().replace(/\s+/g,'').split(';').filter(Boolean);
+  if(!parts.length)return {err:'paste a code first'};
+  if(!/^VF1$/i.test(parts[0]))return {err:'a code starts with VF1'};
+  const b=(S.cfg&&S.cfg.baseline)||{},p=Object.assign({},b),warn=[],byC={};CODE_KEYS.forEach(([k,c])=>byC[c]=k);
+  const openBack={};Object.entries(CODE_OPEN).forEach(([k,v])=>openBack[v]=k);
+  for(const t of parts.slice(1)){
+    const i=t.indexOf('=');if(i<1){warn.push(t);continue;}
+    const c=t.slice(0,i).toLowerCase(),raw=t.slice(i+1),k=byC[c];if(!k){warn.push(c);continue;}
+    const bv=b[k];let v;
+    if(typeof bv==='boolean')v=raw==='1'||/^(y|yes|true)$/i.test(raw);
+    else if(typeof bv==='number'){v=parseFloat(raw.replace(',','.'));if(!isFinite(v)){warn.push(c);continue;}const h=hardLim(k);v=Math.min(h[1],Math.max(h[0],v));}
+    else{v=raw.replace(/\+/g,' ');if(k.startsWith('open_'))v=openBack[v]||v;
+      const lists={roof:S.cfg.roofs,attic_type:S.cfg.attic_types,context:S.cfg.contexts,terrain:S.cfg.terrains,infiltration:Object.keys(S.cfg.infiltration),
+        glazing:S.cfg.glazings.map(g=>g.id),wall_mat:S.cfg.wall_mats.map(m=>m.id),roof_mat:S.cfg.roof_mats.map(m=>m.id),int_slab:S.cfg.int_slabs.map(m=>m.id),
+        ground_slab:S.cfg.ground_slabs.map(m=>m.id),exposed_floor:S.cfg.exposed_floors.map(m=>m.id),gains:S.cfg.gains||['vernacular','modern']};
+      const ok=k.startsWith('open_')?OPEN_IDS:lists[k];if(ok&&!ok.includes(v)){warn.push(c+'='+raw);continue;}}
+    if(k==='storeys')v=Math.round(v);
+    p[k]=v;
+  }
+  return {p,warn};
+}
+function refreshCode(){const el=$('codeOut');if(el)el.textContent=morphCode(S.p);}
+function codeMsg(t,err){const el=$('codeMsg');if(el){el.textContent=t||'';el.classList.toggle('err',!!err);}clearTimeout(codeMsg._t);codeMsg._t=setTimeout(()=>{if(el)el.textContent='';},5000);}
 function refreshDiff(){
   const d=diffGroups();
   $('diffNote').innerHTML=d.length?`differs from baseline: <b>${d.join(', ')}</b>`:'equals the baseline';
@@ -785,11 +863,11 @@ function refreshAllVals(){
     c.glazings.map(g=>`<tr><td>${g.label}</td><td>${g.u==null?'library':g.u}</td><td>${g.shgc==null?'library':g.shgc}</td></tr>`).join('')+`</tbody></table>
     <h4>opening types</h4><table><thead><tr><th></th><th>area</th><th>height</th><th>schedule</th></tr></thead><tbody>`+
     c.openings.map(o=>`<tr><td>${o.id}</td><td>${o.area==null?'-':o.area}</td><td>${o.height==null?'-':o.height}</td><td>${o.schedule==='night'?c.night.start+':00 to '+c.night.end+':00, indoor ≥ '+c.vent_min_in+' °C':(o.schedule||'never')}</td></tr>`).join('')+`</tbody></table>
-    <h4>shutters</h4><div>${S.p.shutters?`wood, exterior, closed ${c.shutter.day_start}:00 to ${c.shutter.day_end}:00, thickness ${c.shutter.thickness} m, conductivity ${c.shutter.conductivity} W/mK.`:'none'}</div>
-    <h4>zones</h4><div>program ${f.program}, lighting and equipment 0 (people as in the program). Roof space: ${f.program_attic}, no results. No HVAC: free-running. Comfort: ASHRAE 55 adaptive, 80 %, monthly mean, prevailing temperature clamped to 10-33.5 °C. Threshold ${f.t_threshold} °C for hours and degree-hours.</div>`;
+    <h4>shutters</h4><div>${S.p.shutters?`smart: wood, exterior, closed only while the room air is above ${c.shutter.setpoint} °C (EnergyPlus OnIfHighZoneAirTemperature), thickness ${c.shutter.thickness} m, conductivity ${c.shutter.conductivity} W/mK, solar transmittance ${c.shutter.solar_transmittance}.`:'none'}</div>
+    <h4>zones</h4><div>program ${f.program}, ${S.p.gains==='modern'&&c.gains_modern?`modern internal gains: lighting ${c.gains_modern.lighting} W/m² and equipment ${c.gains_modern.equipment} W/m² from ${c.gains_modern.program} (with its schedules), people as in the program`:'lighting and equipment 0 (people as in the program, vernacular internal gains)'}. Roof space: ${f.program_attic}, no results. No HVAC: free-running. Comfort: ASHRAE 55 adaptive, 80 %, monthly mean, prevailing temperature clamped to 10-33.5 °C. Threshold ${f.t_threshold} °C for hours and degree-hours.</div>`;
   $('allVals').innerHTML=h;
 }
-function refreshDerived(){refreshWallReadout();refreshOpenVals();refreshDiff();refreshAllVals();}
+function refreshDerived(){refreshWallReadout();refreshOpenVals();refreshDiff();refreshAllVals();refreshCode();}
 function currentKey(){return JSON.stringify([S.p,S.station]);}
 /* ---- v465: floor area (m², outside) linked to width and depth, one of the three can be locked ----
    area locked: moving width changes depth (and back) so width x depth stays the same; width locked: area moves depth;
@@ -1219,7 +1297,8 @@ function facadeLabel(d){
 }
 function refreshFacadeLabels(){
   FACADES.forEach(([d])=>{const a=$('fl_'+d);if(a)a.textContent=facadeLabel(d);
-    const l=document.querySelector(`label[for="in_ovh_${d}"]`);if(l)l.textContent=facadeLabel(d);});
+    const l=document.querySelector(`label[for="in_ovh_${d}"]`);if(l)l.textContent=facadeLabel(d);
+    const lw=document.querySelector(`label[for="in_wt_${d}"]`);if(lw)lw.textContent=facadeLabel(d);});
 }
 
 /* saved morphologies live in memory only: reload = start from scratch */
@@ -1403,7 +1482,7 @@ function geoQueryFor(p,stationId){
 function compactGeo(g,p){
   const m=v=>[+v[0].toFixed(3),+(-v[2]).toFixed(3),+v[1].toFixed(3)],r3=v=>v.map(x=>+(+x).toFixed(3));
   const b=g.building||{};
-  const out={poly:b.polygon_2d,inner:b.inner_polygon_2d,t:b.wall_thick_m,base:b.base_z,ground:b.ground_z,eave:b.eave_height,ridge:b.ridge_height,
+  const out={poly:b.polygon_2d,inner:b.inner_polygon_2d,t:b.wall_thick_m,tw:b.wall_t_card||null,base:b.base_z,ground:b.ground_z,eave:b.eave_height,ridge:b.ridge_height,
     roof_form:b.roof_form_simulated||b.roof_form,elevated:(b.elevated_h||0)>0,roof_t:p.roof_thick,
     zones:(g.zones||[]).map(z=>({name:z.name,kind:z.kind,z0:z.z0,z1:z.z1})),slabs:g.slabs||[],
     ap:(g.apertures||[]).map(a=>({c:a.cardinal,type:a.type,zone:a.zone,n:a.normal,court:!!a.courtyard,q:[a.p0,a.p1,a.p2,a.p3].map(r3)})),
@@ -1477,9 +1556,9 @@ function ringSlab(g,outer,holes,z0,t,color,opacity,edges){
   return m;
 }
 /* walls along a ring (outer face on the ring, thickness to the right of travel = into the house for the CCW outline and the CW courtyard) */
-function ringWalls(g,ring,t,z0,z1,color){
+function ringWalls(g,ring,t0,z0,z1,color){
   for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.05||z1-z0<0.01)continue;
-    const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,nx=dy,ny=-dx;rbox(g,L,t,z1-z0,(a[0]+b[0])/2-nx*t/2,(a[1]+b[1])/2-ny*t/2,(z0+z1)/2,Math.atan2(dy,dx),color,0.45,0.5);}
+    const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,nx=dy,ny=-dx,t=typeof t0==='function'?t0(nx,ny):t0;rbox(g,L,t,z1-z0,(a[0]+b[0])/2-nx*t/2,(a[1]+b[1])/2-ny*t/2,(z0+z1)/2,Math.atan2(dy,dx),color,0.45,0.5);}
 }
 function rebuildBuilding(){
   if(!V.ok)return;
@@ -1493,7 +1572,8 @@ function rebuildBuilding(){
   const xs=poly.map(q=>q[0]),ys=poly.map(q=>q[1]),w=Math.max(...xs)-Math.min(...xs),d=Math.max(...ys)-Math.min(...ys);
   /* walls (outer face = footprint, thickness inward), lowest floor to eave; v13: also the courtyard walls */
   const holes=B.holes_2d||[],court=holes.length>0;
-  ringWalls(g,poly,t,bz,eH,wc);holes.forEach(h=>ringWalls(g,h,t,bz,eH,wc));
+  const tOut=(nx,ny)=>{const c=Math.abs(nx)>Math.abs(ny)?(nx>0?'E':'W'):(ny>0?'N':'S');return wallT(p,c);};   /* v15: own thickness per outer wall */
+  ringWalls(g,poly,tOut,bz,eH,wc);holes.forEach(h=>ringWalls(g,h,t,bz,eH,wc));
   /* windows as simulated: one plane per aperture on the outer wall face (pushed 1.5 cm out so it does not flicker) */
   (G.apertures||[]).forEach(ap=>{
     const n=ap.normal||[0,0],o=0.015;
@@ -1526,7 +1606,7 @@ function rebuildBuilding(){
   if(court){
     /* v13 courtyard: the roof space is simulated as a flat-topped block of equal volume around the court, drawn so */
     const zt=Math.max(eH,...(G.zones||[]).map(z=>z.z1)),rt=p.roof_thick||0.15;
-    if(zt>eH+0.02){ringWalls(g,poly,t,eH,zt,wc);holes.forEach(h=>ringWalls(g,h,t,eH,zt,wc));}
+    if(zt>eH+0.02){ringWalls(g,poly,tOut,eH,zt,wc);holes.forEach(h=>ringWalls(g,h,t,eH,zt,wc));}
     ringSlab(g,poly,holes,zt,rt,rc,ro,0.55);top=zt+rt;
   }else{
   if(G.upper_walls&&G.upper_walls.length)polyMesh(g,G.upper_walls.map(P=>P.map(t2m)),wc,0.45,0.5);
