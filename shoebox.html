@@ -1243,7 +1243,9 @@ function sbTable(R,near){
   const grp={};cols.forEach(c=>grp[c.s]=(grp[c.s]||0)+1);
   const zv=k=>c=>c.z?c.z[k]:null,rv=f=>c=>f(c.r||{});
   const rng=(tv,p,part)=>c=>{const q=sbHist(c.z&&c.z.hist,(tv==='op'?'op':'air')+(p==='s'?'_s':'_y'));return q?100*q[part]/q.total:null;};
-  const G={comfort:['Thermal comfort',[]],temp:['Temperature',[]],vent:['Ventilation',[]],ctx:['Context',[]]};
+  const G={comfort:['Thermal comfort',[]],temp:['Temperature',[]],vent:['Ventilation',[]],sol:['Solar gain (through the windows)',[]],ctx:['Context',[]]};
+  [['solar gain · year','solar_kwh','kWh',0],['solar gain · year per m² floor','solar_kwh_m2','kWh/m²',1],['solar gain · summer','solar_kwh_warm','kWh',0]].forEach(([l,k,u,d])=>G.sol[1].push([l,u,zv(k),d]));
+  MON.forEach((mn,m)=>G.sol[1].push([`solar gain · ${mn}`,'kWh',c=>c.z&&c.z.solar_m?c.z.solar_m[m]:null,0]));
   ['tcp','hsp','csp'].forEach(m=>[80,90].forEach(a=>['y','s'].forEach(p=>G.comfort[1].push([`${m.toUpperCase()} · ${a} % · ${p==='s'?'summer':'year'}`,'%',zv(m+(a===90?'90':'')+(p==='s'?'_s':'')),1]))));
   [['T_op mean · year','t_op_mean'],['T_op mean · summer','t_op_mean_warm'],['T_op peak · year','t_op_peak'],['T_op peak · summer','t_op_peak_warm'],
    ['T_air mean · year','t_air_mean_year'],['T_air mean · summer','t_air_mean_warm'],['T_air peak · year','t_air_peak'],['T_air peak · summer','t_air_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',zv(k),1]));
@@ -1258,7 +1260,7 @@ function sbTable(R,near){
     ['prevailing < 10 °C · summer','h',rv(r=>r.validity_warm?r.validity_warm.below_10:null),0],['prevailing > 33.5 °C · summer','h',rv(r=>r.validity_warm?r.validity_warm.above_33p5:null),0],
     ['outdoor mean temperature','°C',rv(r=>r.t_out_mean),1],['thermal mass (Honeybee)','kJ/m²K',rv(r=>r.tm_honeybee),0],['window-to-wall ratio achieved','',rv(r=>r.wwr_achieved),3],
     ['night wind summer · sector','',rv(r=>r.wind_night_warm&&r.wind_night_warm.sector||null),null],['night wind summer · speed','m/s',rv(r=>r.wind_night_warm?r.wind_night_warm.speed:null),1]);
-  const order=[SB.tab,...['comfort','temp','vent'].filter(k=>k!==SB.tab),'ctx'];
+  const order=[SB.tab,...['comfort','temp','vent'].filter(k=>k!==SB.tab),'sol','ctx'];
   let h=`<div class="sb-k" style="margin-bottom:6px">all values, all zones and climates (present / 2050 / 2080, SSP5-8.5)${SB.cmp?', baseline columns shaded':''}</div><table class="sb-table"><thead><tr><th></th><th></th>`;
   SCN.forEach(s=>{if(grp[s])h+=`<th colspan="${grp[s]}" class="${s===near?'cur':''}" style="text-align:center">${SCN_TAB[s]}</th>`;});
   h+=`</tr><tr><th>value</th><th>unit</th>${cols.map(c=>`<th class="${c.base?'bcol':''}">${c.base?'baseline':c.z.name}</th>`).join('')}</tr></thead><tbody>`;
@@ -1274,7 +1276,8 @@ function renderSaved(){
   const svs=S.saved.map(sv=>({sv,now:interp(S.step,sv.results)}));
   const val=(res,fn,base)=>sbAt(fn,res,base);
   const ks=[['TCP',(r,z)=>z&&z[sbCK('tcp')],1],['HSP',(r,z)=>z&&z[sbCK('hsp')],1],['CSP',(r,z)=>z&&z[sbCK('csp')],1],
-    ['T_op mean',(r,z)=>z&&z[SB.per==='s'?'t_op_mean_warm':'t_op_mean'],1],['NHR',(r,z)=>z&&z.nhr,2],['ACH',(r,z)=>z&&z[SB.per==='s'?'ach_night_mean_warm':'ach_mean_year'],2]];
+    ['T_op mean',(r,z)=>z&&z[SB.per==='s'?'t_op_mean_warm':'t_op_mean'],1],['NHR',(r,z)=>z&&z.nhr,2],['ACH',(r,z)=>z&&z[SB.per==='s'?'ach_night_mean_warm':'ach_mean_year'],2],
+    ['solar kWh/m²',(r,z)=>z&&(SB.per==='s'?(z.solar_kwh_warm!=null&&z.floor_area?z.solar_kwh_warm/z.floor_area:null):z.solar_kwh_m2),1]];
   const row=(nm,color,res,i,base)=>`<tr ${i!=null?`data-i="${i}"`:''}><td class="nm" style="color:${color}">${i!=null?`<span data-load="${i}" title="click: load, double-click: rename">${esc(nm)}</span><span class="x" data-del="${i}">×</span>`:esc(nm)}</td>${ks.map(([,f,d])=>`<td>${sbF(val(res,f,base),d)}</td>`).join('')}</tr>`;
   let h=`<table><thead><tr><th class="nm"></th>${ks.map(k=>`<th>${k[0]}</th>`).join('')}</tr></thead><tbody>`+row('this run','var(--terracotta)',R,null,false)+
     (S.base?row('baseline','var(--ink)',S.base,null,true):'')+svs.map((o,i)=>row(o.sv.name,o.sv.color,o.sv.results,i,false)).join('')+'</tbody></table>'+
