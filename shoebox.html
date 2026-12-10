@@ -79,6 +79,9 @@ select:hover,select:focus{border-color:var(--terracotta);outline:none;}
 .readout{display:flex;gap:16px;flex-wrap:wrap;font-size:10.5px;color:var(--ink-soft);}
 .readout b{color:var(--ink);font-weight:600;}
 
+/* v472: the run card floats at the bottom of the parameter column, always in reach while scrolling */
+.run-dock{position:sticky;bottom:-14px;z-index:5;box-shadow:0 -6px 14px -6px rgba(0,0,0,.25);}
+.run-dock .card-body{gap:5px;padding:8px 12px;}
 .run-btn{font-size:12px;font-weight:600;padding:9px 13px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;width:100%;}
 html[data-theme="dark"] .run-btn{color:#111315;}
 .run-btn:hover{background:var(--terracotta-deep);border-color:var(--terracotta-deep);color:var(--paper);}
@@ -185,7 +188,7 @@ body.min details,body.min .module,body.min #methodNote,body.min .pin-info:not(.w
 .strat-card .card-body{gap:9px;}
 .strat-row{display:flex;flex-wrap:wrap;gap:8px;}
 .strat-i{position:relative;display:flex;flex-direction:column;align-items:center;width:58px;font-size:9px;line-height:1.25;text-align:center;color:var(--ink-soft);cursor:help;}
-.strat-i .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#1a1a1a;}
+.strat-i .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;}
 .strat-i .ic svg{width:100%;height:100%;}
 .strat-i .pc{font-weight:600;color:var(--ink);margin-top:2px;}
 .strat-more{margin-top:10px;font-size:9px;color:var(--ink-soft);}.strat-more b{display:block;margin-bottom:5px;color:var(--ink);font-weight:600;}
@@ -440,7 +443,7 @@ const SLIDERS={
   storeys:{label:'storeys',unit:'',dec:0,step:1},
   storey_h:{label:'storey height',unit:'m',dec:2,step:0.05},
   int_slab_t:{label:'thickness',unit:'m',dec:2,step:0.01},
-  ground_slab_t:{label:'thickness',unit:'m',dec:2,step:0.01},
+  ground_slab_t:{label:'ground slab thickness',unit:'m',dec:2,step:0.01},
   exposed_floor_t:{label:'thickness',unit:'m',dec:2,step:0.01},
   north_angle:{label:'north angle',unit:'°',dec:0,step:1},
   buffer_h:{label:'buffer height',unit:'m',dec:1,step:0.1},
@@ -520,13 +523,15 @@ const STRAT_TIPS={
   water_features_evaporation:{t:[['evaporative cooling','–',NA]],s:['givoni94']},
   vegetative_evaporation:{t:[['plants, green roof','–',NA]],s:['givoni94','akbari']},
 };
-const STRAT_CAT_COL={'heat harvesting':'#F0DC4E','heat preservation':'#78B7E6','heat prevention':'#ED7470','heat attenuation':'#F3B33E','heat dissipation':'#CA71F7'};
+const STRAT_CAT_COL={'heat harvesting':'#8EDDEB','heat preservation':'#78B7E6','heat prevention':'#ED7470','heat attenuation':'#F3B33E','heat dissipation':'#F28C38'};
+/* v474: icons without background, the line in the category colour (as on the website) */
+const STRAT_CAT_LINE={'heat harvesting':'#1489B8','heat preservation':'#2C5FC4','heat prevention':'#CC3530','heat attenuation':'#B07000','heat dissipation':'#D9580A'};
 const stratLabel=k=>{const t=String(k).replace(/_/g,' ').replace('absorbtion','absorption');return t.charAt(0).toUpperCase()+t.slice(1);};
 const GUY_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 83.1 84.63"> <g id="Layer_3" data-name="Layer 3"> <path fill="currentColor" d="M19.96,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/> <path fill="currentColor" d="M56.02,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/> <path fill="currentColor" d="M76.54,34.74c-5.37,2.87-11.9,1.4-15.57-3.2-.74-.93-.44-2.33.62-2.89l18.18-9.73c1.05-.56,2.38-.05,2.75,1.09,1.79,5.6-.61,11.85-5.98,14.73Z"/> <path fill="currentColor" d="M.51,38.19c1.72-5.84,7.36-9.46,13.21-8.84,1.19.13,1.96,1.32,1.62,2.47l-5.84,19.77c-.34,1.15-1.64,1.73-2.7,1.19-5.25-2.66-8.01-8.76-6.29-14.6Z"/> <path fill="currentColor" d="M60.57,49.06l-8.07-36.61h-.02c-1.21-7.07-7.35-12.45-14.77-12.45s-13.55,5.38-14.77,12.45h-.01l-7.74,37.52c-.03.13-.05.27-.08.4l-.03.14h0c-.15.87-.23,1.75-.23,2.65,0,10.57,10.35,19.15,23.12,19.15s23.12-8.57,23.12-19.15c0-1.41-.19-2.78-.54-4.1ZM37.99,25.21c-5.8,0-10.5-4.7-10.5-10.5s4.7-10.5,10.5-10.5,10.5,4.7,10.5,10.5-4.7,10.5-10.5,10.5Z"/> </g> </svg>`;
 S.strats=null;
 function stratCardHTML(){
   const it=S.strats;
-  const ic=x=>`<div class="ic" style="background:${STRAT_CAT_COL[x.cat]||'#C7C7C7'}">${x.icon||''}</div>`,more=it?it.slice(8):[];
+  const ic=x=>`<div class="ic" style="color:${STRAT_CAT_LINE[x.cat]||'var(--ink)'}">${x.icon||''}</div>`,more=it?it.slice(8):[];
   const row=it&&it.length?`<div class="strat-row">${it.slice(0,8).map((x,i)=>`<div class="strat-i" data-i="${i}">${ic(x)}<div>${stratLabel(x.key)}</div>${x.pct!=null?`<div class="pc">${Math.round(x.pct)} %</div>`:''}</div>`).join('')}</div>`+
      (more.length?`<div class="strat-more"><b>also found</b><div class="strat-row">${more.map((x,j)=>`<div class="strat-i sm" data-i="${j+8}" title="${stratLabel(x.key)}${x.pct!=null?' '+Math.round(x.pct)+' %':''}">${ic(x)}</div>`).join('')}</div></div>`:'')+
      `<div class="note">Typical strategies near your pin, the same list as in findSTRATEGIES (8 most typical, then also found). Hover one to see which shoebox parameters to change.</div>`
@@ -618,7 +623,7 @@ function buildPanel(){
        <div class="row"><label for="int_slab">interior slab</label><select id="int_slab">${optsOf(c.int_slabs)}</select></div><div id="intT">${sliderRow('int_slab_t')}</div>
        <div class="row"><label for="ground_slab">ground slab</label><select id="ground_slab">${optsOf(c.ground_slabs)}</select></div><div id="groundT">${sliderRow('ground_slab_t')}</div>
        <div id="expRow"><div class="row"><label for="exposed_floor">exposed floor</label><select id="exposed_floor">${optsOf(c.exposed_floors)}</select></div><div id="expT">${sliderRow('exposed_floor_t')}</div></div>
-       <div class="note">Interior slab between the storeys and below a closed roof space. auto = fallback from the wall material as in dxf_analyse: ${Object.entries(fb).map(([k,v])=>k+' → '+v[0]+' '+v[1]+' m').join(', ')}. Ground slab on the ground (corpus: earth clay 0.20 m). Exposed floor only when elevated (corpus: timber solid 0.05 m).</div>`+
+       <div class="note">Interior slab between the storeys and below a closed roof space. auto = fallback from the wall material as in dxf_analyse: ${Object.entries(fb).map(([k,v])=>k+' → '+v[0]+' '+v[1]+' m').join(', ')}. Ground slab on the ground (corpus: earth clay 0.20 m, all cases); its thickness 0.05 to 1 m with the slider, up to 2 m typed. Exposed floor only when elevated (corpus: timber solid 0.05 m).</div>`+
       `<div class="sub">use</div>
        <div class="row"><label for="gains">internal gains</label><select id="gains"><option value="vernacular">vernacular (people only)</option><option value="modern">modern residential</option></select></div>
        <div class="note">Vernacular = people only, no lighting or electric equipment (as in the corpus). Modern residential = the same people plus lighting${c.gains_modern?' '+c.gains_modern.lighting+' W/m²':''} and equipment${c.gains_modern?' '+c.gains_modern.equipment+' W/m²':''} with their daily schedules (DOE prototype apartment, ASHRAE 90.1-2019).</div>`)+
@@ -658,7 +663,7 @@ function buildPanel(){
        ${sliderRow('nb_gap')}
        <div class="seg" id="terSeg">${c.terrains.map(x=>`<button data-v="${x}">${x==='auto'?'terrain auto':x}</button>`).join('')}</div>
        <div class="note">Terrain (wind profile in EnergyPlus). auto: ${Object.entries(c.fixed.terrain_auto).map(([k,v])=>k+' → '+v).join(', ')} (by the preset).</div>`)+
-    `<div class="card-window"><div class="card-body">
+    `<div class="card-window run-dock"><div class="card-body">
        <button class="run-btn" id="runBtn">Run simulation</button><div class="note" id="usageNote" style="display:none"></div>
        <button class="btn" id="rouletteBtn" style="width:100%;margin-top:6px;" title="random morphology, then run it">Random morphology</button>
        <div class="chips" id="chips">${SCN.map(s=>`<div class="chip" data-s="${s}">${SCN_LABEL[s]}</div>`).join('')}</div>
