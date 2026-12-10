@@ -2564,7 +2564,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v474 alpha</span>
+    <span class="vf-version">v475 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2579,7 +2579,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v474 alpha</span>
+    <span class="vf-version">v475 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -3797,7 +3797,8 @@ function refreshMap(){
         weight:isSel?2.5:0,
         dashArray:null,
       });
-      mk.setRadius(7);
+      /* v475: with the main strategy overlay the circle is as big as the line icon on top of it */
+      mk.setRadius(window.vfMsOn&&(c.stratP||[]).length&&stratNorm(c.stratP[0])?17:7);
     }
     if(mk.getTooltip&&mk.getTooltip())mk.setTooltipContent(markerTip(c));
     if(isSel&&mk.bringToFront&&map.hasLayer(mk))mk.bringToFront();
@@ -15671,7 +15672,7 @@ initFindStrategies();
     });
     msLayer.addTo(map);
   };
-  function setMain(on){msOn=!!on;window.vfRefreshMain();sync();}
+  function setMain(on){msOn=!!on;window.vfMsOn=msOn;window.vfRefreshMain();if(typeof refreshMap==='function')refreshMap();sync();}
 
   /* ---- build the toolbars ---- */
   const ico={
