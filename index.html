@@ -2564,7 +2564,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v478 alpha</span>
+    <span class="vf-version">v480 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2579,7 +2579,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v478 alpha</span>
+    <span class="vf-version">v480 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -15130,10 +15130,14 @@ function fsSendStep(){const w=fsSbFrame();if(!w||_sbStepFromFrame)return;try{w.p
 function fsSendStrats(){
   const w=fsSbFrame();if(!w||!FS.res)return;
   const items=FS.res.typ.ranked.map(r=>({key:r.key,cat:(stratInfo(r.key)||{}).cat||'',pct:Math.round(r.score*100),icon:STRAT_ICONS[r.key]||''}));
-  try{w.postMessage({type:'vf-strategies',items:items},'*');}catch(e){}
+  /* v479: materials of the cases behind the pin (free text), for the optional material filter of parameterOPTIMIZATION */
+  const pool=FS.res.pool||[],uq=a=>[...new Set(a.filter(Boolean).map(x=>String(x).toLowerCase().trim()))].slice(0,80);
+  const mats={wall:uq(pool.map(c=>c.facadeMat).concat(pool.map(c=>c.structure))),roof:uq(pool.map(c=>c.roofMat))};
+  try{w.postMessage({type:'vf-strategies',items:items,mats:mats},'*');}catch(e){}
 }
 window.addEventListener('message',e=>{
   const d=e.data;if(!d)return;
+  if(d.type==='vf-open-game'){if(typeof openEggGame==='function')openEggGame();return;}
   if(d.type==='vf-shoebox-step'){const ns=d.step<=1?0:d.step<=5?1:2;if(ns!==scn){_sbStepFromFrame=true;scn=ns;renderSlider();if(window._vfOnScenarioChange)window._vfOnScenarioChange();_sbStepFromFrame=false;}return;}
   if(d.type!=='vf-shoebox-saved')return;
   FS.sbSaved=Array.isArray(d.items)?d.items.slice(0,8):[];

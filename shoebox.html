@@ -286,6 +286,48 @@ body.min details,body.min .module,body.min #methodNote,body.min .pin-info:not(.w
 .sb-saved .x{cursor:pointer;color:var(--ink-faint);margin-left:6px;}
 .sb-saved tr.act td{background:var(--terracotta-dim);}
 .sb-vbars{width:100%;max-width:680px;height:auto;display:block;margin:0 auto;}
+/* v479 parameterOPTIMIZATION */
+.opt-host{position:relative;padding-right:18px;}
+.opt-wrap{position:relative;padding-right:18px;}
+.opt-star{position:absolute;right:0;top:50%;transform:translateY(-50%);width:16px;height:16px;padding:0;border:0;background:none;color:var(--ink-faint);opacity:.6;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.opt-star:hover{opacity:1;color:var(--ink-soft);}
+.opt-star.done{color:#E8B400;opacity:1;}
+.opt-modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9000;display:flex;align-items:center;justify-content:center;}
+.opt-card{background:var(--paper);color:var(--ink);border:1px solid var(--line-strong);width:min(640px,94vw);max-height:92vh;overflow:auto;padding:18px 22px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:var(--mono);}
+.ufo-wrap{color:var(--ink-soft);width:220px;margin:0 auto 4px;animation:ufoHover 2.6s ease-in-out infinite;}
+.ufo-wrap.sm{width:120px;}
+.ufo-svg{display:block;width:100%;height:auto;}
+.guy-wrap{color:var(--ink-soft);width:64px;margin:0 auto;animation:ufoHover 2.2s ease-in-out infinite;}
+.guy-wrap svg{display:block;width:100%;height:auto;}
+@keyframes ufoHover{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.opt-h{font:700 15px var(--mono);text-align:center;margin:6px 0 2px;letter-spacing:.02em;}
+.opt-p{text-align:center;font-size:12px;color:var(--ink-soft);margin-bottom:10px;}
+.opt-s{font-size:12px;line-height:1.55;margin:6px 0;}
+.opt-vals{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;}.opt-vals span{font-size:10.5px;border:1px solid var(--line);padding:2px 6px;color:var(--ink-soft);}
+.opt-pw{width:100%;box-sizing:border-box;font:12px var(--mono);padding:7px 8px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);margin-top:8px;}
+.opt-err{color:#C0392B;font-size:11.5px;margin-top:6px;}.opt-err:empty{display:none;}
+.opt-dis{font-size:10.5px;color:var(--ink-faint);margin-top:10px;line-height:1.5;}
+.opt-b{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.opt-btn{font:11px var(--mono);padding:7px 12px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;}
+.opt-btn:hover{border-color:var(--ink);}.opt-btn.main{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.opt-btn:disabled{opacity:.4;cursor:not-allowed;}.opt-btn.sm{padding:3px 8px;font-size:10px;}
+.opt-bar{height:8px;border:1px solid var(--line-strong);margin:12px 0 6px;}.opt-bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s;}
+.opt-prog{font-size:11px;color:var(--ink-soft);text-align:center;}
+.opt-wait{text-align:center;font-style:italic;}
+.opt-met{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}.opt-met label{font-size:11px;color:var(--ink-soft);}.opt-met select{width:auto;flex:1;min-width:160px;}
+.opt-chart svg{width:100%;height:auto;display:block;}
+.opt-leg{display:flex;gap:14px;font-size:10.5px;color:var(--ink-soft);margin:4px 0 8px;flex-wrap:wrap;}
+.sw{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;}
+.opt-best{width:100%;border-collapse:collapse;font-size:11.5px;}.opt-best td{padding:4px 6px;border-top:1px solid var(--line);}.opt-best td:last-child{text-align:right;}
+.imp{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;display:flex;flex-direction:column;gap:3px;}
+.imp>b{font-size:11px;margin-bottom:2px;}
+.imp-r{display:grid;grid-template-columns:1fr 62px 26px;align-items:center;gap:6px;background:none;border:0;padding:2px 0;font:11px var(--mono);color:var(--ink);text-align:left;cursor:pointer;}
+.imp-r:hover span{text-decoration:underline;}
+.imp-r i{height:6px;background:var(--ink-soft);display:block;}
+.imp-r em{font-style:normal;color:var(--ink-faint);text-align:right;font-size:10px;}
+.ns-r{font-size:11px;}.ns-r em{font-style:normal;color:var(--ink-faint);}.ns-r .note{margin-top:1px;}
+.flash{animation:vfFlash 1.6s ease;}
+@keyframes vfFlash{0%,30%{background:rgba(232,180,0,.35);}100%{background:transparent;}}
 </style>
 </head>
 <body>
@@ -540,7 +582,7 @@ function stratCardHTML(){
      (more.length?`<div class="strat-more"><b>also found</b><div class="strat-row">${more.map((x,j)=>`<div class="strat-i sm" data-i="${j+8}" title="${stratLabel(x.key)}${x.pct!=null?' '+Math.round(x.pct)+' %':''}">${ic(x)}</div>`).join('')}</div></div>`:'')+
      `<div class="note">Typical strategies near your pin, the same list as in findSTRATEGIES (8 most typical, then also found). Hover one to see which shoebox parameters to change.</div>`
    :`<div class="note">Opened on its own: the strategies appear here when the shoebox is opened from findSTRATEGIES on the website.</div>`;
-  return card('strategies',row+`<div class="apply-wrap"><button class="apply-btn" disabled>&gt;applySTRATEGIES</button><div class="apply-soon">${GUY_SVG}<span>Will be added soon</span></div></div>`).replace('class="card-window"','class="card-window strat-card"');
+  return card('strategies',row+impHTML()+`<div class="apply-wrap"><button class="apply-btn" disabled>&gt;applySTRATEGIES</button><div class="apply-soon">${GUY_SVG}<span>Will be added soon</span></div></div>`).replace('class="card-window"','class="card-window strat-card"');
 }
 function stratTipHTML(x){
   const t=STRAT_TIPS[x.key];
@@ -556,6 +598,7 @@ function wireStrats(){
       tip.style.left=Math.min(r.right+10,innerWidth-312)+'px';tip.style.top=Math.max(8,Math.min(r.top,innerHeight-tip.offsetHeight-8))+'px';});
     el.addEventListener('mouseleave',()=>{const tip=document.getElementById('stratTip');if(tip)tip.style.display='none';});
   });
+  wireImp();
 }
 function setStrats(items){
   S.strats=(items||[]).filter(x=>x&&x.key);   /* v464: all of them, as in the findSTRATEGIES tab: 8 typical + also found */
@@ -564,7 +607,7 @@ function setStrats(items){
 (function(){
   const q=new URLSearchParams(location.search).get('strat');
   if(q)S.strats=q.split(',').map(t=>{const [k,p]=t.split(':');return{key:k.trim(),pct:p!=null?+p:null,cat:''};}).filter(x=>x.key);
-  window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='vf-strategies')setStrats(d.items);});
+  window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='vf-strategies'){if(d.mats)S.caseMats=d.mats;setStrats(d.items);}});
 })();
 /* saved shoeboxes for the findSTRATEGIES PDF handout (page 2, max 6) */
 function shoeboxSummary(){
@@ -596,6 +639,369 @@ function card(title,body){
 const pretty=id=>id.replace(/_/g,' ');
 const optLabel=id=>id==='auto'?'auto (fallback from the wall)':id.startsWith('HB:')?id.replace('HB:','HB ')+' (generic)':pretty(id);
 const optsOf=list=>list.map(m=>`<option value="${m.id}">${optLabel(m.id)}</option>`).join('');
+/* ==================================================================
+   v479 parameterOPTIMIZATION
+   - strategy card: most important shoebox parameters (from the typical strategies) + strategies the shoebox does not simulate
+   - grey star next to every slider (and material / opening dropdown): one parameter is swept, everything else stays,
+     every value = one normal run (TMYx, 2050, 2080). Result: best value on average of the three + per line, graph, PNG.
+   ================================================================== */
+const UFO_SVG=`<svg class="ufo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480.04 148.37"><g fill="currentColor"><path opacity=".55" d="M269.44,53.88c-6.08-.28-10.94-4.89-11.74-10.72-.16-1.18.82-2.22,2.01-2.17l20.59.95c1.19.05,2.07,1.18,1.8,2.34-1.33,5.73-6.59,9.87-12.67,9.59Z"/><path opacity=".8" d="M273.84,46.38c-5.2,3.17-11.81,2.06-15.72-2.33-.8-.89-.56-2.3.46-2.92l17.61-10.72c1.02-.62,2.38-.18,2.8.93,2.1,5.49.05,11.87-5.15,15.03Z"/><path opacity=".55" d="M201.9,53.88c6.08-.28,10.94-4.89,11.74-10.72.16-1.18-.82-2.22-2.01-2.17l-20.59.95c-1.19.05-2.07,1.18-1.8,2.34,1.33,5.73,6.59,9.87,12.67,9.59Z"/><path opacity=".8" d="M197.51,46.38c5.2,3.17,11.81,2.06,15.72-2.33.8-.89.56-2.3-.46-2.92l-17.61-10.72c-1.02-.62-2.38-.18-2.8.93-2.1,5.49-.05,11.87,5.15,15.03Z"/><path d="M273.81,38.92c-3.08,5.25-9.43,7.4-14.95,5.39-1.12-.41-1.58-1.76-.98-2.79l10.43-17.78c.61-1.03,2.01-1.29,2.91-.5,4.45,3.84,5.67,10.43,2.58,15.68Z"/><path d="M197.53,38.92c3.08,5.25,9.43,7.4,14.95,5.39,1.12-.41,1.58-1.76.98-2.79l-10.43-17.78c-.61-1.03-2.01-1.29-2.91-.5-4.45,3.84-5.67,10.43-2.58,15.68Z"/><path d="M235.05,7c40.84,0,76.27,22.14,85.88,53.12-.65-.05-1.3-.1-1.95-.15-1.55-.12-3.1-.23-4.66-.35-1.7-.13-3.42-.25-5.14-.36-1.71-.12-3.44-.23-5.16-.33-1.73-.11-3.46-.21-5.2-.31-1.74-.1-3.48-.19-5.23-.28-1.74-.09-3.5-.17-5.25-.25-1.76-.08-3.52-.16-5.28-.23-1.76-.07-3.53-.14-5.3-.2-5.32-.19-10.67-.34-16.05-.44-2.24-.05-4.47-.09-6.71-.12-1.53-.02-3.05-.04-4.58-.05-3.46-.03-6.92-.05-10.4-.05-2.42,0-4.84.01-7.25.03-1.66,0-3.32.02-4.97.04-5.78.06-11.52.17-17.23.33-1.85.05-3.7.11-5.55.17-1.69.05-3.38.11-5.07.18-2.38.08-4.75.18-7.11.28-1.59.07-3.17.15-4.74.23-1.14.05-2.28.11-3.41.17-1.52.08-3.04.16-4.56.25-1.49.09-2.97.18-4.44.27-1.3.07-2.59.16-3.89.25-2.42.16-4.82.33-7.21.5-1.18.08-2.36.17-3.53.27-1.42.11-2.84.22-4.24.34-1.91.15-3.81.32-5.7.49-.74.06-1.48.12-2.21.19,9.2-31.49,44.75-53.99,86.14-53.99M235.05,0c-21.28,0-42.19,5.77-58.87,16.26-16.98,10.67-29.05,25.86-33.99,42.77l-2.9,9.92,10.29-.99c.7-.07,1.4-.12,2.1-.18h.03s.03,0,.03,0c1.86-.17,3.74-.33,5.62-.48h.03s.03,0,.03,0c1.38-.12,2.77-.23,4.17-.33h.03s.04,0,.04,0c1.13-.1,2.27-.18,3.4-.26,2.4-.17,4.79-.34,7.2-.5h.01s.05,0,.05,0c1.25-.09,2.49-.17,3.74-.24h.03s.03,0,.03,0c1.47-.09,2.94-.18,4.43-.27,1.43-.08,2.87-.16,4.3-.24h.2c1.11-.07,2.23-.13,3.35-.18h.03s.03,0,.03,0c1.55-.08,3.12-.16,4.69-.23,2.35-.1,4.69-.2,7.04-.28h.03s.03,0,.03,0c1.66-.07,3.33-.13,4.99-.18h.31c1.74-.07,3.48-.12,5.22-.17,5.67-.16,11.42-.27,17.11-.33,1.63-.02,3.27-.04,4.9-.04h.06c2.39-.02,4.79-.03,7.19-.03,3.13,0,6.42.02,10.34.05,1.5.01,2.98.03,4.47.05h.08c2.22.03,4.43.07,6.64.12,5.12.1,10.48.24,15.96.44,1.77.06,3.53.13,5.27.2,1.66.07,3.33.14,4.99.22h.25s.22.02.22.02c1.66.08,3.33.15,4.99.24,1.75.09,3.47.18,5.19.28,1.73.1,3.44.2,5.16.31,1.73.1,3.43.21,5.11.33,1.74.11,3.43.23,5.1.36.75.06,1.51.11,2.26.17.8.06,1.6.12,2.39.18l1.95.15,10.28.8-3.06-9.85C317.01,23.87,278.95,0,235.05,0h0Z"/><path d="M316.7,114.47c-.14.17-.45.47-1.11.88l-.37.22-6.38,8.01c-2.4-1.97-6.2-3.21-9.68-4.13-13.2-3.47-37.76-5.62-64.11-5.62s-50.92,2.15-64.12,5.62c-3.47.92-7.27,2.16-9.67,4.13l-6.37-8.01-.37-.22c-.66-.41-.98-.71-1.12-.88,2.51-3.73,31.15-10.11,81.65-10.11s79.14,6.38,81.65,10.11Z"/><path d="M327.55,65.69c69.34,6.12,122.55,19.44,143.16,34.82-.25-.11-.51-.23-.77-.33-.69-.3-1.41-.6-2.15-.9-.37-.15-.75-.29-1.13-.44-.38-.15-.77-.29-1.16-.44-.8-.31-1.63-.6-2.48-.89-.82-.28-1.66-.56-2.53-.84-.88-.29-1.79-.57-2.72-.85-.69-.21-1.39-.42-2.11-.62-.72-.21-1.44-.41-2.19-.61-.49-.14-.99-.27-1.5-.41-.58-.16-1.16-.31-1.75-.46-.43-.11-.87-.22-1.31-.33-.55-.13-1.1-.27-1.66-.41-2.23-.54-4.55-1.07-6.96-1.59-.59-.13-1.19-.26-1.8-.38-1.69-.36-3.43-.71-5.21-1.06-1.41-.28-2.85-.55-4.32-.82-1-.18-2.01-.36-3.03-.55-.77-.14-1.54-.27-2.33-.4-.39-.07-.79-.14-1.18-.2-1.98-.34-4-.67-6.07-.99-1.47-.24-2.96-.47-4.48-.69-.72-.11-1.44-.22-2.16-.32-.73-.11-1.45-.21-2.19-.32-2.19-.31-4.42-.62-6.68-.92s-4.55-.59-6.88-.88c-.77-.1-1.55-.19-2.33-.28-4.19-.5-8.48-.99-12.86-1.45-.51-.06-1.02-.11-1.53-.16-.82-.08-1.64-.16-2.47-.25-1.12-.11-2.24-.22-3.37-.33-2.48-.24-4.98-.48-7.51-.7-.57-.05-1.14-.1-1.71-.15-.85-.07-1.71-.15-2.57-.22-1.71-.15-3.44-.29-5.18-.43-.87-.07-1.75-.14-2.62-.21-13.13-1.02-26.84-1.86-41-2.5-1.61-.08-3.22-.15-4.84-.21-2.34-.1-4.68-.2-7.04-.29-3.34-.12-6.7-.23-10.08-.34-6.18-.19-12.43-.34-18.74-.45-3.58-.07-7.19-.13-10.82-.16-6.37-.08-12.8-.12-19.27-.12s-12.88.04-19.25.11c-5.54.07-11.04.16-16.49.28-4.38.1-8.73.21-13.04.34-3.4.1-6.78.22-10.13.34-2.36.09-4.71.19-7.04.29-1.62.06-3.23.13-4.84.21-14.16.64-27.88,1.48-41,2.5-1.48.11-2.95.23-4.41.35-1.14.1-2.26.19-3.39.29-.86.07-1.72.15-2.57.22-.57.05-1.14.1-1.71.15-2.83.25-5.63.52-8.4.79-.83.07-1.66.16-2.48.24-.83.09-1.65.17-2.47.25-.51.05-1.02.1-1.53.16-2.02.21-4.02.43-6.01.65-1.98.22-3.95.44-5.89.68-1.11.13-2.21.26-3.3.4-.77.1-1.54.2-2.31.29-3.48.43-6.89.89-10.22,1.36-.35.05-.69.1-1.03.15-1.11.16-2.22.32-3.31.48-.35.05-.7.1-1.04.16-.76.11-1.51.23-2.26.34-1.43.22-2.84.45-4.23.67-.06,0-.12.01-.18.03-.72.12-1.44.23-2.15.35-2.13.36-4.22.71-6.25,1.08-1.35.23-2.68.48-3.99.73-.61.11-1.22.23-1.82.35-.6.12-1.2.23-1.79.35-1.18.23-2.34.46-3.48.71-.76.15-1.51.32-2.26.48-.6.13-1.19.26-1.77.39-.58.13-1.16.26-1.73.39s-1.13.26-1.69.39c-.45.1-.89.21-1.33.32-.39.09-.78.18-1.16.28-.38.09-.76.18-1.13.28-.4.1-.79.2-1.17.3-1.08.27-2.13.55-3.15.83-.63.17-1.25.34-1.85.52-1.22.34-2.39.69-3.54,1.05-.57.17-1.13.35-1.68.53-2.21.7-4.26,1.42-6.17,2.17-.38.15-.76.29-1.13.44-.37.15-.73.29-1.09.45-.36.15-.71.3-1.06.45-.19.08-.38.16-.56.24,6.82-5.07,17.19-9.99,30.71-14.49,26.18-8.71,62.6-15.48,105.35-19.61.05,0,.1-.01.15-.01.09,0,.2-.01.32-.03,29.84-2.84,61.45-4.28,93.95-4.28,28.95,0,57.24,1.14,84.06,3.4,1.16.1,2.32.2,3.47.29Z"/><path d="M304.27,128.87c-.61-.45-2.36-1.46-6.89-2.65-12.66-3.32-36.54-5.39-62.33-5.39s-49.68,2.07-62.34,5.39c-4.53,1.19-6.27,2.2-6.88,2.65,5.79,3.46,31.12,7.78,69.22,7.78s63.44-4.31,69.22-7.78Z"/><path d="M235.05,113.83c26.35,0,50.91,2.15,64.11,5.62,3.48.92,7.28,2.16,9.68,4.13l6.38-8.01.37-.22c.66-.41.97-.71,1.11-.88-2.51-3.73-31.14-10.11-81.65-10.11s-79.14,6.38-81.65,10.11c.14.17.46.47,1.12.88l.37.22,6.37,8.01c2.4-1.97,6.2-3.21,9.67-4.13,13.2-3.47,37.77-5.62,64.12-5.62Z"/><path d="M480.03,114.23c-.01-.16-.04-.32-.08-.48-.03-.16-.08-.33-.15-.5-.03-.08-.07-.17-.1-.25-.04-.09-.08-.17-.12-.26-.15-.34-.37-.69-.66-1.04-.14-.17-.29-.35-.45-.53-.08-.1-.17-.19-.26-.27-.09-.1-.17-.19-.27-.28-.17-.19-.38-.37-.6-.55-.22-.18-.45-.37-.69-.56-.19-.15-.39-.3-.6-.45-.19-.14-.38-.27-.58-.41-.57-.38-1.19-.77-1.87-1.16-.36-.21-.74-.42-1.14-.63-.2-.1-.4-.21-.6-.32-.61-.32-1.27-.64-1.97-.96h0c-.2-.09-.41-.19-.62-.28-.27-.12-.55-.25-.84-.37-.57-.25-1.17-.5-1.79-.75-.3-.12-.62-.25-.94-.37-.42-.17-.86-.33-1.31-.5-.89-.33-1.81-.66-2.78-.99-.3-.1-.61-.21-.92-.31-.62-.21-1.26-.42-1.92-.63-.04,0-.08-.02-.12-.04-1.27-.41-2.61-.81-4.01-1.21-1.12-.32-2.29-.64-3.5-.96-1.79-.49-3.68-.97-5.67-1.44-.66-.17-1.34-.33-2.03-.48-.68-.17-1.38-.33-2.09-.48-.71-.16-1.43-.32-2.16-.48-.41-.09-.83-.18-1.26-.27-.84-.18-1.7-.36-2.57-.54-1.23-.25-2.48-.5-3.76-.75-.64-.12-1.29-.25-1.95-.37-1.31-.26-2.65-.5-4.02-.74-2.06-.37-4.18-.74-6.38-1.1-.73-.12-1.47-.24-2.21-.36-2.24-.36-4.55-.72-6.93-1.07-1.09-.16-2.19-.32-3.3-.48-1.06-.15-2.13-.3-3.2-.45-.74-.1-1.47-.2-2.21-.3-1.91-.26-3.83-.51-5.78-.75-.76-.1-1.53-.2-2.3-.29-7.69-.95-15.73-1.82-24.05-2.61-.83-.08-1.67-.16-2.51-.24-1.67-.15-3.36-.31-5.06-.45-.85-.08-1.7-.15-2.56-.22-3.67-.32-7.39-.62-11.16-.9-2.38-.17-4.77-.34-7.19-.51-2.9-.2-5.82-.39-8.76-.57-1.8-.11-3.61-.22-5.43-.32-.71-.04-1.43-.09-2.15-.12-2.74-.16-5.51-.3-8.29-.44-14.92-.74-30.36-1.26-46.15-1.55-3.58-.07-7.17-.13-10.78-.16-6.35-.08-12.76-.12-19.2-.12s-12.79.04-19.12.11c-3.64.04-7.26.1-10.86.17-15.79.29-31.23.81-46.15,1.55-2.78.14-5.55.28-8.29.44-.72.03-1.44.08-2.15.12-1.82.1-3.63.21-5.43.32-2.95.18-5.87.37-8.76.57-2.42.17-4.81.34-7.19.51-3.77.28-7.49.58-11.16.9-.86.07-1.71.14-2.56.22-1.7.14-3.39.3-5.06.45-1.38.13-2.75.26-4.12.39-2.46.24-4.91.48-7.32.74-.81.08-1.61.17-2.41.25-4.33.47-8.57.96-12.71,1.47-1.21.15-2.41.3-3.6.45-3.77.48-7.46.98-11.05,1.51-.72.1-1.44.2-2.15.31-2.38.35-4.69.71-6.93,1.07-.74.12-1.48.24-2.21.36-2.92.48-5.73.97-8.41,1.47-.67.12-1.33.24-1.99.37-.66.12-1.31.25-1.95.37-1.28.25-2.53.5-3.76.75-.5.1-.99.2-1.48.31-.97.2-1.93.41-2.87.61-3.52.77-6.78,1.55-9.79,2.33-.6.16-1.19.31-1.77.47-1.2.32-2.36.65-3.48.96-.69.2-1.35.4-2.01.6-.34.1-.68.21-1.02.31-.33.11-.66.21-.99.31-7.87,2.48-13.3,4.95-16.7,7.27-.14.1-.28.2-.42.29-.27.18-.52.37-.76.57-.49.38-.92.75-1.29,1.11-.1.09-.19.19-.28.28-.08.09-.17.18-.25.27-.08.09-.16.18-.23.27-.08.09-.15.17-.22.26-.29.35-.5.7-.66,1.04-.04.09-.08.17-.12.26-.03.08-.07.17-.1.25-.06.17-.11.33-.15.5-.05.16-.07.32-.08.48-.01.08-.01.17-.01.26,0,6.24,18.1,15.63,68.91,23.25,24.52,3.68,53.4,6.47,84.89,8.26l7.15.39,3.61-13.17s-1.43-.69-3-2.06c-1.38-1.19-2.91-2.84-2.91-2.84l-7.14-8.97c-2.11-1.4-3.18-3.04-3.18-4.86,0-3.44,3.04-7.84,26.8-11.4,16.03-2.41,37.31-3.73,59.92-3.73s43.9,1.32,59.93,3.73c23.75,3.56,26.8,7.96,26.8,11.4,0,1.82-1.07,3.46-3.18,4.86l-7.15,8.97s-1.46,1.73-2.91,2.84c-1.57,1.2-3.03,1.97-3.03,1.97-9.85,5.33-41.27,8.1-70.56,8.1s-60.36-2.74-70.39-8.01l-.11.41-3.5,12.76c25.1,1.3,51.74,1.98,79.07,1.98l69.26-1.5,7.16-.35c35.3-1.74,67.64-4.72,94.69-8.78,50.8-7.62,68.91-17.01,68.91-23.25,0-.09,0-.18,0-.26Z"/><path d="M258.4,64c-.05-.21-.09-.42-.14-.62l-8.07-36.61h-.02c-1.21-7.07-7.35-12.45-14.77-12.45s-13.55,5.38-14.77,12.45h-.01l-7.68,37.24h45.46ZM235.67,18.53c5.8,0,10.5,4.7,10.5,10.5s-4.7,10.5-10.5,10.5-10.5-4.7-10.5-10.5,4.7-10.5,10.5-10.5Z"/></g></svg>`;
+
+/* --- importance: which shoebox parameters serve which strategy ------------------------------- */
+const IMP={
+  wall_mat:{l:'wall material',el:'wall_mat',g:'wall'},wall_thick:{l:'wall thickness',el:'row_wall_thick',g:'wall'},
+  roof_mat:{l:'roof material',el:'roof_mat',g:'roof'},roof_thick:{l:'roof thickness',el:'row_roof_thick',g:'roof'},
+  ground_slab:{l:'ground slab',el:'ground_slab',g:'roof'},exposed_floor:{l:'exposed floor',el:'exposed_floor',g:'roof'},
+  buffer_h:{l:'buffer height / roof space',el:'row_buffer_h',g:'roof'},roof_form:{l:'roof form',el:'roof_form',g:'roof'},
+  shape:{l:'width / depth',el:'row_width',g:'volume'},storeys:{l:'storeys (viewport)',el:'row_storey_h',g:'volume'},
+  storey_h:{l:'storey height',el:'row_storey_h',g:'volume'},elevated:{l:'elevated ground floor',el:'elevSeg',g:'volume'},
+  court:{l:'courtyard',el:'row_court_w',g:'volume'},
+  wwr:{l:'window %',el:'row_wwr_N',g:'openings'},open_type:{l:'opening type',el:'open_N',g:'openings'},
+  glazing:{l:'glazing',el:'glazSeg',g:'openings'},infil:{l:'infiltration',el:'infSeg',g:'openings'},roof_open:{l:'roof opening',el:'row_roof_open',g:'openings'},
+  ovh:{l:'eave depth',el:'row_ovh_N',g:'shading'},shutters:{l:'shutters',el:'shutSeg',g:'shading'},
+  context:{l:'neighbours',el:'ctxSeg',g:'context'},nb_gap:{l:'neighbour distance',el:'row_nb_gap',g:'context'},north_angle:{l:'north angle',el:'row_north_angle',g:'context'},
+};
+const STRAT_PARAMS={
+  albedo_high_absorbtion:['wall_thick','roof_thick'],solar_gains:['wwr','north_angle','glazing'],greenhouse_effect:['wwr','glazing'],
+  insulation:['wall_mat','wall_thick','roof_mat','roof_thick','glazing','infil'],compactness_heat_preservation:['shape','storeys'],
+  internal_gains:['storey_h','infil'],openings_heat_preservation:['wwr','shutters','glazing'],shelter_from_wind:['context','nb_gap','infil'],
+  shading:['ovh','shutters'],albedo_high_reflection:['buffer_h'],floorplan_section_layout:['north_angle','shape','storeys'],
+  openings_heat_prevention:['wwr','shutters','ovh'],solar_control_glazing:['glazing','wwr'],topography:['context'],facade_micro_shading:['ovh'],
+  vegetative_shading:['ovh','context'],urban_density_heat_prevention:['context','nb_gap'],high_thermal_mass:['wall_mat','wall_thick','ground_slab'],
+  troglodytic:['wall_thick','wwr'],subterranean:['ground_slab','wall_thick'],hygroscopic_materials:['wall_mat'],windcatcher:['roof_open','wwr'],
+  elevated_groundfloor_convection:['elevated','exposed_floor'],micropores_convection:['infil'],cross_ventilation:['wwr','open_type','shape'],
+  ventilated_roof_convection:['buffer_h'],stack_effect:['storey_h','roof_open','storeys'],solar_chimney_stack_effect:['roof_open'],
+  atrium_stack_effect:['court','roof_open'],courtyard_stack_effect:['court','storeys'],thermal_emissive_roof:['roof_thick'],
+};
+/* a strategy the shoebox cannot model itself: its first tip row is '–' (only a stand-in exists) */
+const notSimulated=key=>{const t=STRAT_TIPS[key];return !!(t&&t.t[0]&&t.t[0][1]==='–');};
+function impList(){
+  const sc={};(S.strats||[]).forEach(x=>{const w=x.pct!=null?x.pct:10;(STRAT_PARAMS[x.key]||[]).forEach(k=>{sc[k]=(sc[k]||0)+w;});});
+  const mx=Math.max(1,...Object.values(sc));
+  return Object.entries(sc).filter(([k])=>IMP[k]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>({k,v:Math.round(100*v/mx)}));
+}
+function impHTML(){
+  const it=S.strats;if(!it||!it.length)return '';
+  const L=impList(),ns=it.filter(x=>notSimulated(x.key));
+  let h=`<div class="imp"><b>most important shoebox parameters</b>`+(L.length?L.map(o=>`<button type="button" class="imp-r" data-imp="${o.k}" title="go to the slider"><span>${IMP[o.k].l}</span><i style="width:${Math.max(4,o.v*0.6)}px"></i><em>${o.v}</em></button>`).join(''):'<div class="note">none of these strategies maps to a shoebox parameter</div>')+
+    `<div class="note">Weighted by how typical each strategy is here (most important = 100). Click one to jump to it.</div></div>`;
+  if(ns.length)h+=`<div class="imp"><b>consider adding (not simulated here)</b>`+ns.map(x=>{const t=STRAT_TIPS[x.key].t,st=t.slice(1).filter(r=>r[1]!=='–').map(r=>r[0]+' '+r[1]);
+      return `<div class="ns-r"><span style="color:${STRAT_CAT_LINE[x.cat]||'var(--ink)'}">${stratLabel(x.key)}</span>${x.pct!=null?` <em>${Math.round(x.pct)} %</em>`:''}${st.length?`<div class="note">stand-in: ${esc(st.join('; '))}</div>`:''}</div>`;}).join('')+'</div>';
+  return h;
+}
+/* open the group of an element, scroll to it and flash it */
+function jumpTo(id){
+  const el=$(id);if(!el)return;const g=el.closest('.grp');
+  if(g&&g.classList.contains('shut'))g.querySelector('.grp-t').click();
+  const row=el.closest('.row')||el.closest('.facade')||el;
+  row.scrollIntoView({behavior:'smooth',block:'center'});row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');
+}
+function wireImp(){document.querySelectorAll('.imp-r').forEach(b=>b.addEventListener('click',()=>{const o=IMP[b.dataset.imp];if(o)jumpTo(o.el);}));}
+
+/* --- what can be optimised ------------------------------------------------------------------- */
+const OPT_SEL={wall_mat:'wall_mat',roof_mat:'roof_mat',int_slab:'int_slab',ground_slab:'ground_slab',exposed_floor:'exposed_floor',roof_form:'roof',attic_type:'attic_type',
+  open_N:'open_N',open_E:'open_E',open_S:'open_S',open_W:'open_W',open_C:'open_C'};
+const optIsSel=k=>k in OPT_SEL;
+const optParamKey=k=>OPT_SEL[k]||k;
+function optName(k){
+  if(k==='area')return 'floor area';
+  if(optIsSel(k)){const m={wall_mat:'wall material',roof_mat:'roof material',int_slab:'interior slab',ground_slab:'ground slab',exposed_floor:'exposed floor',roof_form:'roof form',attic_type:'roof space',open_C:'opening type, courtyard walls'};
+    if(m[k])return m[k];return 'opening type, '+facadeLabel(k.slice(-1));}
+  const s=SLIDERS[k];let l=s?s.label:k;
+  if(/^wwr_[NESW]$/.test(k))l='window %, '+facadeLabel(k.slice(-1));
+  else if(/^ovh_[NESW]$/.test(k))l='eave depth, '+facadeLabel(k.slice(-1));
+  else if(/^wt_[NESW]$/.test(k))l='wall thickness, '+facadeLabel(k.slice(-1));
+  else if(k==='wwr_C')l='window %, courtyard walls';
+  else if(k==='court_w'||k==='court_d')l='courtyard '+l;
+  else if(k==='wall_thick')l='wall thickness';else if(k==='roof_thick')l='roof thickness';
+  else if(k==='int_slab_t')l='interior slab thickness';else if(k==='exposed_floor_t')l='exposed floor thickness';
+  else if(k==='nb_gap')l='neighbour distance';
+  return l;
+}
+const optUnit=k=>k==='area'?'m²':optIsSel(k)?'':(SLIDERS[k]||{}).unit||'';
+const optDec=k=>k==='area'?0:(SLIDERS[k]||{}).dec||0;
+/* corpus materials of the cases behind the pin (sent by the website, free text): mapped to shoebox ids by keywords */
+S.caseMats=null;
+const MAT_KW={stone:['stone','rock','granite','basalt','lime'],brick:['brick'],earth_clay:['earth','clay','adobe','rammed','mud','cob','loam'],
+  timber_frame_earth:['wattle','daub','half-timber','fachwerk'],timber_solid:['log','solid timber','solid wood','timber','wood'],timber_light:['bamboo','light timber','board','plank'],
+  concrete:['concrete','cement'],peat_turf:['peat','turf','sod'],thatch_organic:['thatch','reed','straw','palm','grass','leaf'],snow:['snow','ice'],wool_felt:['felt','wool','yurt','hide','skin','textile'],
+  thatch_roof:['thatch','reed','straw','palm','grass','leaf'],shingle_roof:['shingle','shake','bark'],ceramic_tile_roof:['tile','ceramic','terracotta'],slate_roof:['slate','stone'],
+  turf_roof:['turf','sod','grass','green'],earth_roof:['earth','clay','mud','adobe','flat roof']};
+function matsInCases(kind){
+  const src=S.caseMats&&S.caseMats[kind==='wall_mat'?'wall':'roof'];if(!src||!src.length)return null;
+  const txt=src.join(' | ').toLowerCase(),ids=kind==='wall_mat'?S.cfg.wall_mats.map(m=>m.id):S.cfg.roof_mats.map(m=>m.id);
+  return ids.filter(id=>(MAT_KW[id]||[]).some(w=>txt.includes(w)));
+}
+function optValues(k,filter){
+  if(optIsSel(k)){const el=$(k);let v=el?[...el.options].map(o=>o.value):[];
+    if(filter&&(k==='wall_mat'||k==='roof_mat')){const f=matsInCases(k);if(f&&f.length)v=v.filter(x=>f.includes(x));}
+    return v;}
+  let lo,hi,st;
+  if(k==='area'){[lo,hi]=areaLim();st=1;}else{[lo,hi]=S.cfg.limits[k];st=SLIDERS[k].step;}
+  let v;
+  if(k==='north_angle')v=[0,45,90,135,180,225,270,315];
+  else{const n=k==='storey_h'||k.startsWith('wwr')?6:6;v=[...Array(n)].map((_,i)=>lo+i*(hi-lo)/(n-1));}
+  const cur=k==='area'?Math.round(S.p.width*S.p.depth):+S.p[k];
+  v.push(cur);
+  const r=x=>+(Math.round(x/st)*st).toFixed(4);
+  return [...new Set(v.map(r))].sort((a,b)=>a-b);
+}
+/* the morphology for one value (locks are respected, as with the slider) */
+function optParams(k,v,base){
+  const p=JSON.parse(JSON.stringify(base||S.p));
+  if(k==='area'||((k==='width'||k==='depth')&&S.lock==='area')){
+    const lw=hardLim('width'),ld=hardLim('depth'),cl=(x,l)=>Math.min(l[1],Math.max(l[0],x)),r1=x=>Math.round(x*10)/10;
+    let w=p.width,d=p.depth;
+    if(k==='area'){if(S.lock==='width')d=r1(cl(v/w,ld));else if(S.lock==='depth')w=r1(cl(v/d,lw));else{const q=w/d;w=r1(cl(Math.sqrt(v*q),lw));d=r1(cl(v/w,ld));}}
+    else if(k==='width'){w=v;d=r1(cl(S.lockA/w,ld));}else{d=v;w=r1(cl(S.lockA/d,lw));}
+    p.width=w;p.depth=d;return p;}
+  p[optParamKey(k)]=optIsSel(k)?v:+v;
+  if(k==='nb_gap'&&p.context==='exposed')p.context='clustered';
+  return p;
+}
+/* a graph is valid while everything except the swept parameter is unchanged */
+function optCtx(k,p){
+  p=JSON.parse(JSON.stringify(p||S.p));const b=S.cfg.baseline;
+  if(['area','width','depth'].includes(k)){p.width=b.width;p.depth=b.depth;}else{const pk=optParamKey(k);p[pk]=b[pk];}
+  return (S.station||'')+'|'+morphCode(p);
+}
+S.opt={};
+const OPT_KEYS=()=>[...Object.keys(SLIDERS).filter(k=>k!=='storeys'),'area',...Object.keys(OPT_SEL)];
+const STAR_SVG=`<svg viewBox="0 0 12 12" width="11" height="11"><path d="M6 .8l1.55 3.3 3.6.45-2.65 2.5.68 3.57L6 8.85 2.82 10.6l.68-3.57L.85 4.55l3.6-.45z" fill="currentColor"/></svg>`;
+function addStars(){
+  OPT_KEYS().forEach(k=>{
+    let host=null;
+    if(optIsSel(k)){const sel=$(k);if(!sel)return;host=sel.closest('.row');
+      if(!host){const w=document.createElement('div');w.className='opt-wrap';sel.parentNode.insertBefore(w,sel);w.appendChild(sel);host=w;}}
+    else host=$('row_'+k);
+    if(!host||host.querySelector('.opt-star[data-k="'+k+'"]'))return;
+    host.classList.add('opt-host');
+    const b=document.createElement('button');b.type='button';b.className='opt-star';b.dataset.k=k;b.innerHTML=STAR_SVG;
+    b.addEventListener('click',e=>{e.stopPropagation();optOpen(k);});host.appendChild(b);
+  });
+  refreshStars();
+}
+function refreshStars(){
+  const per=$('wtPer')&&$('wtPer').checked;
+  document.querySelectorAll('.opt-star').forEach(b=>{const k=b.dataset.k,o=S.opt[k];
+    const ok=!!(o&&o.ctx===optCtx(k));b.classList.toggle('done',ok);
+    b.title=ok?'parameterOPTIMIZATION: show the graph':'parameterOPTIMIZATION: sweep '+optName(k)+' only';
+    b.style.display=(k==='wall_thick'&&per)?'none':'';});
+}
+
+/* --- metrics --------------------------------------------------------------------------------- */
+const OPT_MET=[
+  {k:'tcp',l:'TCP, thermal comfort',u:'%',hi:true},{k:'hsp',l:'HSP, heat stress',u:'%',hi:false},{k:'csp',l:'CSP, cold stress',u:'%',hi:false},
+  {k:'t_op_mean',l:'T_op mean',u:'°C',hi:false},{k:'t_op_peak',l:'T_op peak',u:'°C',hi:false},{k:'h28',l:'hours above 28 °C',u:'h',hi:false},
+  {k:'solar_kwh_m2',l:'solar gain per m² floor',u:'kWh/m²',hi:true},{k:'nhr',l:'NHR, night heat removed',u:'kWh/m²',hi:true},
+];
+const OPT_KEEP=['tcp','hsp','csp','t_op_mean','t_op_peak','h28','solar_kwh_m2','nhr','tcp_s','hsp_s','csp_s','t_op_mean_warm','t_op_peak_warm'];
+/* v480: as the climate time maschine slider: 00 purple, 50 brownish orange, 80 orange (lighter tones in dark mode) */
+const SCN_OPT_LIGHT={present:'#7722CC',ssp585_2050:'#B07A2E',ssp585_2080:'#E8700C'},SCN_OPT_DARK={present:'#B86AF5',ssp585_2050:'#B08458',ssp585_2080:'#F7A02A'};
+const SCN_OPT_COL=new Proxy({},{get:(t,k)=>(document.documentElement.getAttribute('data-theme')==='dark'?SCN_OPT_DARK:SCN_OPT_LIGHT)[k]});
+
+/* --- popup ----------------------------------------------------------------------------------- */
+S.optRun=null;
+function optModal(){
+  let m=$('optModal');if(m)return m;
+  m=document.createElement('div');m.id='optModal';m.className='opt-modal';m.innerHTML='<div class="opt-card" role="dialog" aria-modal="true"></div>';
+  m.addEventListener('click',e=>{if(e.target===m&&!S.optRun)optClose();});document.body.appendChild(m);return m;
+}
+function optClose(){const m=$('optModal');if(m)m.remove();}
+function optCard(html){const m=optModal();m.querySelector('.opt-card').innerHTML=html;return m.querySelector('.opt-card');}
+const fmtV=(k,v)=>optIsSel(k)?pretty(String(v)):(+v).toFixed(optDec(k))+(optUnit(k)?' '+optUnit(k):'');
+function runSecEst(){return S.runSec||(API?75:50);}
+function optOpen(k){
+  if(S.busy&&!S.optRun){setStatus('A simulation is running. Wait until it is done.',true);return;}
+  const o=S.opt[k];
+  if(o&&o.ctx===optCtx(k))return optShowResult(k);
+  optConfirm(k);
+}
+function optConfirm(k,msg){
+  const c=S.cfg,canFilter=(k==='wall_mat'||k==='roof_mat'),fl=canFilter?matsInCases(k):null;
+  const filter=!!(S.optFilter&&fl&&fl.length);
+  const vals=optValues(k,filter),n=vals.length,sec=n*runSecEst(),pw=c.opt&&c.opt.password,enabled=!c.opt||c.opt.enabled;
+  const card=optCard(`<div class="ufo-wrap">${UFO_SVG}</div>
+    <h3 class="opt-h">parameterOPTIMIZATION</h3>
+    <div class="opt-p">${esc(optName(k))}</div>
+    <p class="opt-s">This sweeps <b>${esc(optName(k))} only</b>, everything else stays as it is now. That is <b>${n} runs</b> (each run = TMYx, 2050 and 2080)
+      and about <b>${sec<90?Math.round(sec)+' s':Math.round(sec/60)+' min'}</b>${API?`, and it uses ${n} of the free cloud simulations this month`:''}. Values already in the cache are instant.</p>
+    <div class="opt-vals">${vals.map(v=>`<span>${esc(fmtV(k,v))}</span>`).join('')}</div>
+    ${canFilter?`<label class="chk"><input type="checkbox" id="optFilt"${filter?' checked':''}${fl&&fl.length?'':' disabled'}> only materials found in the cases of this climate${fl&&fl.length?` (${fl.length})`:' (no case data: open the shoebox from findSTRATEGIES)'}</label>`:''}
+    ${!enabled?`<div class="opt-err">parameterOPTIMIZATION is not switched on for this server (no password set).</div>`:''}
+    ${pw&&enabled?`<input type="password" id="optPw" class="opt-pw" placeholder="password" autocomplete="current-password" value="${esc(S.optPw||'')}">`:''}
+    <div class="opt-err" id="optErr">${msg?esc(msg):''}</div>
+    <p class="opt-dis">A what-if, not design advice: one parameter at a time, the simplified shoebox model, one weather file per period.</p>
+    <div class="opt-b"><button type="button" class="opt-btn" id="optCancel">cancel</button><button type="button" class="opt-btn main" id="optGo"${enabled?'':' disabled'}>run</button></div>`);
+  card.querySelector('#optCancel').addEventListener('click',optClose);
+  const f=card.querySelector('#optFilt');if(f)f.addEventListener('change',()=>{S.optFilter=f.checked;optConfirm(k);});
+  const pwEl=card.querySelector('#optPw');if(pwEl){pwEl.focus();pwEl.addEventListener('keydown',e=>{if(e.key==='Enter')card.querySelector('#optGo').click();});}
+  card.querySelector('#optGo').addEventListener('click',async()=>{
+    if(pw){const p=(pwEl&&pwEl.value)||'';
+      try{const r=await fetch(API+'/api/opt_check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pw:p})});
+        const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)return optConfirm(k,r.status===429?'Too many tries, wait a minute.':'Wrong password.');}
+      catch(e){return optConfirm(k,'Server not reachable: '+e.message);}
+      S.optPw=p;}
+    optRun(k,vals);
+  });
+}
+async function optRun(k,vals){
+  const ctl=new AbortController(),R={k,vals,ctl,i:0,frac:0,t0:Date.now(),cancel:false};S.optRun=R;
+  S.busy=true;$('runBtn').disabled=true;$('runBtn').textContent='Optimising';
+  const standalone=window.parent===window;
+  const card=optCard(`<div class="guy-wrap">${GUY_SVG}</div>
+    <h3 class="opt-h">parameterOPTIMIZATION</h3><div class="opt-p">${esc(optName(k))}</div>
+    <p class="opt-s opt-wait">this will take some time</p>
+    <div class="opt-bar"><i id="optBarI"></i></div><div class="opt-prog" id="optProg">starting</div>
+    <div class="opt-b">${standalone?'':'<button type="button" class="opt-btn" id="optGame">pass the time</button>'}<button type="button" class="opt-btn" id="optStop">stop</button></div>`);
+  const g=card.querySelector('#optGame');if(g)g.addEventListener('click',()=>{try{window.parent.postMessage({type:'vf-open-game'},'*');}catch(e){}});
+  card.querySelector('#optStop').addEventListener('click',()=>{R.cancel=true;ctl.abort();});
+  const base=JSON.parse(JSON.stringify(S.p)),ctx=optCtx(k),station=S.station,label=(S.cfg.stations.find(x=>x.id===station)||{}).label||station;
+  const zi=S.zone,data=[];let err=null;
+  const prog=()=>{const n=vals.length,f=(R.i+R.frac)/n,el=$('optBarI'),pe=$('optProg');if(el)el.style.width=(100*f).toFixed(1)+'%';
+    const left=Math.max(0,(n-R.i-R.frac)*runSecEst());if(pe)pe.textContent=`run ${Math.min(R.i+1,n)} of ${n} · ${fmtV(k,vals[Math.min(R.i,n-1)])} · about ${left<90?Math.round(left)+' s':Math.round(left/60)+' min'} left`;};
+  prog();
+  for(R.i=0;R.i<vals.length;R.i++){
+    if(R.cancel)break;R.frac=0;prog();
+    const p=optParams(k,vals[R.i],base),t0=Date.now();
+    try{
+      const j=await optStream({station,params:p,opt:true,opt_pw:S.optPw||''},ctl.signal,st=>{const d=SCN.filter(s=>st.state[s]==='done'||st.state[s]==='error').length;R.frac=d/3*0.95;prog();});
+      const errs=SCN.filter(s=>!j.results[s]||j.results[s].error);
+      if(errs.length)throw new Error(SCN_LABEL[errs[0]]+': '+((j.results[errs[0]]||{}).error||'no result'));
+      if(!SCN.every(s=>j.results[s].cached))S.runSec=Math.round((Date.now()-t0)/1000);
+      const row={v:vals[R.i],p,scn:{}};
+      SCN.forEach(s=>{const zs=j.results[s].zones||[],z=zs[zi==null?zs.length-1:Math.min(zi,zs.length-1)]||{};row.scn[s]={};OPT_KEEP.forEach(m=>row.scn[s][m]=z[m]!=null?z[m]:null);row.zone=z.name;});
+      data.push(row);
+    }catch(e){if(R.cancel)break;err=e.message;break;}
+  }
+  S.optRun=null;S.busy=false;$('runBtn').disabled=false;$('runBtn').textContent='Run simulation';refreshUsage();
+  if(!data.length){optCard(`<div class="ufo-wrap">${UFO_SVG}</div><h3 class="opt-h">parameterOPTIMIZATION</h3><div class="opt-p">${esc(optName(k))}</div>
+      <p class="opt-s">${R.cancel?'Stopped before the first value was done.':'The run failed: '+esc(err||'unknown error')}</p><div class="opt-b"><button type="button" class="opt-btn" id="optX">close</button></div>`).querySelector('#optX').addEventListener('click',optClose);return;}
+  S.opt[k]={k,ctx,station,label,code:morphCode(base),base,data,partial:R.cancel||!!err,err,met:(S.opt[k]&&S.opt[k].met)||null,cur:optIsSel(k)?base[optParamKey(k)]:(k==='area'?Math.round(base.width*base.depth):+base[k]),t:new Date()};
+  refreshStars();optShowResult(k);
+}
+/* one run, streamed (same route as the run button) */
+async function optStream(body,signal,onStep){
+  const r=await fetch(API+'/api/run_stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
+  if(!r.ok){let m='server answered '+r.status;try{const e=await r.json();m=e.message||e.error||m;}catch(_){}throw new Error(m);}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',last=null;
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line)continue;last=JSON.parse(line);if(onStep)onStep(last);}}
+  if(!last||!last.finished)throw new Error('the connection was cut before the results arrived');
+  return last;
+}
+/* best value: per line and on average of the three periods */
+function optBest(o,met,hi){
+  const val=(row,s)=>row.scn[s]?row.scn[s][met]:null;
+  const pick=f=>{let bi=-1,bv=null;o.data.forEach((row,i)=>{const v=f(row);if(v==null||isNaN(v))return;if(bv==null||(hi?v>bv+1e-9:v<bv-1e-9)){bv=v;bi=i;}});return {i:bi,v:bv};};
+  const out={avg:pick(row=>{const a=SCN.map(s=>val(row,s));return a.some(x=>x==null)?null:a.reduce((x,y)=>x+y,0)/3;})};
+  SCN.forEach(s=>out[s]=pick(row=>val(row,s)));
+  return out;
+}
+function optPal(){const g=n=>cssVar(n)||'';return {ink:g('--ink')||'#111',soft:g('--ink-soft')||'#555',faint:g('--ink-faint')||'#999',line:g('--line')||'#ddd',paper:g('--paper')||'#fff',
+  mono:"'IBM Plex Mono',Menlo,Consolas,monospace",scn:SCN_OPT_COL};}
+/* the graph: metric on y, parameter on x; lines (sliders) or grouped bars (dropdowns), three periods */
+function optChartSVG(o,met,hi,P,W,H){
+  W=W||560;H=H||300;const k=o.k,sel=optIsSel(k),M=OPT_MET.find(m=>m.k===met)||OPT_MET[0];
+  const L=56,Rr=16,T=26,B=sel?70:44,pw=W-L-Rr,ph=H-T-B;
+  const ys=[];o.data.forEach(r=>SCN.forEach(s=>{const v=r.scn[s]&&r.scn[s][met];if(v!=null)ys.push(v);}));
+  if(!ys.length)return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" font-family="${P.mono}" font-size="12" fill="${P.soft}">no values for this metric</text></svg>`;
+  let y0=Math.min(...ys),y1=Math.max(...ys);if(M.u==='%'&&sel){y0=0;}if(y1-y0<1e-6){y0-=1;y1+=1;}const pad=(y1-y0)*0.08;y0-=pad;y1+=pad;if(M.u==='%'){y0=Math.max(0,y0);y1=Math.min(100,y1);}
+  const Y=v=>T+ph-(v-y0)/(y1-y0)*ph;
+  const n=o.data.length,xs=o.data.map(r=>+r.v),x0=sel?0:Math.min(...xs),x1=sel?n:Math.max(...xs);
+  const X=sel?(i=>L+(i+0.5)*pw/n):(v=>L+(x1===x0?pw/2:(v-x0)/(x1-x0)*pw));
+  const best=optBest(o,met,hi);
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${P.mono}">`;
+  const nt=5;for(let i=0;i<=nt;i++){const v=y0+i*(y1-y0)/nt,y=Y(v);s+=`<line x1="${L}" y1="${y}" x2="${W-Rr}" y2="${y}" stroke="${P.line}" stroke-width="0.7"/><text x="${L-6}" y="${y+3}" text-anchor="end" font-size="10" fill="${P.faint}">${v.toFixed(Math.abs(y1-y0)<10?1:0)}</text>`;}
+  s+=`<text x="12" y="${T+ph/2}" transform="rotate(-90 12 ${T+ph/2})" text-anchor="middle" font-size="10" fill="${P.soft}">${esc(M.l)}${M.u?' ('+esc(M.u)+')':''}</text>`;
+  s+=`<line x1="${L}" y1="${T+ph}" x2="${W-Rr}" y2="${T+ph}" stroke="${P.soft}" stroke-width="0.8"/>`;
+  /* the average-best value */
+  if(best.avg.i>=0){const bx=sel?X(best.avg.i):X(xs[best.avg.i]);s+=sel?`<rect x="${bx-pw/n/2+2}" y="${T}" width="${pw/n-4}" height="${ph}" fill="${P.ink}" fill-opacity=".06"/>`:`<line x1="${bx}" y1="${T}" x2="${bx}" y2="${T+ph}" stroke="${P.ink}" stroke-width="1" stroke-dasharray="3 3"/>`;
+    s+=`<text x="${Math.min(W-Rr-50,Math.max(L+50,bx))}" y="${T-9}" text-anchor="middle" font-size="10" font-weight="700" fill="${P.ink}">best on average</text>`;}
+  if(sel){
+    const bw=pw/n/4.2;
+    o.data.forEach((r,i)=>{SCN.forEach((sc,j)=>{const v=r.scn[sc]&&r.scn[sc][met];if(v==null)return;const x=X(i)+(j-1)*bw*1.1-bw/2,y=Y(v),yb=Y(Math.max(y0,0));
+      const isB=best[sc].i===i;s+=`<rect x="${x}" y="${Math.min(y,yb)}" width="${bw}" height="${Math.abs(yb-y)}" fill="${P.scn[sc]}" fill-opacity="${isB?1:.55}"${isB?` stroke="${P.ink}" stroke-width="1.2"`:''}/>`;});
+      const lab=pretty(String(r.v)),cur=String(r.v)===String(o.cur);
+      s+=`<text x="${X(i)}" y="${T+ph+14}" text-anchor="end" font-size="9.5" fill="${cur?P.ink:P.soft}" font-weight="${cur?700:400}" transform="rotate(-30 ${X(i)} ${T+ph+14})">${esc(lab.length>18?lab.slice(0,17)+'…':lab)}${cur?' ●':''}</text>`;});
+  }else{
+    const tk=[...new Set(xs)],gap=pw*0.07,drawn=[X(o.cur)];
+    tk.forEach(v=>{const cur=Math.abs(v-o.cur)<1e-6;if(!cur){if(drawn.some(x=>Math.abs(x-X(v))<gap))return;drawn.push(X(v));}s+=`<text x="${X(v)}" y="${T+ph+14}" text-anchor="middle" font-size="10" fill="${cur?P.ink:P.soft}" font-weight="${cur?700:400}">${(+v).toFixed(optDec(k))}</text>`;});
+    s+=`<text x="${L+pw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="${P.soft}">${esc(optName(k))}${optUnit(k)?' ('+esc(optUnit(k))+')':''} · ▲ now</text>`;
+    const cx=X(o.cur);s+=`<path d="M${cx-4},${T+ph+3} L${cx+4},${T+ph+3} L${cx},${T+ph-3}Z" fill="${P.ink}"/>`;
+    SCN.forEach(sc=>{const pts=o.data.map(r=>[X(+r.v),r.scn[sc]&&r.scn[sc][met]]).filter(q=>q[1]!=null);
+      if(pts.length>1)s+=`<polyline points="${pts.map(q=>q[0].toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')}" fill="none" stroke="${P.scn[sc]}" stroke-width="1.8"/>`;
+      pts.forEach(q=>{s+=`<circle cx="${q[0].toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="2.2" fill="${P.scn[sc]}"/>`;});
+      const b=best[sc];if(b.i>=0)s+=`<circle cx="${X(xs[b.i]).toFixed(1)}" cy="${Y(b.v).toFixed(1)}" r="6" fill="none" stroke="${P.scn[sc]}" stroke-width="2"/>`;});
+  }
+  return s+'</svg>';
+}
+function optShowResult(k){
+  const o=S.opt[k];if(!o)return optConfirm(k);
+  const met=o.met||'tcp',M=OPT_MET.find(m=>m.k===met)||OPT_MET[0];if(o.hi==null||o.metSet!==met){o.hi=M.hi;o.metSet=met;}
+  const best=optBest(o,met,o.hi),P=optPal(),u=M.u?' '+M.u:'';
+  const bRow=(key,lab,col)=>{const b=best[key];if(b.i<0)return '';const v=o.data[b.i].v;
+    return `<tr><td>${col?`<i class="sw" style="background:${col}"></i>`:''}${lab}</td><td><b>${esc(fmtV(k,v))}</b></td><td>${b.v!=null?b.v.toFixed(1)+u:'–'}</td><td><button type="button" class="opt-btn sm" data-apply="${b.i}">apply</button></td></tr>`;};
+  const card=optCard(`<div class="ufo-wrap sm">${UFO_SVG}</div>
+    <h3 class="opt-h">parameterOPTIMIZATION</h3><div class="opt-p">${esc(optName(k))}</div>
+    <div class="opt-met"><label>target metric</label><select id="optMet">${OPT_MET.map(m=>`<option value="${m.k}"${m.k===met?' selected':''}>${m.l}</option>`).join('')}</select>
+      <div class="sb-seg" id="optDir"><button type="button" data-v="1" class="${o.hi?'on':''}">higher is better</button><button type="button" data-v="0" class="${o.hi?'':'on'}">lower is better</button></div></div>
+    <div class="opt-chart">${optChartSVG(o,met,o.hi,P,560,optIsSel(k)?320:300)}</div>
+    <div class="opt-leg">${SCN.map(s=>`<span><i class="sw" style="background:${SCN_OPT_COL[s]}"></i>${SCN_LABEL[s]}</span>`).join('')}<span>○ best per period</span></div>
+    <table class="opt-best"><tbody>${bRow('avg','best on average')}${SCN.map(s=>bRow(s,'best '+SCN_LABEL[s],SCN_OPT_COL[s])).join('')}</tbody></table>
+    <p class="opt-dis">${o.data.length} values${o.partial?' (stopped early'+(o.err?': '+esc(o.err):'')+')':''} · ${esc(o.label)} · zone ${esc(o.data[0].zone||'')} · whole year · all else as now. A what-if, not design advice.</p>
+    <div class="opt-b"><button type="button" class="opt-btn" id="optDl">download</button><button type="button" class="opt-btn" id="optAgain">run again</button><button type="button" class="opt-btn main" id="optX">close</button></div>`);
+  card.querySelector('#optMet').addEventListener('change',e=>{o.met=e.target.value;o.metSet=null;optShowResult(k);});
+  card.querySelectorAll('#optDir button').forEach(b=>b.addEventListener('click',()=>{o.hi=b.dataset.v==='1';o.metSet=o.met||'tcp';optShowResult(k);}));
+  card.querySelectorAll('[data-apply]').forEach(b=>b.addEventListener('click',()=>optApply(k,+b.dataset.apply)));
+  card.querySelector('#optX').addEventListener('click',optClose);
+  card.querySelector('#optAgain').addEventListener('click',()=>optConfirm(k));
+  card.querySelector('#optDl').addEventListener('click',()=>optDownload(k));
+}
+function optApply(k,i){
+  const o=S.opt[k];if(!o||!o.data[i])return;
+  S.p=optParams(k,o.data[i].v,S.p);syncInputs();refreshCourt();onParamsChanged();
+  optClose();setStatus(optName(k)+' set to '+fmtV(k,o.data[i].v)+'. Press Run simulation to see the full results.',false);
+  jumpTo(optIsSel(k)?k:'row_'+k);
+}
+/* axonometry of the current shoebox (own renderer, orthographic camera) */
+function optAxo(px){
+  try{if(!V.scene||!V.bld)return null;
+    const box=new THREE.Box3().setFromObject(V.bld),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()),R=Math.max(sz.x,sz.y,sz.z)*0.85+1;
+    const cam=new THREE.OrthographicCamera(-R,R,R,-R,0.1,400),dir=new THREE.Vector3(1,0.82,1).normalize();
+    cam.position.copy(c).addScaledVector(dir,120);cam.lookAt(c);cam.updateProjectionMatrix();
+    const ren=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(px,px);
+    const hid=[];[V.compass,V.arrows].forEach(g=>{if(g&&g.visible){g.visible=false;hid.push(g);}});
+    ren.render(V.scene,cam);const url=ren.domElement.toDataURL('image/png');hid.forEach(g=>g.visible=true);ren.dispose();if(ren.forceContextLoss)ren.forceContextLoss();return url;
+  }catch(e){return null;}
+}
+function loadImg(src){return new Promise(res=>{if(!src)return res(null);const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
+async function optDownload(k){
+  const o=S.opt[k];if(!o)return;const met=o.met||'tcp',M=OPT_MET.find(m=>m.k===met),P=optPal(),best=optBest(o,met,o.hi);
+  const W=1600,H=1000,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  g.fillStyle=P.paper;g.fillRect(0,0,W,H);g.fillStyle=P.ink;
+  const F=(w,s)=>`${w} ${s}px 'IBM Plex Mono',Menlo,Consolas,monospace`;
+  g.font=F(700,30);g.fillText('parameterOPTIMIZATION',60,74);
+  g.font=F(500,22);g.fillText(optName(k)+'  ·  target: '+M.l+' ('+(o.hi?'higher':'lower')+' is better)',60,112);
+  g.fillStyle=P.soft;g.font=F(400,17);
+  g.fillText('climate: '+o.label+'  ·  weather files TMYx 2011-2025, SSP5-8.5 2050 and 2080  ·  zone '+(o.data[0].zone||'')+'  ·  whole year',60,142);
+  const svg=optChartSVG(o,met,o.hi,P,600,360);
+  const chart=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));if(chart)g.drawImage(chart,40,170,1000,600);
+  const axo=await loadImg(optAxo(560));
+  if(axo){g.drawImage(axo,1060,190,480,480);}else{g.strokeStyle=P.line;g.strokeRect(1060,190,480,480);g.fillStyle=P.faint;g.font=F(400,15);g.fillText('no 3D view',1250,430);}
+  g.fillStyle=P.soft;g.font=F(400,15);g.fillText('shoebox now (axonometry)',1060,700);
+  let y=730;g.fillStyle=P.ink;g.font=F(700,17);
+  const line=(lab,b,col)=>{if(b.i<0)return;if(col){g.fillStyle=col;g.fillRect(1060,y-12,12,12);}g.fillStyle=P.ink;g.font=F(b===best.avg?700:400,16);
+    g.fillText(lab+': '+fmtV(k,o.data[b.i].v)+'  ('+b.v.toFixed(1)+(M.u?' '+M.u:'')+')',col?1080:1060,y);y+=26;};
+  line('best on average',best.avg);SCN.forEach(s=>line('best '+SCN_LABEL[s],best[s],SCN_OPT_COL[s]));
+  g.fillStyle=P.soft;g.font=F(400,15);let ly=800;SCN.forEach((s,i)=>{g.fillStyle=SCN_OPT_COL[s];g.fillRect(70+i*130,ly-11,22,4);g.fillStyle=P.soft;g.fillText(SCN_LABEL[s],98+i*130,ly-5);});
+  g.fillText('○ best per period   ▲ / ● value now',470,ly-5);
+  g.fillStyle=P.ink;g.font=F(700,16);g.fillText('morphology code (as now)',60,860);
+  g.font=F(400,15);const code=o.code,cw=118;for(let i=0,yy=886;i<code.length&&yy<H-40;i+=cw,yy+=22)g.fillText(code.slice(i,i+cw),60,yy);
+  g.fillStyle=P.faint;g.font=F(400,13);g.fillText('vernacularFUTURES shoebox · EnergyPlus · one parameter at a time, everything else fixed · a what-if, not design advice · '+o.t.toISOString().slice(0,10),60,H-24);
+  const a=document.createElement('a');a.download=`parameterOPTIMIZATION_${k}_${met}.png`;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+}
+
 function buildPanel(){
   const c=S.cfg;
   const stationOpts=c.stations.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
@@ -708,7 +1114,7 @@ function buildPanel(){
   const ap=()=>{const r=parseMorphCode($('codeIn').value);if(r.err){codeMsg(r.err,true);return;}S.p=r.p;S.zone=null;syncInputs();onParamsChanged();if(typeof sbOverlays==='function')sbOverlays();codeMsg('applied'+(r.warn.length?' · ignored: '+r.warn.join(', '):''),r.warn.length>0);};
   $('codeApply').addEventListener('click',ap);$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ap();}});
   $('wtPer').addEventListener('change',e=>{['N','E','S','W'].forEach(d=>{S.p['wt_'+d]=e.target.checked?+S.p.wall_thick:0;});syncInputs();onParamsChanged();});
-  addLocks();S.histBase=JSON.stringify(S.p);refreshUndo();
+  addLocks();addStars();S.histBase=JSON.stringify(S.p);refreshUndo();
 }
 /* neighbour distance: faded when exposed (still draggable: dragging it turns neighbours on) */
 function refreshNb(){const r=document.getElementById('row_nb_gap');if(r)r.style.opacity=S.p.context==='exposed'?'.45':'';}
@@ -950,6 +1356,7 @@ function onParamsChanged(rebuild=true){
   refreshDerived();
   updateStale();
   updateActiveSaved();
+  if(typeof refreshStars==='function')refreshStars();
 }
 function updateStale(){
   const stale=S.results&&S.lastKey!==currentKey();
@@ -1015,7 +1422,7 @@ function jobFinish(j,key){
   const berr=SCN.filter(s=>!j.base_results[s]||j.base_results[s].error);
   S.results=j.results;S.lastKey=key;
   S.base=berr.length?null:j.base_results;
-  const cached=SCN.every(s=>j.results[s].cached);
+  const cached=SCN.every(s=>j.results[s].cached);if(!cached)S.runSec=Math.round(j.elapsed);
   setStatus((cached?'Loaded from cache.':`Done in ${j.elapsed.toFixed(0)} s.`)+(berr.length?' The baseline run failed, so no baseline is shown.':''),berr.length>0);
   renderResults();updateStale();refreshUsage();
 }
