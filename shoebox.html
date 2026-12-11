@@ -617,27 +617,19 @@ function buildPanel(){
        <select id="station" class="info">${stationOpts||'<option value="">no EPW set found</option>'}</select>
        <div class="note">Present TMYx 2011 to 2025 plus the SSP5-8.5 morphs for 2050 and 2080. The warm season is taken from the present-day file and kept for 2050 / 2080.</div>`)+
     group('volume','volume',
-      sliderRow('width')+sliderRow('depth')+areaRow()+`<div class="note" id="lockNote"></div>`+sliderRow('storey_h')+sliderRow('north_angle')+
+      sliderRow('width')+sliderRow('depth')+areaRow()+`<div class="note" id="lockNote"></div>`+sliderRow('storey_h')+
       `<div class="seg" id="elevSeg"><button data-v="0">on the ground</button><button data-v="1">elevated ${c.fixed.elevated_h} m</button></div>`+
-      `<div class="note">Storeys: + storey / − storey in the viewport (one living zone per storey, living_01 at the bottom). Walls 1-4 keep their number when you turn the house with the north angle; the label shows where each wall faces. Eave height = storeys x storey height. Elevated: the house sits ${c.fixed.elevated_h} m above the ground on posts, timber floor with outside air below, leakier floor (${c.fixed.infil_floor_elevated} m³/s m²), neighbours stay on the ground.</div>`+
+      `<div class="note">Storeys: + storey / − storey in the viewport (one living zone per storey, living_01 at the bottom). Eave height = storeys x storey height. Elevated: the house sits ${c.fixed.elevated_h} m above the ground on posts, timber floor with outside air below, leakier floor (${c.fixed.infil_floor_elevated} m³/s m²), neighbours stay on the ground.</div>`+
       `<div class="sub">courtyard</div>`+sliderRow('court_w')+sliderRow('court_d')+`<div class="note" id="courtNote"></div>`+
       `<div class="facade"><div class="row"><label>courtyard walls</label><select id="open_C" data-open="C">${openOpts}</select></div>${sliderRow('wwr_C')}</div>`+
-      `<div class="note">A courtyard in the middle of the house, open to the sky (0 = none). Its walls are outside walls with their own opening type and window %, one window per courtyard wall and storey. The house has to be big enough: rooms of at least ${COURT_ROOM} m (inside) all around, courtyard at least ${COURT_MIN} m; a larger value is cut back. With a gable, hipped or shed roof the roof space is simulated as a flat-topped block of equal volume around the courtyard (as in the corpus).</div>`+
-      `<div class="sub">floors</div>
-       <div class="row"><label for="int_slab">interior slab</label><select id="int_slab">${optsOf(c.int_slabs)}</select></div><div id="intT">${sliderRow('int_slab_t')}</div>
-       <div class="row"><label for="ground_slab">ground slab</label><select id="ground_slab">${optsOf(c.ground_slabs)}</select></div><div id="groundT">${sliderRow('ground_slab_t')}</div>
-       <div id="expRow"><div class="row"><label for="exposed_floor">exposed floor</label><select id="exposed_floor">${optsOf(c.exposed_floors)}</select></div><div id="expT">${sliderRow('exposed_floor_t')}</div></div>
-       <div class="note">Interior slab between the storeys and below a closed roof space. auto = fallback from the wall material as in dxf_analyse: ${Object.entries(fb).map(([k,v])=>k+' → '+v[0]+' '+v[1]+' m').join(', ')}. Ground slab on the ground (corpus: earth clay 0.20 m, all cases); its thickness 0.05 to 1 m with the slider, up to 2 m typed. Exposed floor only when elevated (corpus: timber solid 0.05 m).</div>`+
-      `<div class="sub">use</div>
-       <div class="row"><label for="gains">internal gains</label><select id="gains"><option value="vernacular">vernacular (people only)</option><option value="modern">modern residential</option></select></div>
-       <div class="note">Vernacular = people only, no lighting or electric equipment (as in the corpus). Modern residential = the same people plus lighting${c.gains_modern?' '+c.gains_modern.lighting+' W/m²':''} and equipment${c.gains_modern?' '+c.gains_modern.equipment+' W/m²':''} with their daily schedules (DOE prototype apartment, ASHRAE 90.1-2019).</div>`)+
+      `<div class="note">A courtyard in the middle of the house, open to the sky (0 = none). Its walls are outside walls with their own opening type and window %, one window per courtyard wall and storey. The house has to be big enough: rooms of at least ${COURT_ROOM} m (inside) all around, courtyard at least ${COURT_MIN} m; a larger value is cut back. With a gable, hipped or shed roof the roof space is simulated as a flat-topped block of equal volume around the courtyard (as in the corpus).</div>`)+
     group('wall','wall',
       `<select id="wall_mat">${optsOf(c.wall_mats)}</select>`+`<div id="wallT">${sliderRow('wall_thick')}`+
       `<label class="chk"><input type="checkbox" id="wtPer"> different thickness per wall</label><div id="wtRows">${['N','E','S','W'].map(d=>sliderRow('wt_'+d)).join('')}</div></div>`+
       `<div class="readout" id="wallRO1"><span>k <b id="kWall"></b> W/mK</span><span>density <b id="rWall"></b> kg/m³</span><span>cp <b id="cpWall"></b> J/kgK</span></div>
        <div class="readout" id="wallRO2"><span>VHC <b id="vWall"></b> kJ/m³K</span><span>U <b id="uWall"></b> W/m²K</span><span>heat capacity <b id="cWall"></b> kJ/m²K</span></div>
        <div class="note">HB Generic Exterior Wall = the Honeybee library construction (its own layers and thickness); the thickness slider then only changes the drawing.</div>`)+
-    group('roof','roof',
+    group('roof','roof and slabs',
       `<div class="row"><label for="roof_form">roof form</label><select id="roof_form">${c.roofs.map(r=>`<option value="${r}">${r}</option>`).join('')}</select></div>`+
       sliderRow('buffer_h')+
       `<div class="row" id="row_attic"><label for="attic_type">roof space</label><select id="attic_type">${c.attic_types.map(r=>`<option value="${r}">${pretty(r)}</option>`).join('')}</select></div>`+
@@ -647,14 +639,20 @@ function buildPanel(){
        <div class="readout" id="roofRO1"><span>k <b id="kRoof"></b> W/mK</span><span>density <b id="rRoof"></b> kg/m³</span><span>cp <b id="cpRoof"></b> J/kgK</span></div>
        <div class="readout" id="roofRO2"><span>VHC <b id="vRoof"></b> kJ/m³K</span><span>U <b id="uRoof"></b> W/m²K</span><span>heat capacity <b id="cRoof"></b> kJ/m²K</span></div>
        <div id="roofT">${sliderRow('roof_thick')}</div>
-       ${sliderRow('roof_open')}
-       <div class="note">The roof is one layer of this thickness (or the HB generic roof). Roof opening: a square opening_open (no glazing, always open) on the equator-facing slope, area in m² (0 = none).</div>`)+
+       <div class="note">The roof is one layer of this thickness (or the HB generic roof).</div>`+
+      `<div class="sub">slabs</div>
+       <div class="row"><label for="int_slab">interior slab</label><select id="int_slab">${optsOf(c.int_slabs)}</select></div><div id="intT">${sliderRow('int_slab_t')}</div>
+       <div class="row"><label for="ground_slab">ground slab</label><select id="ground_slab">${optsOf(c.ground_slabs)}</select></div><div id="groundT">${sliderRow('ground_slab_t')}</div>
+       <div id="expRow"><div class="row"><label for="exposed_floor">exposed floor</label><select id="exposed_floor">${optsOf(c.exposed_floors)}</select></div><div id="expT">${sliderRow('exposed_floor_t')}</div></div>
+       <div class="note">Interior slab between the storeys and below a closed roof space. auto = fallback from the wall material as in dxf_analyse: ${Object.entries(fb).map(([k,v])=>k+' → '+v[0]+' '+v[1]+' m').join(', ')}. Ground slab on the ground (corpus: earth clay 0.20 m, all cases); its thickness 0.05 to 1 m with the slider, up to 2 m typed. Exposed floor only when elevated (corpus: timber solid 0.05 m).</div>`)+
     group('openings','openings',
       `<div class="seg" id="glazSeg">${c.glazings.filter(g=>g.id!=='open').map(g=>`<button data-v="${g.id}">${g.label}${g.u!=null?', U '+g.u:''}</button>`).join('')}</div>`+
       FACADES.map(([d,n])=>`<div class="facade"><div class="row"><label id="fl_${d}">${n}</label><select id="open_${d}" data-open="${d}">${openOpts}</select></div>${sliderRow('wwr_'+d,'window %')}</div>`).join('')+
       `<div class="note">Opening type and window to wall ratio per facade, one window per facade and storey (same proportions as the wall, centred). opening_open has no glazing. Courtyard windows: under volume.</div>
        <div class="seg" id="infSeg">${Object.entries(c.infiltration).map(([k,v])=>`<button data-v="${k}">${k} infiltration ${v}</button>`).join('')}</div>
        <div class="note">Infiltration in m³/s per m² exterior surface (historic 0.0003 = corpus value, modern 0.0001). Roof space: ${c.fixed.infil_attic}.</div>
+       <div class="sub">roof opening</div>${sliderRow('roof_open')}
+       <div class="note">A square opening_open (no glazing, always open) on the equator-facing roof slope, area in m² (0 = none).</div>
        <div class="vals" id="openVals"></div>`)+
     group('shading','shading',
       ['N','E','S','W'].map(d=>sliderRow('ovh_'+d)).join('')+
@@ -666,7 +664,11 @@ function buildPanel(){
        <div class="note">Neighbours as in the Grasshopper model: 8 boxes around the house (4 sides, 4 corners), aligned with its long axis, as high as the eave (+ elevation). Side boxes ${Math.round(c.neighbour.cover*100)} % of the facade length. Presets: clustered ${c.neighbour.gap.clustered} m, dense ${c.neighbour.gap.dense} m, exposed = no neighbours. The distance slider fine-tunes the gap between the house and the neighbours (1 to 30 m).</div>
        ${sliderRow('nb_gap')}
        <div class="seg" id="terSeg">${c.terrains.map(x=>`<button data-v="${x}">${x==='auto'?'terrain auto':x}</button>`).join('')}</div>
-       <div class="note">Terrain (wind profile in EnergyPlus). auto: ${Object.entries(c.fixed.terrain_auto).map(([k,v])=>k+' → '+v).join(', ')} (by the preset).</div>`)+
+       <div class="note">Terrain (wind profile in EnergyPlus). auto: ${Object.entries(c.fixed.terrain_auto).map(([k,v])=>k+' → '+v).join(', ')} (by the preset).</div>`+
+      `<div class="sub">orientation</div>`+sliderRow('north_angle')+`<div class="note">Turns the house against north. Walls 1-4 keep their number; the label shows where each wall faces.</div>`+
+      `<div class="sub">internal gains</div>
+       <div class="row"><label for="gains">internal gains</label><select id="gains"><option value="vernacular">vernacular (people only)</option><option value="modern">modern residential</option></select></div>
+       <div class="note">Vernacular = people only, no lighting or electric equipment (as in the corpus). Modern residential = the same people plus lighting${c.gains_modern?' '+c.gains_modern.lighting+' W/m²':''} and equipment${c.gains_modern?' '+c.gains_modern.equipment+' W/m²':''} with their daily schedules (DOE prototype apartment, ASHRAE 90.1-2019).</div>`)+
     `<div class="card-window run-dock"><div class="card-body">
        <button class="run-btn" id="runBtn">Run simulation</button><div class="note" id="usageNote" style="display:none"></div>
        <button class="btn" id="rouletteBtn" style="width:100%;margin-top:6px;" title="random morphology, then run it">Random morphology</button>
