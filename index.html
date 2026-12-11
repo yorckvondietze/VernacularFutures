@@ -2564,7 +2564,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v480 alpha</span>
+    <span class="vf-version">v482 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2579,7 +2579,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v480 alpha</span>
+    <span class="vf-version">v482 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -7401,7 +7401,7 @@ function simOverlays(slot,R,sel,st){
       const all=(sc0&&sc0.all&&sc0.all.length)?sc0.all:sel.names.map(n=>({name:n,kind:'living'}));
       const items=all.slice().reverse().map(z=>{
         const li=z.kind==='living'||!z.kind?sel.names.indexOf(z.name):-1;
-        const g=sel.gridName&&z.name===sel.gridName?' · grid':'';
+        const g=sel.gridName&&z.name===sel.gridName?' | grid':'';
         return li>=0?`<button class="${li===sel.i?'on':''}" onclick="setSimZone('${slot}',${li})">${z.name}${g}</button>`
                     :`<button disabled title="not simulated as a living zone">${z.name}</button>`;
       }).join('');
@@ -7425,7 +7425,7 @@ function simCompareLine(slot,step,R,sel,fn,unit,d){
   SIM_UI.src='grid';const gv=simAt(slot,step,fn);
   SIM_UI.src=src;
   if(zv==null&&gv==null)return '';
-  return `<div class="sim2-note">compare: zone (EnergyPlus) <b>${_f(zv,d)??'–'}${unit}</b> · grid avg (Radiance + EnergyPlus) <b>${_f(gv,d)??'–'}${unit}</b></div>`;
+  return `<div class="sim2-note">compare: zone (EnergyPlus) <b>${_f(zv,d)??'–'}${unit}</b> | grid avg (Radiance + EnergyPlus) <b>${_f(gv,d)??'–'}${unit}</b></div>`;
 }
 function simRender(slot){
   const el=document.getElementById('simGrid-'+slot);if(!el)return;
@@ -7449,7 +7449,7 @@ function simRender(slot){
     const vb=simAt(slot,step,s=>s.meta&&s.meta[vk]?s.meta[vk].below_10:null),va=simAt(slot,step,s=>s.meta&&s.meta[vk]?s.meta[vk].above_33p5:null);
     html+=`<div class="sim2-head"><div class="c"><div class="sim2-k">ASHRAE 55 adaptive</div>${simSegHTML('ash',[[80,'80 %'],[90,'90 %']],U.ash)}${srcSeg(false)}</div>
       <div class="c r"><div class="sim2-k">adaptive model range, ${perTxt} ${typeof arShowCite==='function'?`<button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'ashrae55')" style="font-size:8px">ⓘ</button>`:''}</div>
-      <div class="sim2-kv"><b>${vb!=null?Math.round(vb):'–'}</b> h below 10 °C · <b>${va!=null?Math.round(va):'–'}</b> h above 33.5 °C</div>
+      <div class="sim2-kv"><b>${vb!=null?Math.round(vb):'–'}</b> h below 10 °C | <b>${va!=null?Math.round(va):'–'}</b> h above 33.5 °C</div>
       <div class="sim2-note" style="margin:0">prevailing outdoor temperature outside 10-33.5 °C (clamped to the range)</div></div></div>`;
     if(v.tcp==null&&v.hsp==null)html+=miss();
     else{
@@ -7481,8 +7481,8 @@ function simRender(slot){
       html+=`<div class="sim-pie">${simPieSVG(slot,[{k:'tcp',n1:'Inside',n2:`${U.lo}-${U.hi} °C`,pct:pin,h:h(pin)},{k:'hsp',n1:'Above',n2:`${U.hi} °C`,pct:pab,h:h(pab)},{k:'csp',n1:'Below',n2:`${U.lo} °C`,pct:pbe,h:h(pbe)}]).replace(/ h\/y</g,' h<')}</div>`;
     }
     const h28=opMode?simAt(slot,step,(s,z)=>z&&z[per?'h28_warm':'h28']):null,kh=opMode?simAt(slot,step,(s,z)=>z&&z[per?'kh28_warm':'kh28']):null;
-    html+=`<div class="sim-pie-kh"><span>mean</span><b>${_f(mean)??'–'}</b><span>°C · peak</span><b>${_f(peak)??'–'}</b><span>°C (${perTxt})</span></div>`;
-    if(opMode&&(h28!=null||kh!=null))html+=`<div class="sim2-note" style="text-align:center">zone: ${h28!=null?Math.round(h28):'–'} h above 28 °C · ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;
+    html+=`<div class="sim-pie-kh"><span>mean</span><b>${_f(mean)??'–'}</b><span>°C | peak</span><b>${_f(peak)??'–'}</b><span>°C (${perTxt})</span></div>`;
+    if(opMode&&(h28!=null||kh!=null))html+=`<div class="sim2-note" style="text-align:center">zone: ${h28!=null?Math.round(h28):'–'} h above 28 °C | ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;
     if(opMode)html+=simCompareLine(slot,step,R,sel,(s,z,se)=>simTempVal(s,z,se,mk),' °C mean',1);
     const useG=opMode&&simUseGrid(sc||anySc,sel);
     html+=`<div class="sim2-note"><b>${useG?'grid-mean T_op (Radiance + EnergyPlus)':(opMode?'zone operative temperature (EnergyPlus)':'zone air temperature (EnergyPlus)')}</b>, hours of the ${per?'warm season':'year'} below, inside and above the range you set (0.5 K steps). T_op = mean of air and mean radiant temperature, T_air = air only.${!opMode?' The grid has no air temperature of its own (same as the zone).':''}</div>`;
@@ -7496,7 +7496,7 @@ function simRender(slot){
     html+=`<div class="sim2-head"><div class="c"><div class="sim2-k">ventilation heat exchange, ${perTxt}, kWh per month</div></div><div class="c r"><div class="sim2-k">${sel.name||''} (EnergyPlus)</div></div></div>`;
     if(!months.length||g.every(x=>x==null)){
       const yl=simAt(slot,step,(s,z)=>z&&z.vent_loss_kwh),yg=simAt(slot,step,(s,z)=>z&&z.vent_gain_kwh);
-      html+=miss(`monthly values not in this data yet (rerun 5a). Year: loss ${yl!=null?Math.round(yl):'–'} kWh · gain ${yg!=null?Math.round(yg):'–'} kWh`);
+      html+=miss(`monthly values not in this data yet (rerun 5a). Year: loss ${yl!=null?Math.round(yl):'–'} kWh | gain ${yg!=null?Math.round(yg):'–'} kWh`);
     }else{
       const mx=Math.max(1,...g.map(x=>x||0),...l.map(x=>x||0));
       const W=640,rowH=months.length>6?22:34,top=22,H=top+rowH*months.length+8,cx=W/2,half=W/2-70;
@@ -7514,7 +7514,7 @@ function simRender(slot){
       html+=sv;
     }
     html+=`<div class="sim2-big"><div class="${per?'':'off'}"><div class="v">${per?(_f(nhr,2)??'–'):'–'}<small>kWh/m²</small></div><div class="k">NHR, night heat removed</div><div class="s">${per?'warm-season nights 20-07 h':'warm-season value only'}</div></div>
-      <div><div class="v">${_f(ach,2)??'–'}<small>1/h</small></div><div class="k">ACH, air changes per hour</div><div class="s">${per?`mean of warm-season nights${achW!=null?' · day + night '+_f(achW,2):''}`:'mean of the whole year'}</div></div></div>`;
+      <div><div class="v">${_f(ach,2)??'–'}<small>1/h</small></div><div class="k">ACH, air changes per hour</div><div class="s">${per?`mean of warm-season nights${achW!=null?' | day + night '+_f(achW,2):''}`:'mean of the whole year'}</div></div></div>`;
     const w=(sc&&sc.meta&&sc.meta.wind_night_warm)||null;
     html+=`<div class="sim2-note"><b>NHR</b>: ventilation heat loss minus gain during warm-season nights (20-07 h), per m² floor: how much heat the night air takes out. <b>ACH</b>: ventilation volume flow / zone volume (windows + infiltration as modelled). Loss and gain: EnergyPlus zone ventilation sensible heat, all hours.
       <br><b>Viewport arrows are schematic</b>: EnergyPlus gives ventilation per zone, not per window. Arrows go in on the windward and out on the leeward operable windows, sized by opening area, for the prevailing wind of the warm-season nights${w&&w.sector?` (${w.sector}, ${w.speed} m/s, ${w.share_pct} % of the night hours, calm ${w.calm_pct} %, ${SIM_SCN_LAB[near]} file)`:' (not in this data yet: rerun 5a)'}. Zone colour = ACH.</div>`;
@@ -7536,22 +7536,22 @@ function simTableHTML(slot,R,sel,near){
     return q?100*q[part]/q.total:null;};
   const G={comfort:['Thermal comfort',[]],temp:['Temperature',[]],vent:['Ventilation',[]],ctx:['Context',[]]};
   ['tcp','hsp','csp'].forEach(m=>[80,90].forEach(a=>['y','s'].forEach(p=>{
-    G.comfort[1].push([`${m.toUpperCase()} · ${a} % · ${p==='s'?'summer':'year'}`,'%',gv(m+(a===90?'90':'')+(p==='s'?'_s':'')),1]);})));
-  [['T_op mean · year','t_op_mean'],['T_op mean · summer','t_op_mean_warm'],['T_op peak · year','t_op_peak'],['T_op peak · summer','t_op_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',gv(k),1]));
-  [['T_air mean · year','t_air_mean_year'],['T_air mean · summer','t_air_mean_warm'],['T_air peak · year','t_air_peak'],['T_air peak · summer','t_air_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',zv(k),1]));
-  [['hours above 28 °C · year','h28','h'],['hours above 28 °C · summer','h28_warm','h'],['Kh above 28 °C · year','kh28','Kh'],['Kh above 28 °C · summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
+    G.comfort[1].push([`${m.toUpperCase()} | ${a} % | ${p==='s'?'summer':'year'}`,'%',gv(m+(a===90?'90':'')+(p==='s'?'_s':'')),1]);})));
+  [['T_op mean | year','t_op_mean'],['T_op mean | summer','t_op_mean_warm'],['T_op peak | year','t_op_peak'],['T_op peak | summer','t_op_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',gv(k),1]));
+  [['T_air mean | year','t_air_mean_year'],['T_air mean | summer','t_air_mean_warm'],['T_air peak | year','t_air_peak'],['T_air peak | summer','t_air_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',zv(k),1]));
+  [['hours above 28 °C | year','h28','h'],['hours above 28 °C | summer','h28_warm','h'],['Kh above 28 °C | year','kh28','Kh'],['Kh above 28 °C | summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
   ['op','air'].forEach(tv=>['y','s'].forEach(p=>['inside','above','below'].forEach(part=>
-    G.temp[1].push([`${tv==='op'?'T_op':'T_air'} ${part} ${U.lo}-${U.hi} °C · ${p==='s'?'summer':'year'}`,'%',rng(tv,p,part),1]))));
-  [['NHR · summer nights','nhr','kWh/m²',2],['ACH · summer nights','ach_night_mean_warm','1/h',2],['ACH · summer (day + night)','ach_mean_warm','1/h',2],['ACH · year','ach_mean_year','1/h',2],
-   ['ventilation loss · year','vent_loss_kwh','kWh',0],['ventilation gain · year','vent_gain_kwh','kWh',0]].forEach(([l,k,u,d])=>G.vent[1].push([l,u,zv(k),d]));
-  SIM_MON.forEach((mn,m)=>G.vent[1].push([`ventilation loss · ${mn}`,'kWh',c=>c.z&&c.z.vent_loss_m?c.z.vent_loss_m[m]:null,0]));
-  SIM_MON.forEach((mn,m)=>G.vent[1].push([`ventilation gain · ${mn}`,'kWh',c=>c.z&&c.z.vent_gain_m?c.z.vent_gain_m[m]:null,0]));
+    G.temp[1].push([`${tv==='op'?'T_op':'T_air'} ${part} ${U.lo}-${U.hi} °C | ${p==='s'?'summer':'year'}`,'%',rng(tv,p,part),1]))));
+  [['NHR | summer nights','nhr','kWh/m²',2],['ACH | summer nights','ach_night_mean_warm','1/h',2],['ACH | summer (day + night)','ach_mean_warm','1/h',2],['ACH | year','ach_mean_year','1/h',2],
+   ['ventilation loss | year','vent_loss_kwh','kWh',0],['ventilation gain | year','vent_gain_kwh','kWh',0]].forEach(([l,k,u,d])=>G.vent[1].push([l,u,zv(k),d]));
+  SIM_MON.forEach((mn,m)=>G.vent[1].push([`ventilation loss | ${mn}`,'kWh',c=>c.z&&c.z.vent_loss_m?c.z.vent_loss_m[m]:null,0]));
+  SIM_MON.forEach((mn,m)=>G.vent[1].push([`ventilation gain | ${mn}`,'kWh',c=>c.z&&c.z.vent_gain_m?c.z.vent_gain_m[m]:null,0]));
   G.ctx[1].push(['floor area','m²',zv('floor_area'),1],['volume','m³',zv('volume'),1],['warm-season hours','h',zv('warm_hours'),0],
     ['warm season','',sv(m=>m.warm_season||null),null],
-    ['prevailing < 10 °C · year','h',sv(m=>m.validity?m.validity.below_10:null),0],['prevailing > 33.5 °C · year','h',sv(m=>m.validity?m.validity.above_33p5:null),0],
-    ['prevailing < 10 °C · summer','h',sv(m=>m.validity_warm?m.validity_warm.below_10:null),0],['prevailing > 33.5 °C · summer','h',sv(m=>m.validity_warm?m.validity_warm.above_33p5:null),0],
-    ['night wind summer · sector','',sv(m=>m.wind_night_warm&&m.wind_night_warm.sector||null),null],['night wind summer · speed','m/s',sv(m=>m.wind_night_warm?m.wind_night_warm.speed:null),1],
-    ['night wind summer · share','%',sv(m=>m.wind_night_warm?m.wind_night_warm.share_pct:null),1],['night wind summer · calm','%',sv(m=>m.wind_night_warm?m.wind_night_warm.calm_pct:null),1]);
+    ['prevailing < 10 °C | year','h',sv(m=>m.validity?m.validity.below_10:null),0],['prevailing > 33.5 °C | year','h',sv(m=>m.validity?m.validity.above_33p5:null),0],
+    ['prevailing < 10 °C | summer','h',sv(m=>m.validity_warm?m.validity_warm.below_10:null),0],['prevailing > 33.5 °C | summer','h',sv(m=>m.validity_warm?m.validity_warm.above_33p5:null),0],
+    ['night wind summer | sector','',sv(m=>m.wind_night_warm&&m.wind_night_warm.sector||null),null],['night wind summer | speed','m/s',sv(m=>m.wind_night_warm?m.wind_night_warm.speed:null),1],
+    ['night wind summer | share','%',sv(m=>m.wind_night_warm?m.wind_night_warm.share_pct:null),1],['night wind summer | calm','%',sv(m=>m.wind_night_warm?m.wind_night_warm.calm_pct:null),1]);
   const order=[U.tab,...['comfort','temp','vent'].filter(k=>k!==U.tab),'ctx'];
   let h=`<div class="sim2-k" style="margin-bottom:6px">all values, all zones and climates (present / 2050 / 2080, SSP5-8.5). Grid columns: Radiance grid average on ${sel.gridName||'the grid zone'}.</div><table class="sim2-table"><thead><tr><th></th><th></th>`;
   SCN_KEYS.forEach(s=>{if(grp[s])h+=`<th colspan="${grp[s]}" class="${s===near?'cur':''}" style="text-align:center">${SIM_SCN_LAB[s]}</th>`;});
@@ -8063,9 +8063,9 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       const val=key=>F[key]?F[key][k]:(cell[key]!=null?cell[key]:null);
       const f=(v,u)=>v!=null?(+v).toFixed(1)+u:'–';
       const per=SIM_UI.per==='s'?'summer':'year';
-      let t=`sensor (${(+cell.x).toFixed(1)}, ${(+cell.y).toFixed(1)}) m · ${g.zone||''} · ${SIM_SCN_LAB[o.userData.scn]||''}\n`;
-      if(SIM_UI.tab==='temp')t+=`T_op mean ${f(val(SIM_UI.per==='s'?'t_op_mean_warm':'t_op_mean'),' °C')} · peak ${f(val(SIM_UI.per==='s'?'t_op_peak_warm':'t_op_peak'),' °C')} (${per})`;
-      else t+=`TCP ${f(val(simCK('tcp')),' %')} · HSP ${f(val(simCK('hsp')),' %')} · CSP ${f(val(simCK('csp')),' %')} (${per}, ASHRAE ${SIM_UI.ash} %)`;
+      let t=`sensor (${(+cell.x).toFixed(1)}, ${(+cell.y).toFixed(1)}) m | ${g.zone||''} | ${SIM_SCN_LAB[o.userData.scn]||''}\n`;
+      if(SIM_UI.tab==='temp')t+=`T_op mean ${f(val(SIM_UI.per==='s'?'t_op_mean_warm':'t_op_mean'),' °C')} | peak ${f(val(SIM_UI.per==='s'?'t_op_peak_warm':'t_op_peak'),' °C')} (${per})`;
+      else t+=`TCP ${f(val(simCK('tcp')),' %')} | HSP ${f(val(simCK('hsp')),' %')} | CSP ${f(val(simCK('csp')),' %')} (${per}, ASHRAE ${SIM_UI.ash} %)`;
       tooltip.textContent=t;tooltip.style.display='block';
       tooltip.style.left=(e.clientX-rect.left+10)+'px';tooltip.style.top=(e.clientY-rect.top-34)+'px';
     };
@@ -8149,7 +8149,7 @@ function simPieHTML(slot,o){
     {k:'hsp',n1:'Heat Stress',n2:'Percent',pct:hsp,h:hrs(hsp)},
     {k:'csp',n1:'Cold Stress',n2:'Percent',pct:csp,h:hrs(csp)}]);
   const g=o.grid,ga=g&&g.avg;
-  const cmp=ga?`<span class="sim-grid-cmp" title="${(g.note||'').replace(/"/g,'&quot;')}">grid avg (Radiance, ${g.zone||'top zone'}, City terrain): TCP ${ga.tcp!=null?ga.tcp.toFixed(1):'–'} % · HSP ${ga.hsp!=null?ga.hsp.toFixed(1):'–'} % · CSP ${ga.csp!=null?ga.csp.toFixed(1):'–'} %, compare: zone (EnergyPlus) ${tcp!=null?tcp.toFixed(1):'–'} / ${hsp!=null?hsp.toFixed(1):'–'} / ${csp!=null?csp.toFixed(1):'–'} %</span>`:'';
+  const cmp=ga?`<span class="sim-grid-cmp" title="${(g.note||'').replace(/"/g,'&quot;')}">grid avg (Radiance, ${g.zone||'top zone'}, City terrain): TCP ${ga.tcp!=null?ga.tcp.toFixed(1):'–'} % | HSP ${ga.hsp!=null?ga.hsp.toFixed(1):'–'} % | CSP ${ga.csp!=null?ga.csp.toFixed(1):'–'} %, compare: zone (EnergyPlus) ${tcp!=null?tcp.toFixed(1):'–'} / ${hsp!=null?hsp.toFixed(1):'–'} / ${csp!=null?csp.toFixed(1):'–'} %</span>`:'';
   const note=`<div class="sim-pie-note"><span>${o.zone?o.zone+', ':''}EnergyPlus zone values, % of the year (8760 h)</span><span>TCP: inside the ASHRAE 55-2020 adaptive comfort band, 80 % acceptability ${o.cite1||''}</span><span>HSP: above the upper limit, CSP: below the lower limit (prevailing temperature clamped to 10-33.5 °C) ${o.cite2||''}</span>${cmp}</div>`;
   return `<div class="sim-pie" style="grid-column:1/-1;">${svg}${note}</div>`;
 }
@@ -8163,7 +8163,7 @@ function simTopPieHTML(slot,o){
     {k:'above',n1:'Above',n2:'28 °C',pct:pa,h:ab!=null?Math.round(ab):null},
     {k:'below',n1:'28 °C',n2:'or below',pct:pb,h:be!=null?Math.round(be):null}]);
   const kh=num(o.kh),tm=num(o.tmean);
-  const khRow=`<div class="sim-pie-kh"><b>${kh!=null?Math.round(kh).toLocaleString('en-US'):'NO_DATA'}</b><span>Kh above 28 °C${o.warm?' (warm season)':' (year)'}</span>${tm!=null?`<span>· mean T_op ${tm.toFixed(1)} °C</span>`:''}</div>`;
+  const khRow=`<div class="sim-pie-kh"><b>${kh!=null?Math.round(kh).toLocaleString('en-US'):'NO_DATA'}</b><span>Kh above 28 °C${o.warm?' (warm season)':' (year)'}</span>${tm!=null?`<span>| mean T_op ${tm.toFixed(1)} °C</span>`:''}</div>`;
   const note=`<div class="sim-pie-note"><span>${o.warm?`warm season${o.season?' ('+o.season+', 3 warmest months of the present-day weather file, kept for 2050 / 2080)':''}: ${tot!=null?Math.round(tot):'–'} h`:'whole year: 8760 h'}</span><span>T_op = zone operative temperature (EnergyPlus); Kh = sum of (T_op - 28 °C) over the hours above 28 °C</span></div>`;
   return `<div class="sim-pie" style="grid-column:1/-1;">${svg}${khRow}${note}</div>`;
 }
@@ -8686,8 +8686,8 @@ function mv(v){return(v==null||v==='')?noData:v;}
 const WALL_LABEL={timber:'Lightweight timber',hybrid:'Timber + masonry',masonry:'Solid masonry',other:'Other'};
 /* Thermal mass tooltip texts */
 const _TM_DXF_TIP='Total thermal mass of all wall elements from DXF geometry (dxf_analyse_v6.py). Per wall polygon: Volume × VHC from MAT_PROPS lookup per material type. Summed across all walls. Unit (total row): kJ/K. Unit (specific row): kJ/m²K = total ÷ floor area this is the standard building-physics normalisation, comparable across buildings of different sizes.';
-const _UWALL_TIP='<b>How derived:</b> U = 1 / (Rsi + t_wall/λ + Rse) in W/(m²·K), with surface resistances Rsi = 0.13 and Rse = 0.04 m²K/W for a wall (ISO 6946:2017, horizontal heat flow). λ is the thermal conductivity of the wall material (W/mK) from the ISO 10456:2007 / EN 1745:2020 material lookup table in MAT_PROPS, and t_wall is the measured wall thickness from the DXF floor plan.<br><br><b>Accuracy:</b> The formula is single-layer and does not account for mortar joints, mixed-material walls or composite assemblies. For homogeneous massive construction (stone, adobe, brick) errors are typically ±20-30%. For timber-frame or mixed construction the single-layer approximation can be off by a factor of two or more. The value should be treated as an order-of-magnitude estimate, not a certified thermal performance figure. Source material properties: ISO 10456:2007, EN 1745:2020.';
-const _UROOF_TIP='<b>How derived:</b> Same method as U-value wall, U = 1 / (Rsi + t/λ + Rse) in W/(m²·K), with Rsi = 0.10 (upward heat flow) and Rse = 0.04 m²K/W (ISO 6946:2017), using the roof material conductivity from MAT_PROPS and an estimated or recorded roof thickness. For roofs without explicit thickness data, a default of 0.20m is assumed.<br><br><b>Accuracy:</b> Roof assemblies in vernacular buildings are often multi-layer (rafter + insulating fill + tiles) and highly variable. The single-layer approximation is least reliable here. Values should be read as indicative only. Thatched roofs in particular have measured U-values that vary widely by moisture content and density (0.2-0.6 W/m²K) and the lookup value may not reflect field conditions. Source material properties: ISO 10456:2007, EN 1745:2020.';
+const _UWALL_TIP='<b>How derived:</b> U = 1 / (Rsi + t_wall/λ + Rse) in W/(m²|K), with surface resistances Rsi = 0.13 and Rse = 0.04 m²K/W for a wall (ISO 6946:2017, horizontal heat flow). λ is the thermal conductivity of the wall material (W/mK) from the ISO 10456:2007 / EN 1745:2020 material lookup table in MAT_PROPS, and t_wall is the measured wall thickness from the DXF floor plan.<br><br><b>Accuracy:</b> The formula is single-layer and does not account for mortar joints, mixed-material walls or composite assemblies. For homogeneous massive construction (stone, adobe, brick) errors are typically ±20-30%. For timber-frame or mixed construction the single-layer approximation can be off by a factor of two or more. The value should be treated as an order-of-magnitude estimate, not a certified thermal performance figure. Source material properties: ISO 10456:2007, EN 1745:2020.';
+const _UROOF_TIP='<b>How derived:</b> Same method as U-value wall, U = 1 / (Rsi + t/λ + Rse) in W/(m²|K), with Rsi = 0.10 (upward heat flow) and Rse = 0.04 m²K/W (ISO 6946:2017), using the roof material conductivity from MAT_PROPS and an estimated or recorded roof thickness. For roofs without explicit thickness data, a default of 0.20m is assumed.<br><br><b>Accuracy:</b> Roof assemblies in vernacular buildings are often multi-layer (rafter + insulating fill + tiles) and highly variable. The single-layer approximation is least reliable here. Values should be read as indicative only. Thatched roofs in particular have measured U-values that vary widely by moisture content and density (0.2-0.6 W/m²K) and the lookup value may not reflect field conditions. Source material properties: ISO 10456:2007, EN 1745:2020.';
 const _TM_HB_TIP='Approximated by sim_corpus.py: (ρ × cp × t_wall × A_wall + ρ × cp × 0.15m × A_floor + ρ × cp × 0.20m × A_floor) / A_floor. Covers the full building <b>envelope</b>: exterior walls from DXF geometry, roof (hardcoded 0.15m, inherits wall material), and floor slab (hardcoded 0.20m, inherits wall material). Unit: kJ/m²K (specific normalised by floor area).<br><br><b>Limitation interior walls not accounted for:</b> Only the exterior envelope is included. Internal partition walls, which can contribute substantial thermal mass in stone or adobe construction, are not modelled. The Honeybee simulation likewise treats only the exterior shell. Thermal mass is therefore systematically underestimated for buildings with thick internal load-bearing walls.';
 const METRIC_PAGES=[
  {label:'Basic info',rows:c=>[
@@ -9604,9 +9604,9 @@ function stratZoneHTML(zone){
       <tbody>${rows}</tbody>
     </table>
     <div class="fc-tmrow" style="margin-bottom:12px;"><span class="tm-label">Diurnal swing${swingEst?' (zone typical*)':' (EPW mean)'}</span><span>${f1(avgSwing)}\u00b0C${swingEst?'<span style="font-size:9px;color:var(--ink-faint);"> \u2014 Givoni 1976</span>':''}</span></div>
-    <p style="font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin:0 0 8px;">ADAPTIVE RECOMMENDATIONS &nbsp;\u00b7\u00b7&nbsp; ${n} case stud${n===1?'y':'ies'} in zone</p>
+    <p style="font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin:0 0 8px;">ADAPTIVE RECOMMENDATIONS &nbsp;||&nbsp; ${n} case stud${n===1?'y':'ies'} in zone</p>
     ${recHtml}
-    <div class="fc-datatag">NDP: Artmann (2007) \u00b7 Solar shading: Olgyay (1963) \u00b7 Ventilation: Givoni (1994) \u00b7 n=${n} simulated</div>`;
+    <div class="fc-datatag">NDP: Artmann (2007) | Solar shading: Olgyay (1963) | Ventilation: Givoni (1994) | n=${n} simulated</div>`;
 }
 
 function wwrBlock(){
@@ -9959,7 +9959,7 @@ function thermalMassZoneRows(zone){
     ${s.tmpm2!=null?`<div class="fc-tmrow"><span class="tm-label">Mean thermal mass / floor area</span><span>${dynV(Math.round(s.tmpm2)+' kJ/m\u00b2K')}</span></div>`:''}
     <div class="fc-tmrow"><span class="tm-label">Simulated cases in zone</span><span>${dynV(s.n)}</span></div>
     ${tmZoneInterpretation(zone,family,avgSwing)}
-    <div class="fc-datatag">NDP: Jun\u2013Aug, T_outdoor &lt; T_indoor AND &lt; 22\u00b0C \u00b7 Artmann (2007) \u00b7 Givoni (1976) swing thresholds</div>`;
+    <div class="fc-datatag">NDP: Jun\u2013Aug, T_outdoor &lt; T_indoor AND &lt; 22\u00b0C | Artmann (2007) | Givoni (1976) swing thresholds</div>`;
 }
 
 function thermalMassZonePanel(zone,counts){
@@ -10049,7 +10049,7 @@ function fcFillVizSummary(){
       if(btn)btn.hidden=!(ns&&ns.length);
       if(lst&&ns){
         const nm=id=>{const c=(typeof CASES!=='undefined'?CASES:[]).find(x=>x.id===id);return c&&c.name?c.name:'';};
-        lst.innerHTML=ns.map(x=>`<div class="fc-notrow"><button type="button" onclick="fcOpenCase('${x.id}')">${x.id}</button><span class="n">${(nm(x.id)||'').replace(/</g,'&lt;')}</span><span class="w">${x.reasons.map(r=>String(r).replace(/</g,'&lt;')).join(' · ')}</span></div>`).join('');
+        lst.innerHTML=ns.map(x=>`<div class="fc-notrow"><button type="button" onclick="fcOpenCase('${x.id}')">${x.id}</button><span class="n">${(nm(x.id)||'').replace(/</g,'&lt;')}</span><span class="w">${x.reasons.map(r=>String(r).replace(/</g,'&lt;')).join(' | ')}</span></div>`).join('');
       }
     };
     go();setTimeout(go,50);
@@ -10925,8 +10925,8 @@ function wireMismatchButtons(){
         const line=(lbl,r)=>r
           ?`<div style="margin:8px 0;padding:8px 0;border-bottom:1px solid var(--line);">
               <p style="font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin:0 0 4px;">${lbl}</p>
-              <div class="fc-tmrow"><span class="tm-label">${cs.id} · ${cs.name||''}</span><span style="font-size:9px;color:var(--ink-soft);">subject</span></div>
-              <div class="fc-tmrow"><span class="tm-label">${dynV(r.brother.id)} · ${dynV(r.brother.name||r.brother.id)}</span><span style="font-size:9px;color:var(--ink-soft);">vernacularBIGBROTHER</span></div>
+              <div class="fc-tmrow"><span class="tm-label">${cs.id} | ${cs.name||''}</span><span style="font-size:9px;color:var(--ink-soft);">subject</span></div>
+              <div class="fc-tmrow"><span class="tm-label">${dynV(r.brother.id)} | ${dynV(r.brother.name||r.brother.id)}</span><span style="font-size:9px;color:var(--ink-soft);">vernacularBIGBROTHER</span></div>
               <div class="fc-tmrow"><span class="tm-label">Morphological diff</span><span>${dynMorphSev(r.morphSev)} </span></div>
               ${morphCompareHTML(byId(cs.id),byId(r.brother.id))}
             </div>`
@@ -10948,7 +10948,7 @@ function wireMismatchButtons(){
           <td style="padding:5px 6px;font-family:var(--mono);font-size:10px;">${dynV(r.brotherId)}<br><span style="color:var(--ink-soft);font-size:9px;">${dynV(r.brother)}</span></td>
           <td style="padding:5px 6px;">${dynMorphSev(r.morphSev)}</td>
         </tr>`).join('');
-        h.innerHTML=`<p style="margin:8px 0 6px;font-family:var(--mono);font-size:10px;color:var(--ink-faint);">MORPHOLOGICAL MISMATCH > ${yr} · geometry cases (n=${rows.length}), sorted by morphological distance</p>`
+        h.innerHTML=`<p style="margin:8px 0 6px;font-family:var(--mono);font-size:10px;color:var(--ink-faint);">MORPHOLOGICAL MISMATCH > ${yr} | geometry cases (n=${rows.length}), sorted by morphological distance</p>`
           +`<table class="ktable"><thead><tr><th>Case study</th><th>vernacularBIGBROTHER (climate-assigned)</th><th>morphological diff</th></tr></thead><tbody>${body}</tbody></table>`;
         blinkDynamicFindings();
       }
@@ -14563,7 +14563,7 @@ function hoHeader(doc,A,s,guy){
   hoSetFont(doc,'Regular',6);doc.setTextColor(...HO_SOFT);hoText(doc,s===0?'TMYx 2011-2025':'SSP5-8.5, FWG morph of TMYx 2011-2025',567,70,{align:'right'});
 }
 function hoH(doc,t,x,y,hl){hoSetFont(doc,'Bold',14);doc.setTextColor(...HO_INK);hoText(doc,t,x,y);if(hl){const w=doc.getTextWidth(t+' ');doc.setTextColor(...HO_PURPLE);hoText(doc,hl,x+w,y);}}
-function hoFoot(doc,txt){hoSetFont(doc,'Regular',5.2);doc.setTextColor(...HO_SOFT);doc.text(doc.splitTextToSize(txt,360),28,826);hoText(doc,'vernacularFUTURES · findSTRATEGIES · '+new Date().toISOString().slice(0,10),567,826,{align:'right'});}
+function hoFoot(doc,txt){hoSetFont(doc,'Regular',5.2);doc.setTextColor(...HO_SOFT);doc.text(doc.splitTextToSize(txt,360),28,826);hoText(doc,'vernacularFUTURES | findSTRATEGIES | '+new Date().toISOString().slice(0,10),567,826,{align:'right'});}
 async function hoPage1(doc,A,s,G){
   const R=FS.all[s],X=[28,213,397],BW=171;
   hoHeader(doc,A,s,G.guy);
@@ -14665,7 +14665,7 @@ const SK_MM=72/25.4, SK_PAGE={x0:14,x1:196,y0:40,y1:283}, SK_GAP=10, SK_VGAP=11;
 const SK_POCHE=[214,214,214],SK_LINE=[105,105,105],SK_TXT=[120,120,120],SK_FAINT=[175,175,175];
 const skCompass=az=>['N','NE','E','SE','S','SW','W','NW'][Math.round((((az%360)+360)%360)/45)%8];
 const SK_WALL={N:[1,0],E:[2,90],S:[3,180],W:[4,270]};
-function skWallLabel(c,north){const w=SK_WALL[c];return w?w[0]+' · '+skCompass(w[1]+north):c;}
+function skWallLabel(c,north){const w=SK_WALL[c];return w?w[0]+' | '+skCompass(w[1]+north):c;}
 /* polygon / plane y = 0: segment [[x,z],[x,z]] or null */
 function skCutY0(P){
   const pts=[];
@@ -14778,8 +14778,8 @@ function skDrawPair(doc,b,L,x,y){
   const W=O[1]-O[0],D=O[3]-O[2];
   const cut=aps.length?((Math.min(...aps.map(a=>a.q[0][2]))+Math.max(...aps.map(a=>a.q[2][2])))/2-(z?z.z0:0)):1.2;
   const yT=y+L.planH-8;
-  skTitle(doc,b,'plan'+(g.storeys>1?' · × '+g.storeys+' storeys':''),x,yT);
-  skText(doc,W.toFixed(2)+' × '+D.toFixed(2)+' m outside'+(g.court?' · courtyard '+g.court[0]+' × '+g.court[1]+' m':'')+' · '+(skTNote(g)||'walls '+(t*100).toFixed(0)+' cm')+' · cut +'+cut.toFixed(2)+' m above floor'+(g.nb_gap!=null?' · neighbours '+g.context+' '+g.nb_gap+' m':''),x+2.6,yT+4,{},5);
+  skTitle(doc,b,'plan'+(g.storeys>1?' | × '+g.storeys+' storeys':''),x,yT);
+  skText(doc,W.toFixed(2)+' × '+D.toFixed(2)+' m outside'+(g.court?' | courtyard '+g.court[0]+' × '+g.court[1]+' m':'')+' | '+(skTNote(g)||'walls '+(t*100).toFixed(0)+' cm')+' | cut +'+cut.toFixed(2)+' m above floor'+(g.nb_gap!=null?' | neighbours '+g.context+' '+g.nb_gap+' m':''),x+2.6,yT+4,{},5);
   /* ===== section A-A, same x axis ===== */
   const y2=y+L.planH+SK_VGAP,TS=(px,zz)=>[X(px),y2+6+(L.Z1-zz)*f],gz=g.ground||0,I=skBox(g.inner||g.poly||[]);
   const base=g.base||gz,eave=g.eave||base+3,rt=g.roof_t||0.15,xw=O[0],xe=O[1];
@@ -14818,13 +14818,13 @@ function skDrawPair(doc,b,L,x,y){
   skText(doc,skWallLabel('W',g.north),le2[0],le2[1]+3.6,{},5);skText(doc,skWallLabel('E',g.north),ri2[0],ri2[1]+3.6,{align:'right'},5);
   const yT2=y2+L.secH-8,ht=Math.max(g.ridge||0,eave)-gz;
   skTitle(doc,b,'section A–A',x,yT2);
-  skText(doc,'height '+ht.toFixed(2)+' m · '+(g.roof_form||'')+' roof'+(g.elevated?' · floor +'+(base-gz).toFixed(2)+' m':'')+' · thin lines: seen beyond the cut',x+2.6,yT2+4,{},5);
+  skText(doc,'height '+ht.toFixed(2)+' m | '+(g.roof_form||'')+' roof'+(g.elevated?' | floor +'+(base-gz).toFixed(2)+' m':'')+' | thin lines: seen beyond the cut',x+2.6,yT2+4,{},5);
 }
 /* header: title, print note, scale bar in the ticked-line style (always 10 cm long: measure it after printing) */
 function skHeader(doc,S,i,n){
   hoSetFont(doc,'Bold',14);doc.setTextColor(...HO_INK);doc.text('Sketch sheet'+(n>1?' '+(i+1)+'/'+n:''),14*SK_MM,20*SK_MM);
   hoSetFont(doc,'Regular',7);doc.setTextColor(...HO_SOFT);
-  doc.text('your shoeboxes as a starting point · scale 1:'+S+' · A4 · print at 100 % (actual size), not "fit to page"',14*SK_MM,25*SK_MM);
+  doc.text('your shoeboxes as a starting point | scale 1:'+S+' | A4 | print at 100 % (actual size), not "fit to page"',14*SK_MM,25*SK_MM);
   const sx=14,sy=32,len=100,metres=len*S/1000,step=metres/10;
   skLine(doc,[sx,sy],[sx+len,sy],0.5,SK_LINE);
   for(let k=0;k<=20;k++){const xx=sx+k*len/20,major=k%2===0;skLine(doc,[xx,sy-(major?(k%10===0?1.8:1.2):0.6)],[xx,sy],0.3,SK_LINE);
@@ -14855,7 +14855,7 @@ const DX_LAYERS=[['VF_WALL',7,'Plan: walls, cut through the windows'],['VF_OPENI
 const DX_ORDER=['N','E','S','W'];
 /* viewer side of each facade (unit vector) and the horizontal axis u as seen by the viewer (left to right) */
 const DX_VIEW={N:{v:[0,1],u:p=>-p[0]},E:{v:[1,0],u:p=>p[1]},S:{v:[0,-1],u:p=>p[0]},W:{v:[-1,0],u:p=>-p[1]}};
-function dxAscii(s){return String(s).replace(/×/g,'x').replace(/[·–—]/g,'-').replace(/±/g,'%%p').replace(/[^\x20-\x7e]/g,'');}
+function dxAscii(s){return String(s).replace(/×/g,'x').replace(/[|–—]/g,'-').replace(/±/g,'%%p').replace(/[^\x20-\x7e]/g,'');}
 function dxWriter(){
   const E=[],f=v=>(Math.round(v*10000)/10000).toString(),ext=[1e9,1e9,-1e9,-1e9];
   const grow=p=>{ext[0]=Math.min(ext[0],p[0]);ext[1]=Math.min(ext[1],p[1]);ext[2]=Math.max(ext[2],p[0]);ext[3]=Math.max(ext[3],p[1]);};
@@ -15532,7 +15532,7 @@ function fsRender(){
     const el=document.createElement('div');el.className='fs-bpc';el.draggable=true;el.dataset.id=c.id;
     el.innerHTML='<div class="fs-bpc-img">no photo yet</div><div class="fs-bpc-b"><div class="fs-bpc-name">'+aqEsc(c.name||c.id)+'</div>'+
       '<div class="fs-fit"><i><b style="width:'+(o.fit==null?0:Math.round(o.fit*100))+'%"></b></i><span>'+(o.fit==null?'n/a':Math.round(o.fit*100)+'%')+'</span></div>'+
-      '<div class="fs-fit-sub">strategies '+(o.sf==null?'n/a':Math.round(o.sf*100)+'%')+' · climate '+(o.cs==null?'n/a':Math.round(o.cs*100)+'%')+
+      '<div class="fs-fit-sub">strategies '+(o.sf==null?'n/a':Math.round(o.sf*100)+'%')+' | climate '+(o.cs==null?'n/a':Math.round(o.cs*100)+'%')+
         ' <span title="pin climate in this scenario vs the present-day climate of the case">('+aqEsc(o.c.koppen&&o.c.koppen[0]||'?')+' vs '+aqEsc(o.pz||'?')+')</span></div>'+
       (P.length?'<div class="fs-lbl">primary</div><div class="fs-chips">'+P.map(e=>fsChip(e[0],1)).join('')+'</div>':'')+
       (S.length?'<div class="fs-lbl">secondary</div><div class="fs-chips">'+S.map(e=>fsChip(e[0],0.5)).join('')+'</div>':'')+

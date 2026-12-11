@@ -795,7 +795,11 @@ const OPT_MET=[
   {k:'t_op_mean',l:'T_op mean',u:'°C',hi:false},{k:'t_op_peak',l:'T_op peak',u:'°C',hi:false},{k:'h28',l:'hours above 28 °C',u:'h',hi:false},
   {k:'solar_kwh_m2',l:'solar gain per m² floor',u:'kWh/m²',hi:true},{k:'nhr',l:'NHR, night heat removed',u:'kWh/m²',hi:true},
 ];
-const OPT_KEEP=['tcp','hsp','csp','t_op_mean','t_op_peak','h28','solar_kwh_m2','nhr','tcp_s','hsp_s','csp_s','t_op_mean_warm','t_op_peak_warm'];
+const OPT_KEEP=['tcp','hsp','csp','t_op_mean','t_op_peak','h28','solar_kwh_m2','nhr','tcp_s','hsp_s','csp_s','t_op_mean_warm','t_op_peak_warm','h28_warm','solar_kwh_warm','floor_area'];
+/* v482: every metric also for the warm season only (NHR is a warm-season value anyway) */
+const OPT_SUMMER={tcp:'tcp_s',hsp:'hsp_s',csp:'csp_s',t_op_mean:'t_op_mean_warm',t_op_peak:'t_op_peak_warm',h28:'h28_warm',solar_kwh_m2:'solar_kwh_m2_s',nhr:'nhr'};
+const optKey=(met,per)=>per==='s'?(OPT_SUMMER[met]||met):met;
+const optPerTxt=o=>o.per==='s'?'summer (warm season)':'whole year';
 /* v480: as the climate time maschine slider: 00 purple, 50 brownish orange, 80 orange (lighter tones in dark mode) */
 const SCN_OPT_LIGHT={present:'#7722CC',ssp585_2050:'#B07A2E',ssp585_2080:'#E8700C'},SCN_OPT_DARK={present:'#B86AF5',ssp585_2050:'#B08458',ssp585_2080:'#F7A02A'};
 const SCN_OPT_COL=new Proxy({},{get:(t,k)=>(document.documentElement.getAttribute('data-theme')==='dark'?SCN_OPT_DARK:SCN_OPT_LIGHT)[k]});
@@ -859,7 +863,7 @@ async function optRun(k,vals){
   const base=JSON.parse(JSON.stringify(S.p)),ctx=optCtx(k),station=S.station,label=(S.cfg.stations.find(x=>x.id===station)||{}).label||station;
   const zi=S.zone,data=[];let err=null;
   const prog=()=>{const n=vals.length,f=(R.i+R.frac)/n,el=$('optBarI'),pe=$('optProg');if(el)el.style.width=(100*f).toFixed(1)+'%';
-    const left=Math.max(0,(n-R.i-R.frac)*runSecEst());if(pe)pe.textContent=`run ${Math.min(R.i+1,n)} of ${n} · ${fmtV(k,vals[Math.min(R.i,n-1)])} · about ${left<90?Math.round(left)+' s':Math.round(left/60)+' min'} left`;};
+    const left=Math.max(0,(n-R.i-R.frac)*runSecEst());if(pe)pe.textContent=`run ${Math.min(R.i+1,n)} of ${n} | ${fmtV(k,vals[Math.min(R.i,n-1)])} | about ${left<90?Math.round(left)+' s':Math.round(left/60)+' min'} left`;};
   prog();
   for(R.i=0;R.i<vals.length;R.i++){
     if(R.cancel)break;R.frac=0;prog();
@@ -870,7 +874,7 @@ async function optRun(k,vals){
       if(errs.length)throw new Error(SCN_LABEL[errs[0]]+': '+((j.results[errs[0]]||{}).error||'no result'));
       if(!SCN.every(s=>j.results[s].cached))S.runSec=Math.round((Date.now()-t0)/1000);
       const row={v:vals[R.i],p,scn:{}};
-      SCN.forEach(s=>{const zs=j.results[s].zones||[],z=zs[zi==null?zs.length-1:Math.min(zi,zs.length-1)]||{};row.scn[s]={};OPT_KEEP.forEach(m=>row.scn[s][m]=z[m]!=null?z[m]:null);row.zone=z.name;});
+      SCN.forEach(s=>{const zs=j.results[s].zones||[],z=zs[zi==null?zs.length-1:Math.min(zi,zs.length-1)]||{};row.scn[s]={};OPT_KEEP.forEach(m=>row.scn[s][m]=z[m]!=null?z[m]:null);row.scn[s].solar_kwh_m2_s=(z.solar_kwh_warm!=null&&z.floor_area)?z.solar_kwh_warm/z.floor_area:null;row.zone=z.name;});
       data.push(row);
     }catch(e){if(R.cancel)break;err=e.message;break;}
   }
@@ -892,7 +896,7 @@ async function optStream(body,signal,onStep){
 }
 /* best value: per line and on average of the three periods */
 function optBest(o,met,hi){
-  const val=(row,s)=>row.scn[s]?row.scn[s][met]:null;
+  const K=optKey(met,o.per),val=(row,s)=>row.scn[s]?row.scn[s][K]:null;
   const pick=f=>{let bi=-1,bv=null;o.data.forEach((row,i)=>{const v=f(row);if(v==null||isNaN(v))return;if(bv==null||(hi?v>bv+1e-9:v<bv-1e-9)){bv=v;bi=i;}});return {i:bi,v:bv};};
   const out={avg:pick(row=>{const a=SCN.map(s=>val(row,s));return a.some(x=>x==null)?null:a.reduce((x,y)=>x+y,0)/3;})};
   SCN.forEach(s=>out[s]=pick(row=>val(row,s)));
@@ -902,9 +906,9 @@ function optPal(){const g=n=>cssVar(n)||'';return {ink:g('--ink')||'#111',soft:g
   mono:"'IBM Plex Mono',Menlo,Consolas,monospace",scn:SCN_OPT_COL};}
 /* the graph: metric on y, parameter on x; lines (sliders) or grouped bars (dropdowns), three periods */
 function optChartSVG(o,met,hi,P,W,H){
-  W=W||560;H=H||300;const k=o.k,sel=optIsSel(k),M=OPT_MET.find(m=>m.k===met)||OPT_MET[0];
+  W=W||560;H=H||300;const k=o.k,sel=optIsSel(k),M=OPT_MET.find(m=>m.k===met)||OPT_MET[0],K=optKey(met,o.per);
   const L=56,Rr=16,T=26,B=sel?70:44,pw=W-L-Rr,ph=H-T-B;
-  const ys=[];o.data.forEach(r=>SCN.forEach(s=>{const v=r.scn[s]&&r.scn[s][met];if(v!=null)ys.push(v);}));
+  const ys=[];o.data.forEach(r=>SCN.forEach(s=>{const v=r.scn[s]&&r.scn[s][K];if(v!=null)ys.push(v);}));
   if(!ys.length)return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" font-family="${P.mono}" font-size="12" fill="${P.soft}">no values for this metric</text></svg>`;
   let y0=Math.min(...ys),y1=Math.max(...ys);if(M.u==='%'&&sel){y0=0;}if(y1-y0<1e-6){y0-=1;y1+=1;}const pad=(y1-y0)*0.08;y0-=pad;y1+=pad;if(M.u==='%'){y0=Math.max(0,y0);y1=Math.min(100,y1);}
   const Y=v=>T+ph-(v-y0)/(y1-y0)*ph;
@@ -913,23 +917,23 @@ function optChartSVG(o,met,hi,P,W,H){
   const best=optBest(o,met,hi);
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${P.mono}">`;
   const nt=5;for(let i=0;i<=nt;i++){const v=y0+i*(y1-y0)/nt,y=Y(v);s+=`<line x1="${L}" y1="${y}" x2="${W-Rr}" y2="${y}" stroke="${P.line}" stroke-width="0.7"/><text x="${L-6}" y="${y+3}" text-anchor="end" font-size="10" fill="${P.faint}">${v.toFixed(Math.abs(y1-y0)<10?1:0)}</text>`;}
-  s+=`<text x="12" y="${T+ph/2}" transform="rotate(-90 12 ${T+ph/2})" text-anchor="middle" font-size="10" fill="${P.soft}">${esc(M.l)}${M.u?' ('+esc(M.u)+')':''}</text>`;
+  s+=`<text x="12" y="${T+ph/2}" transform="rotate(-90 12 ${T+ph/2})" text-anchor="middle" font-size="10" fill="${P.soft}">${esc(M.l)}${o.per==='s'?', summer':''}${M.u?' ('+esc(M.u)+')':''}</text>`;
   s+=`<line x1="${L}" y1="${T+ph}" x2="${W-Rr}" y2="${T+ph}" stroke="${P.soft}" stroke-width="0.8"/>`;
   /* the average-best value */
   if(best.avg.i>=0){const bx=sel?X(best.avg.i):X(xs[best.avg.i]);s+=sel?`<rect x="${bx-pw/n/2+2}" y="${T}" width="${pw/n-4}" height="${ph}" fill="${P.ink}" fill-opacity=".06"/>`:`<line x1="${bx}" y1="${T}" x2="${bx}" y2="${T+ph}" stroke="${P.ink}" stroke-width="1" stroke-dasharray="3 3"/>`;
     s+=`<text x="${Math.min(W-Rr-50,Math.max(L+50,bx))}" y="${T-9}" text-anchor="middle" font-size="10" font-weight="700" fill="${P.ink}">best on average</text>`;}
   if(sel){
     const bw=pw/n/4.2;
-    o.data.forEach((r,i)=>{SCN.forEach((sc,j)=>{const v=r.scn[sc]&&r.scn[sc][met];if(v==null)return;const x=X(i)+(j-1)*bw*1.1-bw/2,y=Y(v),yb=Y(Math.max(y0,0));
-      const isB=best[sc].i===i;s+=`<rect x="${x}" y="${Math.min(y,yb)}" width="${bw}" height="${Math.abs(yb-y)}" fill="${P.scn[sc]}" fill-opacity="${isB?1:.55}"${isB?` stroke="${P.ink}" stroke-width="1.2"`:''}/>`;});
+    o.data.forEach((r,i)=>{SCN.forEach((sc,j)=>{const v=r.scn[sc]&&r.scn[sc][K];if(v==null)return;const x=X(i)+(j-1)*bw*1.1-bw/2,y=Y(v),yb=Y(Math.max(y0,0));
+      const isB=best[sc].i===i;s+=`<rect x="${x}" y="${Math.min(y,yb)}" width="${bw}" height="${Math.abs(yb-y)}" fill="${P.scn[sc]}" fill-opacity="${isB?1:.45}"/>`;});
       const lab=pretty(String(r.v)),cur=String(r.v)===String(o.cur);
-      s+=`<text x="${X(i)}" y="${T+ph+14}" text-anchor="end" font-size="9.5" fill="${cur?P.ink:P.soft}" font-weight="${cur?700:400}" transform="rotate(-30 ${X(i)} ${T+ph+14})">${esc(lab.length>18?lab.slice(0,17)+'…':lab)}${cur?' ●':''}</text>`;});
+      s+=`<text x="${X(i)}" y="${T+ph+14}" text-anchor="end" font-size="9.5" fill="${cur?P.ink:P.soft}" font-weight="${cur?700:400}" transform="rotate(-30 ${X(i)} ${T+ph+14})">${esc(lab.length>18?lab.slice(0,17)+'…':lab)}${cur?' (now)':''}</text>`;});
   }else{
     const tk=[...new Set(xs)],gap=pw*0.07,drawn=[X(o.cur)];
     tk.forEach(v=>{const cur=Math.abs(v-o.cur)<1e-6;if(!cur){if(drawn.some(x=>Math.abs(x-X(v))<gap))return;drawn.push(X(v));}s+=`<text x="${X(v)}" y="${T+ph+14}" text-anchor="middle" font-size="10" fill="${cur?P.ink:P.soft}" font-weight="${cur?700:400}">${(+v).toFixed(optDec(k))}</text>`;});
-    s+=`<text x="${L+pw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="${P.soft}">${esc(optName(k))}${optUnit(k)?' ('+esc(optUnit(k))+')':''} · ▲ now</text>`;
+    s+=`<text x="${L+pw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="${P.soft}">${esc(optName(k))}${optUnit(k)?' ('+esc(optUnit(k))+')':''} | ▲ now</text>`;
     const cx=X(o.cur);s+=`<path d="M${cx-4},${T+ph+3} L${cx+4},${T+ph+3} L${cx},${T+ph-3}Z" fill="${P.ink}"/>`;
-    SCN.forEach(sc=>{const pts=o.data.map(r=>[X(+r.v),r.scn[sc]&&r.scn[sc][met]]).filter(q=>q[1]!=null);
+    SCN.forEach(sc=>{const pts=o.data.map(r=>[X(+r.v),r.scn[sc]&&r.scn[sc][K]]).filter(q=>q[1]!=null);
       if(pts.length>1)s+=`<polyline points="${pts.map(q=>q[0].toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')}" fill="none" stroke="${P.scn[sc]}" stroke-width="1.8"/>`;
       pts.forEach(q=>{s+=`<circle cx="${q[0].toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="2.2" fill="${P.scn[sc]}"/>`;});
       const b=best[sc];if(b.i>=0)s+=`<circle cx="${X(xs[b.i]).toFixed(1)}" cy="${Y(b.v).toFixed(1)}" r="6" fill="none" stroke="${P.scn[sc]}" stroke-width="2"/>`;});
@@ -945,13 +949,15 @@ function optShowResult(k){
   const card=optCard(`<div class="ufo-wrap sm">${UFO_SVG}</div>
     <h3 class="opt-h">parameterOPTIMIZATION</h3><div class="opt-p">${esc(optName(k))}</div>
     <div class="opt-met"><label>target metric</label><select id="optMet">${OPT_MET.map(m=>`<option value="${m.k}"${m.k===met?' selected':''}>${m.l}</option>`).join('')}</select>
+      <div class="sb-seg" id="optPer"><button type="button" data-v="y" class="${o.per==='s'?'':'on'}">year</button><button type="button" data-v="s" class="${o.per==='s'?'on':''}">summer</button></div>
       <div class="sb-seg" id="optDir"><button type="button" data-v="1" class="${o.hi?'on':''}">higher is better</button><button type="button" data-v="0" class="${o.hi?'':'on'}">lower is better</button></div></div>
     <div class="opt-chart">${optChartSVG(o,met,o.hi,P,560,optIsSel(k)?320:300)}</div>
-    <div class="opt-leg">${SCN.map(s=>`<span><i class="sw" style="background:${SCN_OPT_COL[s]}"></i>${SCN_LABEL[s]}</span>`).join('')}<span>○ best per period</span></div>
+    <div class="opt-leg">${SCN.map(s=>`<span><i class="sw" style="background:${SCN_OPT_COL[s]}"></i>${SCN_LABEL[s]}</span>`).join('')}<span>${optIsSel(k)?'full colour = best per period':'○ best per period'}</span></div>
     <table class="opt-best"><tbody>${bRow('avg','best on average')}${SCN.map(s=>bRow(s,'best '+SCN_LABEL[s],SCN_OPT_COL[s])).join('')}</tbody></table>
-    <p class="opt-dis">${o.data.length} values${o.partial?' (stopped early'+(o.err?': '+esc(o.err):'')+')':''} · ${esc(o.label)} · zone ${esc(o.data[0].zone||'')} · whole year · all else as now. A what-if, not design advice.</p>
+    <p class="opt-dis">${o.data.length} values${o.partial?' (stopped early'+(o.err?': '+esc(o.err):'')+')':''} | ${esc(o.label)} | zone ${esc(o.data[0].zone||'')} | ${optPerTxt(o)} | all else as now. A what-if, not design advice.</p>
     <div class="opt-b"><button type="button" class="opt-btn" id="optDl">download</button><button type="button" class="opt-btn" id="optAgain">run again</button><button type="button" class="opt-btn main" id="optX">close</button></div>`);
   card.querySelector('#optMet').addEventListener('change',e=>{o.met=e.target.value;o.metSet=null;optShowResult(k);});
+  card.querySelectorAll('#optPer button').forEach(b=>b.addEventListener('click',()=>{o.per=b.dataset.v;optShowResult(k);}));
   card.querySelectorAll('#optDir button').forEach(b=>b.addEventListener('click',()=>{o.hi=b.dataset.v==='1';o.metSet=o.met||'tcp';optShowResult(k);}));
   card.querySelectorAll('[data-apply]').forEach(b=>b.addEventListener('click',()=>optApply(k,+b.dataset.apply)));
   card.querySelector('#optX').addEventListener('click',optClose);
@@ -982,9 +988,9 @@ async function optDownload(k){
   g.fillStyle=P.paper;g.fillRect(0,0,W,H);g.fillStyle=P.ink;
   const F=(w,s)=>`${w} ${s}px 'IBM Plex Mono',Menlo,Consolas,monospace`;
   g.font=F(700,30);g.fillText('parameterOPTIMIZATION',60,74);
-  g.font=F(500,22);g.fillText(optName(k)+'  ·  target: '+M.l+' ('+(o.hi?'higher':'lower')+' is better)',60,112);
+  g.font=F(500,22);g.fillText(optName(k)+'  |  target: '+M.l+' ('+(o.hi?'higher':'lower')+' is better)',60,112);
   g.fillStyle=P.soft;g.font=F(400,17);
-  g.fillText('climate: '+o.label+'  ·  weather files TMYx 2011-2025, SSP5-8.5 2050 and 2080  ·  zone '+(o.data[0].zone||'')+'  ·  whole year',60,142);
+  g.fillText('climate: '+o.label+'  |  weather files TMYx 2011-2025, SSP5-8.5 2050 and 2080  |  zone '+(o.data[0].zone||'')+'  |  '+optPerTxt(o),60,142);
   const svg=optChartSVG(o,met,o.hi,P,600,360);
   const chart=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));if(chart)g.drawImage(chart,40,170,1000,600);
   const axo=await loadImg(optAxo(560));
@@ -995,11 +1001,11 @@ async function optDownload(k){
     g.fillText(lab+': '+fmtV(k,o.data[b.i].v)+'  ('+b.v.toFixed(1)+(M.u?' '+M.u:'')+')',col?1080:1060,y);y+=26;};
   line('best on average',best.avg);SCN.forEach(s=>line('best '+SCN_LABEL[s],best[s],SCN_OPT_COL[s]));
   g.fillStyle=P.soft;g.font=F(400,15);let ly=800;SCN.forEach((s,i)=>{g.fillStyle=SCN_OPT_COL[s];g.fillRect(70+i*130,ly-11,22,4);g.fillStyle=P.soft;g.fillText(SCN_LABEL[s],98+i*130,ly-5);});
-  g.fillText('○ best per period   ▲ / ● value now',470,ly-5);
+  g.fillText(optIsSel(k)?'full colour = best per period   |   bold = value now':'○ best per period   |   ▲ value now',470,ly-5);
   g.fillStyle=P.ink;g.font=F(700,16);g.fillText('morphology code (as now)',60,860);
   g.font=F(400,15);const code=o.code,cw=118;for(let i=0,yy=886;i<code.length&&yy<H-40;i+=cw,yy+=22)g.fillText(code.slice(i,i+cw),60,yy);
-  g.fillStyle=P.faint;g.font=F(400,13);g.fillText('vernacularFUTURES shoebox · EnergyPlus · one parameter at a time, everything else fixed · a what-if, not design advice · '+o.t.toISOString().slice(0,10),60,H-24);
-  const a=document.createElement('a');a.download=`parameterOPTIMIZATION_${k}_${met}.png`;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+  g.fillStyle=P.faint;g.font=F(400,13);g.fillText('vernacularFUTURES shoebox | EnergyPlus | one parameter at a time, everything else fixed | a what-if, not design advice | '+o.t.toISOString().slice(0,10),60,H-24);
+  const a=document.createElement('a');a.download=`parameterOPTIMIZATION_${k}_${met}${o.per==='s'?'_summer':''}.png`;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
 }
 
 function buildPanel(){
@@ -1111,7 +1117,7 @@ function buildPanel(){
   wireStrats();wireGroups();
   $('gains').addEventListener('change',e=>{S.p.gains=e.target.value;onParamsChanged();});
   $('codeCopy').addEventListener('click',()=>{const t=morphCode(S.p);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>codeMsg('copied',false)).catch(()=>{const r=document.createRange();r.selectNodeContents($('codeOut'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);codeMsg('selected: press Ctrl/Cmd + C',false);});});
-  const ap=()=>{const r=parseMorphCode($('codeIn').value);if(r.err){codeMsg(r.err,true);return;}S.p=r.p;S.zone=null;syncInputs();onParamsChanged();if(typeof sbOverlays==='function')sbOverlays();codeMsg('applied'+(r.warn.length?' · ignored: '+r.warn.join(', '):''),r.warn.length>0);};
+  const ap=()=>{const r=parseMorphCode($('codeIn').value);if(r.err){codeMsg(r.err,true);return;}S.p=r.p;S.zone=null;syncInputs();onParamsChanged();if(typeof sbOverlays==='function')sbOverlays();codeMsg('applied'+(r.warn.length?' | ignored: '+r.warn.join(', '):''),r.warn.length>0);};
   $('codeApply').addEventListener('click',ap);$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ap();}});
   $('wtPer').addEventListener('change',e=>{['N','E','S','W'].forEach(d=>{S.p['wt_'+d]=e.target.checked?+S.p.wall_thick:0;});syncInputs();onParamsChanged();});
   addLocks();addStars();S.histBase=JSON.stringify(S.p);refreshUndo();
@@ -1323,7 +1329,7 @@ function refreshGeom(){
   const n=$('lockNote');
   if(n)n.innerHTML=(S.lock==='area'?`floor area locked at <b>${S.lockA.toFixed(1)} m²</b>: width and depth trade against each other`+(Math.abs(A-S.lockA)>0.5?' (a slider limit stops it: now '+A.toFixed(1)+' m²)':''):
     S.lock?`${S.lock} locked: the floor area changes the ${S.lock==='width'?'depth':'width'}`:'floor area = width x depth (outside); lock one of the three with the padlock. Click any value to type it, also beyond the slider')+
-    (c?` · rooms without the courtyard ${(A-c.w*c.d).toFixed(1)} m²`:'');
+    (c?` | rooms without the courtyard ${(A-c.w*c.d).toFixed(1)} m²`:'');
 }
 /* ---- v465: undo. Every burst of changes (a slider drag, a click) is one step; Ctrl/Cmd + Z or the undo button ---- */
 S.hist=[];S.histBase=null;S.histTimer=null;
@@ -1600,7 +1606,7 @@ function renderResults(){
     const vk=per?'validity_warm':'validity';
     const vb=sbAt(r=>r[vk]?r[vk].below_10:null),va=sbAt(r=>r[vk]?r[vk].above_33p5:null);
     h+=`<div class="sb-head"><div class="c"><div class="sb-k">ASHRAE 55 adaptive</div>${sbSeg('ash',[[80,'80 %'],[90,'90 %']],SB.ash)}</div>
-      <div class="c r"><div class="sb-k">adaptive model range, ${perTxt}</div><div class="sb-kv"><b>${va!=null||vb!=null?Math.round(vb||0):'–'}</b> h below 10 °C · <b>${va!=null?Math.round(va):'–'}</b> h above 33.5 °C</div>
+      <div class="c r"><div class="sb-k">adaptive model range, ${perTxt}</div><div class="sb-kv"><b>${va!=null||vb!=null?Math.round(vb||0):'–'}</b> h below 10 °C | <b>${va!=null?Math.round(va):'–'}</b> h above 33.5 °C</div>
       <div class="note">prevailing outdoor temperature outside 10-33.5 °C (clamped to the range)</div></div></div>`;
     if(v.tcp==null)h+=miss();
     else{const hh=x=>x!=null&&tot?Math.round(x*tot/100):null;
@@ -1618,9 +1624,9 @@ function renderResults(){
     if(pin==null)h+=miss();
     else{const hh=x=>x!=null&&tot?Math.round(x*tot/100):null;
       h+=`<div class="sim-pie">${pieSVG([{k:'tcp',n1:'Inside',n2:`${SB.lo}-${SB.hi} °C`,pct:pin,h:hh(pin)},{k:'hsp',n1:'Above',n2:`${SB.hi} °C`,pct:pab,h:hh(pab)},{k:'csp',n1:'Below',n2:`${SB.lo} °C`,pct:pbe,h:hh(pbe)}]).replace(/ h\/y</g,' h<')}</div>`;}
-    h+=`<div class="pie-kh"><span>mean</span><b>${sbF(mean)}</b><span>°C · peak</span><b>${sbF(peak)}</b><span>°C (${perTxt})</span></div>`;
+    h+=`<div class="pie-kh"><span>mean</span><b>${sbF(mean)}</b><span>°C | peak</span><b>${sbF(peak)}</b><span>°C (${perTxt})</span></div>`;
     if(op){const h28=sbAt((r,z)=>z&&z[per?'h28_warm':'h28']),kh=sbAt((r,z)=>z&&z[per?'kh28_warm':'kh28']);
-      h+=`<div class="note" style="text-align:center">${h28!=null?Math.round(h28):'–'} h above 28 °C · ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;}
+      h+=`<div class="note" style="text-align:center">${h28!=null?Math.round(h28):'–'} h above 28 °C | ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;}
     h+=sbBaseLine((r,z)=>z&&z[mk],' °C mean',1);
     h+=`<div class="note"><b>${zname}</b>, ${op?'operative':'air'} temperature (EnergyPlus), hours of the ${per?'warm season':'year'} below, inside and above the range you set (0.5 K steps). T_op = mean of air and mean radiant temperature, T_air = air only.</div>`;
   }else{
@@ -1637,7 +1643,7 @@ function renderResults(){
         if(g[i]!=null)sv+=`<text x="${cx+gw+4}" y="${y+rowH/2+3}" font-size="9" fill="var(--ink-faint)">${sbF(g[i],0)}</text>`;});
       h+=sv+`<line x1="${cx}" y1="${top-4}" x2="${cx}" y2="${H-4}" stroke="var(--ink)" stroke-width="0.7"/></svg>`;}
     h+=`<div class="sb-big"><div class="${per?'':'off'}"><div class="v">${per?sbF(nhr,2):'–'}<small>kWh/m²</small></div><div class="k">NHR, night heat removed</div><div class="s">${per?'warm-season nights 20-07 h':'warm-season value only'}</div></div>
-      <div><div class="v">${sbF(ach,2)}<small>1/h</small></div><div class="k">ACH, air changes per hour</div><div class="s">${per?`mean of warm-season nights${achW!=null?' · day + night '+sbF(achW,2):''}`:'mean of the whole year'}</div></div></div>`;
+      <div><div class="v">${sbF(ach,2)}<small>1/h</small></div><div class="k">ACH, air changes per hour</div><div class="s">${per?`mean of warm-season nights${achW!=null?' | day + night '+sbF(achW,2):''}`:'mean of the whole year'}</div></div></div>`;
     h+=sbBaseLine((r,z)=>z&&z[per?'ach_night_mean_warm':'ach_mean_year'],' ACH',2);
     const w=rn.wind_night_warm;
     h+=`<div class="note"><b>NHR</b>: ventilation heat loss minus gain on warm-season nights (20-07 h), per m² floor. <b>ACH</b>: ventilation volume flow / zone volume. <b>Viewport arrows are schematic</b>: EnergyPlus gives ventilation per zone, not per window; arrows go in on the windward and out on the leeward operable windows, sized by opening area, for the prevailing wind of the warm-season nights${w&&w.sector?` (${w.sector}, ${w.speed} m/s, ${w.share_pct} % of the night hours, calm ${w.calm_pct} %, ${SCN_TAB[near]} file)`:''}. Zone colour = ACH.</div>`;
@@ -1662,22 +1668,22 @@ function sbTable(R,near){
   const zv=k=>c=>c.z?c.z[k]:null,rv=f=>c=>f(c.r||{});
   const rng=(tv,p,part)=>c=>{const q=sbHist(c.z&&c.z.hist,(tv==='op'?'op':'air')+(p==='s'?'_s':'_y'));return q?100*q[part]/q.total:null;};
   const G={comfort:['Thermal comfort',[]],temp:['Temperature',[]],vent:['Ventilation',[]],sol:['Solar gain (through the windows)',[]],ctx:['Context',[]]};
-  [['solar gain · year','solar_kwh','kWh',0],['solar gain · year per m² floor','solar_kwh_m2','kWh/m²',1],['solar gain · summer','solar_kwh_warm','kWh',0]].forEach(([l,k,u,d])=>G.sol[1].push([l,u,zv(k),d]));
-  MON.forEach((mn,m)=>G.sol[1].push([`solar gain · ${mn}`,'kWh',c=>c.z&&c.z.solar_m?c.z.solar_m[m]:null,0]));
-  ['tcp','hsp','csp'].forEach(m=>[80,90].forEach(a=>['y','s'].forEach(p=>G.comfort[1].push([`${m.toUpperCase()} · ${a} % · ${p==='s'?'summer':'year'}`,'%',zv(m+(a===90?'90':'')+(p==='s'?'_s':'')),1]))));
-  [['T_op mean · year','t_op_mean'],['T_op mean · summer','t_op_mean_warm'],['T_op peak · year','t_op_peak'],['T_op peak · summer','t_op_peak_warm'],
-   ['T_air mean · year','t_air_mean_year'],['T_air mean · summer','t_air_mean_warm'],['T_air peak · year','t_air_peak'],['T_air peak · summer','t_air_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',zv(k),1]));
-  [['hours above 28 °C · year','h28','h'],['hours above 28 °C · summer','h28_warm','h'],['Kh above 28 °C · year','kh28','Kh'],['Kh above 28 °C · summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
-  ['op','air'].forEach(tv=>['y','s'].forEach(p=>['inside','above','below'].forEach(part=>G.temp[1].push([`${tv==='op'?'T_op':'T_air'} ${part} ${SB.lo}-${SB.hi} °C · ${p==='s'?'summer':'year'}`,'%',rng(tv,p,part),1]))));
-  [['NHR · summer nights','nhr','kWh/m²',2],['ACH · summer nights','ach_night_mean_warm','1/h',2],['ACH · summer (day + night)','ach_mean_warm','1/h',2],['ACH · year','ach_mean_year','1/h',2],
-   ['ventilation loss · year','vent_loss_kwh','kWh',0],['ventilation gain · year','vent_gain_kwh','kWh',0]].forEach(([l,k,u,d])=>G.vent[1].push([l,u,zv(k),d]));
-  MON.forEach((mn,m)=>G.vent[1].push([`ventilation loss · ${mn}`,'kWh',c=>c.z&&c.z.vent_loss_m?c.z.vent_loss_m[m]:null,0]));
-  MON.forEach((mn,m)=>G.vent[1].push([`ventilation gain · ${mn}`,'kWh',c=>c.z&&c.z.vent_gain_m?c.z.vent_gain_m[m]:null,0]));
+  [['solar gain | year','solar_kwh','kWh',0],['solar gain | year per m² floor','solar_kwh_m2','kWh/m²',1],['solar gain | summer','solar_kwh_warm','kWh',0]].forEach(([l,k,u,d])=>G.sol[1].push([l,u,zv(k),d]));
+  MON.forEach((mn,m)=>G.sol[1].push([`solar gain | ${mn}`,'kWh',c=>c.z&&c.z.solar_m?c.z.solar_m[m]:null,0]));
+  ['tcp','hsp','csp'].forEach(m=>[80,90].forEach(a=>['y','s'].forEach(p=>G.comfort[1].push([`${m.toUpperCase()} | ${a} % | ${p==='s'?'summer':'year'}`,'%',zv(m+(a===90?'90':'')+(p==='s'?'_s':'')),1]))));
+  [['T_op mean | year','t_op_mean'],['T_op mean | summer','t_op_mean_warm'],['T_op peak | year','t_op_peak'],['T_op peak | summer','t_op_peak_warm'],
+   ['T_air mean | year','t_air_mean_year'],['T_air mean | summer','t_air_mean_warm'],['T_air peak | year','t_air_peak'],['T_air peak | summer','t_air_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',zv(k),1]));
+  [['hours above 28 °C | year','h28','h'],['hours above 28 °C | summer','h28_warm','h'],['Kh above 28 °C | year','kh28','Kh'],['Kh above 28 °C | summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
+  ['op','air'].forEach(tv=>['y','s'].forEach(p=>['inside','above','below'].forEach(part=>G.temp[1].push([`${tv==='op'?'T_op':'T_air'} ${part} ${SB.lo}-${SB.hi} °C | ${p==='s'?'summer':'year'}`,'%',rng(tv,p,part),1]))));
+  [['NHR | summer nights','nhr','kWh/m²',2],['ACH | summer nights','ach_night_mean_warm','1/h',2],['ACH | summer (day + night)','ach_mean_warm','1/h',2],['ACH | year','ach_mean_year','1/h',2],
+   ['ventilation loss | year','vent_loss_kwh','kWh',0],['ventilation gain | year','vent_gain_kwh','kWh',0]].forEach(([l,k,u,d])=>G.vent[1].push([l,u,zv(k),d]));
+  MON.forEach((mn,m)=>G.vent[1].push([`ventilation loss | ${mn}`,'kWh',c=>c.z&&c.z.vent_loss_m?c.z.vent_loss_m[m]:null,0]));
+  MON.forEach((mn,m)=>G.vent[1].push([`ventilation gain | ${mn}`,'kWh',c=>c.z&&c.z.vent_gain_m?c.z.vent_gain_m[m]:null,0]));
   G.ctx[1].push(['floor area','m²',zv('floor_area'),1],['volume','m³',zv('volume'),1],['warm-season hours','h',zv('warm_hours'),0],['warm season','',rv(r=>r.warm_season||null),null],
-    ['prevailing < 10 °C · year','h',rv(r=>r.validity?r.validity.below_10:null),0],['prevailing > 33.5 °C · year','h',rv(r=>r.validity?r.validity.above_33p5:null),0],
-    ['prevailing < 10 °C · summer','h',rv(r=>r.validity_warm?r.validity_warm.below_10:null),0],['prevailing > 33.5 °C · summer','h',rv(r=>r.validity_warm?r.validity_warm.above_33p5:null),0],
+    ['prevailing < 10 °C | year','h',rv(r=>r.validity?r.validity.below_10:null),0],['prevailing > 33.5 °C | year','h',rv(r=>r.validity?r.validity.above_33p5:null),0],
+    ['prevailing < 10 °C | summer','h',rv(r=>r.validity_warm?r.validity_warm.below_10:null),0],['prevailing > 33.5 °C | summer','h',rv(r=>r.validity_warm?r.validity_warm.above_33p5:null),0],
     ['outdoor mean temperature','°C',rv(r=>r.t_out_mean),1],['thermal mass (Honeybee)','kJ/m²K',rv(r=>r.tm_honeybee),0],['window-to-wall ratio achieved','',rv(r=>r.wwr_achieved),3],
-    ['night wind summer · sector','',rv(r=>r.wind_night_warm&&r.wind_night_warm.sector||null),null],['night wind summer · speed','m/s',rv(r=>r.wind_night_warm?r.wind_night_warm.speed:null),1]);
+    ['night wind summer | sector','',rv(r=>r.wind_night_warm&&r.wind_night_warm.sector||null),null],['night wind summer | speed','m/s',rv(r=>r.wind_night_warm?r.wind_night_warm.speed:null),1]);
   const order=[SB.tab,...['comfort','temp','vent'].filter(k=>k!==SB.tab),'sol','ctx'];
   let h=`<div class="sb-k" style="margin-bottom:6px">all values, all zones and climates (present / 2050 / 2080, SSP5-8.5)${SB.cmp?', baseline columns shaded':''}</div><table class="sb-table"><thead><tr><th></th><th></th>`;
   SCN.forEach(s=>{if(grp[s])h+=`<th colspan="${grp[s]}" class="${s===near?'cur':''}" style="text-align:center">${SCN_TAB[s]}</th>`;});
@@ -1714,7 +1720,7 @@ const WALL_OF={N:[1,0],E:[2,90],S:[3,180],W:[4,270]};
 function facadeLabel(d){
   const [n,am]=WALL_OF[d],az=((am+(+S.p.north_angle||0))%360+360)%360;
   const sec=['N','NE','E','SE','S','SW','W','NW'][Math.round(az/45)%8];
-  return `wall ${n} · ${sec}`;
+  return `wall ${n} | ${sec}`;
 }
 function refreshFacadeLabels(){
   FACADES.forEach(([d])=>{const a=$('fl_'+d);if(a)a.textContent=facadeLabel(d);
@@ -2160,7 +2166,7 @@ function setPinInfo(t,warn){const el=$('pinInfo');if(!el)return;el.textContent=t
 function updateStationLine(){
   const st=S.cfg.stations.find(x=>x.id===S.station),el=$('stationLine');if(!el)return;
   const n=S.pinNote;
-  el.textContent=(st?st.label:'no station')+(n&&n.d!=null?` · ${n.d<10?n.d.toFixed(1):Math.round(n.d)} km from pin`:'');
+  el.textContent=(st?st.label:'no station')+(n&&n.d!=null?` | ${n.d<10?n.d.toFixed(1):Math.round(n.d)} km from pin`:'');
 }
 function stationPick(id){   /* a dot on the map was clicked: take that station, no pin */
   S.station=id;S.pin=null;S.pinNote=null;
