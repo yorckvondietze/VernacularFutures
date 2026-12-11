@@ -328,6 +328,20 @@ body.min details,body.min .module,body.min #methodNote,body.min .pin-info:not(.w
 .ns-r{font-size:11px;}.ns-r em{font-style:normal;color:var(--ink-faint);}.ns-r .note{margin-top:1px;}
 .flash{animation:vfFlash 1.6s ease;}
 @keyframes vfFlash{0%,30%{background:rgba(232,180,0,.35);}100%{background:transparent;}}
+/* v487 geneticALGORITHM */
+.ga-grid{display:grid;grid-template-columns:96px 1fr;gap:8px 10px;align-items:start;margin:8px 0;font-size:11.5px;}
+.ga-grid>label{color:var(--ink-soft);padding-top:5px;}
+.ga-grid select{width:100%;}
+.ga-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}.ga-row select{flex:1;min-width:150px;}
+.ga-genes{display:flex;flex-wrap:wrap;gap:4px 12px;}
+.ga-num{width:58px;font:11px var(--mono);padding:3px 4px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);}
+.ga-adv{margin:4px 0;}.ga-adv summary{cursor:pointer;}
+.ga-code{font:10.5px var(--mono);word-break:break-all;border:1px solid var(--line);padding:6px 8px;margin:6px 0;color:var(--ink-soft);user-select:all;}
+.ga-chart{margin:8px 0;}
+.ga-best{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;}
+.ga-best b{font-size:18px;margin-left:8px;}
+.ga-near td{font-size:10.5px;}.ga-near .ga-c{word-break:break-all;color:var(--ink-soft);}
+a.opt-btn{text-decoration:none;display:inline-block;}
 </style>
 </head>
 <body>
@@ -1030,6 +1044,149 @@ async function optDownload(k){
   const a=document.createElement('a');a.download=`parameterOPTIMIZATION_${k}_${met}${o.per==='s'?'_summer':''}.png`;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
 }
 
+/* ==================================================================
+   v487 geneticALGORITHM (local server only): runs shoebox_ga.run_search on the local shoebox server.
+   Options -> /api/ga/prepare (run estimate) -> /api/ga/start; progress by polling /api/ga/status.
+   ================================================================== */
+const GA_MET=[['tcp','TCP, thermal comfort'],['hsp','HSP, heat stress'],['csp','CSP, cold stress'],['t_op_mean','T_op mean'],['t_op_peak','T_op peak'],
+  ['h28','hours above 28 °C'],['nhr','NHR, night heat removed'],['solar','solar gain per m² floor']];
+const GA_GROUPS=[['volume','volume'],['wall','wall'],['roof','roof and slabs'],['openings','openings'],['shading','shading'],['context','orientation']];
+S.ga={opt:null,timer:null,last:null};
+const gaAvail=()=>!!(S.cfg&&S.cfg.ga&&S.cfg.ga.available);
+function gaDefaults(){
+  return {stations:[S.station],metric:'tcp',period:'year',target:'mean',zone:'mean',dir:'auto',genes:GA_GROUPS.map(g=>g[0]),modern:false,
+    fromNow:true,areaOn:false,area:Math.round(S.p.width*S.p.depth),pop:24,gens:15,patience:5,workers:(S.cfg.ga&&S.cfg.ga.workers)||2,seed:1};
+}
+function gaPayload(o){
+  return {stations:o.stations.filter(Boolean),metric:o.metric,period:o.period,target:o.target,zone:o.zone,dir:o.dir,genes:o.genes,modern:o.modern,
+    start:o.fromNow?JSON.parse(JSON.stringify(S.p)):null,area:o.areaOn?+o.area:0,pop:+o.pop,gens:+o.gens,patience:+o.patience,workers:+o.workers,seed:+o.seed};
+}
+async function gaApi(path,body){
+  const r=await fetch(API+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||('server answered '+r.status));return j;
+}
+const fmtMin=s=>s==null?'–':s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
+async function gaOpen(){
+  if(!gaAvail())return;
+  let st=null;try{st=await gaApi('/api/ga/status');}catch(e){}
+  if(st&&(st.running||st.result||st.error)&&!S.ga.newForm)return gaShowStatus(st);
+  S.ga.newForm=false;gaForm();
+}
+function gaForm(msg){
+  const o=S.ga.opt=S.ga.opt||gaDefaults();
+  if(!o.stations[0])o.stations[0]=S.station;
+  const stOpts=S.cfg.stations.map(s=>`<option value="${s.id}"${o.stations.includes(s.id)?' selected':''}>${esc(s.label)}</option>`).join('');
+  const card=optCard(`<div class="ufo-wrap">${UFO_SVG}</div>
+    <h3 class="opt-h">geneticALGORITHM</h3><div class="opt-p">search for the best morphology (local server only)</div>
+    <div class="ga-grid">
+      <label>climate</label><div><select id="gaSt" multiple size="4">${stOpts}</select><div class="note">One station, or several (Cmd/Ctrl-click) for a whole climate zone: the fitness is then the mean over them.</div></div>
+      <label>target metric</label><div class="ga-row"><select id="gaMet">${GA_MET.map(m=>`<option value="${m[0]}"${m[0]===o.metric?' selected':''}>${m[1]}</option>`).join('')}</select>
+        <div class="sb-seg" id="gaPer"><button type="button" data-v="year" class="${o.period==='year'?'on':''}">year</button><button type="button" data-v="summer" class="${o.period==='summer'?'on':''}">summer</button></div></div>
+      <label>better is</label><div><select id="gaDir"><option value="auto"${o.dir==='auto'?' selected':''}>automatic (by metric)</option><option value="max"${o.dir==='max'?' selected':''}>higher</option><option value="min"${o.dir==='min'?' selected':''}>lower</option></select></div>
+      <label>weather files</label><div><select id="gaTgt">${[['mean','mean of TMYx, 2050, 2080'],['worst','worst of the three'],['present','TMYx only'],['2050','2050 only'],['2080','2080 only']].map(t=>`<option value="${t[0]}"${t[0]===o.target?' selected':''}>${t[1]}</option>`).join('')}</select></div>
+      <label>zones</label><div><select id="gaZone">${[['mean','all living zones (mean by floor area)'],['top','top living zone'],['bottom','bottom living zone']].map(t=>`<option value="${t[0]}"${t[0]===o.zone?' selected':''}>${t[1]}</option>`).join('')}</select></div>
+      <label>search</label><div class="ga-genes">${GA_GROUPS.map(g=>`<label class="chk"><input type="checkbox" data-gene="${g[0]}"${o.genes.includes(g[0])?' checked':''}> ${g[1]}</label>`).join('')}
+        <label class="chk"><input type="checkbox" id="gaModern"${o.modern?' checked':''}> + glazing and infiltration (modern)</label></div>
+      <label>start</label><div><label class="chk"><input type="checkbox" id="gaNow"${o.fromNow?' checked':''}> from the morphology now (everything not searched stays as it is)</label>
+        <label class="chk"><input type="checkbox" id="gaAreaOn"${o.areaOn?' checked':''}> keep the floor area at <input type="number" id="gaArea" class="ga-num" value="${o.area}" min="4" step="1"> m² per storey</label></div>
+    </div>
+    <details class="ga-adv"><summary class="note">genetic algorithm settings</summary><div class="ga-grid">
+      <label>population</label><div><input type="number" id="gaPop" class="ga-num" value="${o.pop}" min="4" max="200"> morphologies per generation</div>
+      <label>generations</label><div><input type="number" id="gaGens" class="ga-num" value="${o.gens}" min="1" max="200"> at most, stop after <input type="number" id="gaPat" class="ga-num" value="${o.patience}" min="1" max="50"> without improvement</div>
+      <label>at once</label><div><input type="number" id="gaWk" class="ga-num" value="${o.workers}" min="1" max="32"> EnergyPlus runs in parallel</div>
+      <label>seed</label><div><input type="number" id="gaSeed" class="ga-num" value="${o.seed}" min="1"> a second search with another seed shows if the result is stable</div></div></details>
+    <p class="opt-s" id="gaEst">…</p>
+    <div class="opt-err" id="gaErr">${msg?esc(msg):''}</div>
+    <p class="opt-dis">Fixed: neighbours, terrain, internal gains (site and use). Materials: the sheet materials. A genetic search finds a very good morphology, not a guaranteed best one. A what-if, not design advice.</p>
+    <div class="opt-b"><button type="button" class="opt-btn" id="gaCancel">cancel</button><button type="button" class="opt-btn main" id="gaGo">run</button></div>`);
+  const read=()=>{o.stations=[...card.querySelector('#gaSt').selectedOptions].map(x=>x.value);o.metric=card.querySelector('#gaMet').value;o.dir=card.querySelector('#gaDir').value;
+    o.target=card.querySelector('#gaTgt').value;o.zone=card.querySelector('#gaZone').value;o.genes=[...card.querySelectorAll('[data-gene]')].filter(x=>x.checked).map(x=>x.dataset.gene);
+    o.modern=card.querySelector('#gaModern').checked;o.fromNow=card.querySelector('#gaNow').checked;o.areaOn=card.querySelector('#gaAreaOn').checked;o.area=+card.querySelector('#gaArea').value;
+    o.pop=+card.querySelector('#gaPop').value;o.gens=+card.querySelector('#gaGens').value;o.patience=+card.querySelector('#gaPat').value;o.workers=+card.querySelector('#gaWk').value;o.seed=+card.querySelector('#gaSeed').value;};
+  let tmr=null;
+  const est=()=>{clearTimeout(tmr);tmr=setTimeout(async()=>{read();const e=card.querySelector('#gaEst');if(!e)return;
+    if(!o.stations.length){e.textContent='Pick at least one station.';return;}
+    try{const j=await gaApi('/api/ga/prepare',gaPayload(o));const per=Math.max(8,(S.runSec?S.runSec/3:25)),sec=j.max_runs*per/Math.max(1,j.workers);
+      e.innerHTML=`Searches <b>${j.genes.length} parameters</b>. Up to <b>${j.max_runs} EnergyPlus runs</b> (${j.n_scn} per morphology), about <b>${fmtMin(sec)}</b> at most with ${j.workers} at once. Usually less: repeats and the cache are free, and it stops early when nothing improves. Fitness: ${esc(j.label)}.`;
+      card.querySelector('#gaErr').textContent='';}
+    catch(err){e.textContent='';card.querySelector('#gaErr').textContent=err.message;}},250);};
+  card.querySelectorAll('select,input').forEach(x=>x.addEventListener('change',est));
+  card.querySelectorAll('#gaPer button').forEach(b=>b.addEventListener('click',()=>{o.period=b.dataset.v;card.querySelectorAll('#gaPer button').forEach(x=>x.classList.toggle('on',x===b));est();}));
+  card.querySelector('#gaCancel').addEventListener('click',optClose);
+  card.querySelector('#gaGo').addEventListener('click',async()=>{read();
+    try{await gaApi('/api/ga/start',gaPayload(o));}catch(err){card.querySelector('#gaErr').textContent=err.message;return;}
+    gaPoll();setTimeout(gaOpen,600);});
+  est();
+}
+function gaChart(hist,unit){
+  const W=520,H=150,L=44,R=10,T=10,B=24,ys=[];(hist||[]).forEach(h=>{if(h.best!=null)ys.push(h.best);if(h.median!=null)ys.push(h.median);});
+  if(!ys.length)return '';let y0=Math.min(...ys),y1=Math.max(...ys);if(y1-y0<1e-6){y0-=1;y1+=1;}
+  const n=Math.max(1,hist.length-1),X=i=>L+i*(W-L-R)/n,Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0)),P=optPal();
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" font-family="${P.mono}" font-size="9">`;
+  for(let i=0;i<=3;i++){const v=y0+i*(y1-y0)/3;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${P.line}"/><text x="${L-5}" y="${Y(v)+3}" text-anchor="end" fill="${P.faint}">${v.toFixed(1)}</text>`;}
+  [['median',SCN_OPT_COL.ssp585_2050],['best',SCN_OPT_COL.present]].forEach(([k,c])=>{const pts=hist.map((h,i)=>h[k]==null?null:X(i).toFixed(1)+','+Y(h[k]).toFixed(1)).filter(Boolean).join(' ');
+    s+=`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.8"/>`;});
+  hist.forEach((h,i)=>{if(hist.length<=16||i%2===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" fill="${P.faint}">${h.gen}</text>`;});
+  return s+`<text x="${L+4}" y="${T+9}" fill="${SCN_OPT_COL.present}">best</text><text x="${L+34}" y="${T+9}" fill="${SCN_OPT_COL.ssp585_2050}">median</text><text x="${W-R}" y="${H-8}" text-anchor="end" fill="${P.soft}">generation${unit?' | '+esc(unit):''}</text></svg>`;
+}
+function gaApply(params){
+  if(!params)return;S.p=Object.assign({},S.p,params);S.zone=null;if(S.lock==='area')S.lockA=S.p.width*S.p.depth;
+  syncInputs();refreshCourt();onParamsChanged();if(typeof sbOverlays==='function')sbOverlays();
+  optClose();setStatus('Morphology from the genetic search applied. Press Run simulation to see all results.',false);
+}
+function gaShowStatus(st){
+  S.ga.last=st;const P=st.progress||{},res=st.result,cfg=st.cfg||{},unit=res&&res.unit||'';
+  if(st.running){
+    const g=P.gen!=null?P.gen+1:0,gens=P.gens||cfg.gens||1;
+    const card=optCard(`<div class="guy-wrap">${GUY_SVG}</div>
+      <h3 class="opt-h">geneticALGORITHM</h3><div class="opt-p">${esc((cfg.stations||[]).join(' + '))} | ${esc(cfg.label||'')}</div>
+      <p class="opt-s opt-wait">this will take some time${st.stop?' (stopping after this generation)':''}</p>
+      <div class="opt-bar"><i style="width:${(100*g/gens).toFixed(1)}%"></i></div>
+      <div class="opt-prog">${P.gen!=null?`generation ${g} of ${gens} done | best ${P.best!=null?P.best.toFixed(2):'–'} | ${P.runs} runs, ${P.cached} cached | ${fmtMin(P.elapsed)}, ~${fmtMin(P.left)} left at most`:`first generation running (${cfg.pop} morphologies) | ${fmtMin(st.elapsed)}`}</div>
+      ${P.hist?`<div class="ga-chart">${gaChart(P.hist,'')}</div>`:''}
+      ${P.best_code?`<div class="ga-code" title="best so far">${esc(P.best_code)}</div>`:''}
+      <p class="opt-dis">You can close this window: the search keeps running on the local server. Open geneticALGORITHM again to see it.</p>
+      <div class="opt-b">${window.parent===window?'':'<button type="button" class="opt-btn" id="gaGame">pass the time</button>'}<button type="button" class="opt-btn" id="gaStop"${st.stop?' disabled':''}>stop</button><button type="button" class="opt-btn main" id="gaX">close</button></div>`);
+    const gm=card.querySelector('#gaGame');if(gm)gm.addEventListener('click',()=>{try{window.parent.postMessage({type:'vf-open-game'},'*');}catch(e){}});
+    card.querySelector('#gaStop').addEventListener('click',async()=>{try{await gaApi('/api/ga/stop',{});}catch(e){}gaRefresh();});
+    card.querySelector('#gaX').addEventListener('click',optClose);
+    return;
+  }
+  if(!res||res.error){
+    const card=optCard(`<div class="ufo-wrap sm">${UFO_SVG}</div><h3 class="opt-h">geneticALGORITHM</h3>
+      <p class="opt-s">The search ended without a result: ${esc(st.error||(res&&res.error)||'unknown error')}</p>
+      <div class="opt-b"><button type="button" class="opt-btn" id="gaNew">new search</button><button type="button" class="opt-btn main" id="gaX">close</button></div>`);
+    card.querySelector('#gaNew').addEventListener('click',()=>{S.ga.newForm=true;gaForm();});card.querySelector('#gaX').addEventListener('click',optClose);return;
+  }
+  const near=res.practically_equal||[],base=API+'/api/ga/file?name=';
+  const card=optCard(`<div class="ufo-wrap sm">${UFO_SVG}</div>
+    <h3 class="opt-h">geneticALGORITHM</h3><div class="opt-p">${esc((res.station_labels||res.stations||[]).join(' + '))} | ${esc(res.fitness)}</div>
+    <div class="ga-best"><div><span class="note">best</span><b>${res.best_fitness.toFixed(2)} ${esc(unit)}</b></div><button type="button" class="opt-btn main sm" id="gaApplyBest">apply</button></div>
+    <div class="ga-code">${esc(res.best_code)}</div>
+    <div class="ga-chart">${gaChart(res.history||[],unit)}</div>
+    ${near.length>1?`<div class="note" style="margin:8px 0 4px">${near.length} morphologies are practically equal (within ${(+res.practically_equal_within).toFixed(2)} ${esc(unit)}): look at what they have in common.</div>
+      <table class="opt-best ga-near"><tbody>${near.map((x,i)=>`<tr><td>${x.fitness.toFixed(2)}</td><td class="ga-c">${esc(x.code)}</td><td><button type="button" class="opt-btn sm" data-ga="${i}">apply</button></td></tr>`).join('')}</tbody></table>`:''}
+    <p class="opt-dis">${res.generations} generations | ${res.evaluated} morphologies | ${res.energyplus_runs} EnergyPlus runs, ${res.cached_runs} from the cache | ${res.minutes} min${res.stopped?' | stopped early':''}<br>files: ${esc(res.folder||'')}</p>
+    <div class="opt-b"><a class="opt-btn" href="${base}evaluations.csv" download>evaluations.csv</a><a class="opt-btn" href="${base}best.json" download>best.json</a><a class="opt-btn" href="${base}convergence.svg" download>convergence.svg</a></div>
+    <div class="opt-b"><button type="button" class="opt-btn" id="gaNew">new search</button><button type="button" class="opt-btn main" id="gaX">close</button></div>`);
+  card.querySelector('#gaApplyBest').addEventListener('click',()=>gaApply(res.best_params));
+  card.querySelectorAll('[data-ga]').forEach(b=>b.addEventListener('click',()=>gaApply(near[+b.dataset.ga].params)));
+  card.querySelector('#gaNew').addEventListener('click',()=>{S.ga.newForm=true;gaForm();});
+  card.querySelector('#gaX').addEventListener('click',optClose);
+}
+async function gaRefresh(){
+  let st;try{st=await gaApi('/api/ga/status');}catch(e){return;}
+  const line=$('gaLine');
+  if(line)line.innerHTML=st.running?`<b>running</b>: ${st.progress?`generation ${st.progress.gen+1} of ${st.progress.gens}, best ${st.progress.best!=null?st.progress.best.toFixed(2):'–'}`:'first generation'}`:
+    st.result&&!st.result.error?`last search: best ${st.result.best_fitness.toFixed(2)} ${esc(st.result.unit||'')} (${esc(st.result.metric)})`:'';
+  const m=$('optModal');
+  if(m&&m.querySelector('.opt-card')&&/geneticALGORITHM/.test(m.querySelector('.opt-h')?.textContent||'')&&!m.querySelector('#gaGo'))gaShowStatus(st);
+  if(!st.running&&S.ga.timer){clearInterval(S.ga.timer);S.ga.timer=null;}
+  return st;
+}
+function gaPoll(){if(S.ga.timer)return;S.ga.timer=setInterval(gaRefresh,3000);}
+async function gaInit(){if(!gaAvail())return;const st=await gaRefresh();if(st&&st.running)gaPoll();}
+
 function buildPanel(){
   const c=S.cfg;
   const stationOpts=c.stations.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
@@ -1044,6 +1201,9 @@ function buildPanel(){
        <div class="code-row"><button class="btn" id="codeCopy">copy</button><input id="codeIn" placeholder="paste a code, e.g. VF1;w=8;d=6;r=gable;b=1.5" spellcheck="false"><button class="btn" id="codeApply">apply</button></div>
        <div class="code-msg" id="codeMsg"></div>
        <details><summary class="note" style="cursor:pointer">how the code works</summary><div class="note">VF1 = the baseline shoebox (version 1 of the code). After it, separated by ; come only the values that differ from the baseline, as key=value. Wall numbers 1-4 as in the viewport (1 north, 2 east, 3 south, 4 west wall of the unturned house). Lengths in m, angles in °, window % in %. Opening types: fix, win, open. Yes/no: 1/0. The climate (station) is not part of the code: the same code gives the same house anywhere.</div><div class="code-leg">${CODE_KEYS.map(([k,c])=>c+' '+codeKeyName(k)).join('<br>')}</div></details>`)+
+    (c.ga&&c.ga.available?card('geneticALGORITHM',
+      `<div class="note">Local server only: searches many morphologies (EnergyPlus) for the best one in this climate, by a genetic algorithm. Choose what to search and the target, then let it run.</div>
+       <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button class="btn" id="gaOpenBtn">open geneticALGORITHM</button><span class="note" id="gaLine"></span></div>`):'')+
     card('climate',
       `<div class="station-line" id="stationLine"></div>
        <div><button class="btn" id="toMap">change location</button></div>
@@ -1144,6 +1304,7 @@ function buildPanel(){
   $('codeApply').addEventListener('click',ap);$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ap();}});
   $('wtPer').addEventListener('change',e=>{['N','E','S','W'].forEach(d=>{S.p['wt_'+d]=e.target.checked?+S.p.wall_thick:0;});syncInputs();onParamsChanged();});
   addLocks();addStars();S.histBase=JSON.stringify(S.p);refreshUndo();
+  if($('gaOpenBtn')){$('gaOpenBtn').addEventListener('click',gaOpen);gaInit();}
 }
 /* neighbour distance: faded when exposed (still draggable: dragging it turns neighbours on) */
 function refreshNb(){const r=document.getElementById('row_nb_gap');if(r)r.style.opacity=S.p.context==='exposed'?'.45':'';}
