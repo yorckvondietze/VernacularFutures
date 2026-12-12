@@ -342,6 +342,55 @@ body.min details,body.min .module,body.min #methodNote,body.min .pin-info:not(.w
 .ga-best b{font-size:18px;margin-left:8px;}
 .ga-near td{font-size:10.5px;}.ga-near .ga-c{word-break:break-all;color:var(--ink-soft);}
 a.opt-btn{text-decoration:none;display:inline-block;}
+
+/* v490 PHONE LAYOUT (below 760 px): one column, the 3D view stays at the top while you scroll the parameters */
+@media (max-width:760px){
+  html{height:auto;overflow-y:auto;overflow-x:hidden;}
+  body{display:block;height:auto;overflow:visible;font-size:13px;}
+  .app-header{padding:10px 12px;gap:10px;position:relative;}
+  .brand-title{font-size:14px;gap:6px;}
+  .brand-subtitle{display:none;}
+  .layout{display:flex;flex-direction:column;min-height:0;}
+  .layout>.col.right{display:contents;}
+  .layout>.col{overflow:visible;padding:10px;}
+  .col.left{border-right:0;order:2;}
+  #viewer{order:1;position:sticky;top:0;z-index:20;height:40vh!important;min-height:230px!important;margin:0 0 4px;border-left:0;border-right:0;}
+  .layout>.col.right>*:not(#viewer){order:3;margin-left:10px;margin-right:10px;}
+  #resultsWrap{padding-bottom:20px;}
+  /* overlays in the 3D view: smaller, out of the way */
+  .sb-tl{top:6px;left:8px;gap:4px;max-width:60%;}
+  .sb-name{font-size:11px;}
+  .sb-persub{display:none;}
+  .sb-seg button{font-size:10px;padding:5px 8px;}
+  .sb-left{left:6px;}
+  .sb-right{right:6px;}
+  .sb-ovlab{display:none;}
+  .sb-store button{min-width:58px;padding:5px 6px;font-size:10px;}
+  .sb-leg{right:8px;bottom:40px;width:150px;font-size:9px;}
+  .sb-bottom{left:6px;right:6px;bottom:4px;padding:3px 6px;}
+  .sb-vp .viewer-btn{top:6px;right:40px;font-size:10px;}
+  .sb-vp .viewer-btn.sb-fsbtn{right:8px;}
+  /* touch: bigger sliders and fields */
+  .row{grid-template-columns:84px 1fr 62px;gap:6px;}
+  .row.has-lock{grid-template-columns:84px 1fr 62px 26px;}
+  input[type=range]{height:28px;}
+  input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px;}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;}
+  select{font-size:13px;padding:7px 28px 7px 8px;}
+  .seg button{padding:8px 6px;font-size:11px;}
+  .opt-star{width:24px;height:24px;}
+  .opt-host,.opt-wrap{padding-right:26px;}
+  .run-dock{bottom:0;}
+  .results-grid{grid-template-columns:minmax(0,1fr)!important;}
+  .sb-tablewrap{overflow-x:auto;}
+  .col table:not(.opt-best){display:block;overflow-x:auto;max-width:100%;}
+  .layout>.col.right>*:not(#viewer){min-width:0;max-width:calc(100vw - 20px);}
+  .opt-card{padding:14px 14px;max-height:94vh;}
+  .ufo-wrap{width:170px;}
+  .ga-grid{grid-template-columns:1fr;}
+  .ga-grid>label{padding-top:0;}
+  #boxView.sb-full>.col.right{display:block;}
+}
 </style>
 </head>
 <body>
@@ -1055,11 +1104,13 @@ S.ga={opt:null,timer:null,last:null};
 const gaAvail=()=>!!(S.cfg&&S.cfg.ga&&S.cfg.ga.available);
 function gaDefaults(){
   return {stations:[S.station],metric:'tcp',period:'year',target:'mean',zone:'mean',dir:'auto',genes:GA_GROUPS.map(g=>g[0]),modern:false,
-    fromNow:true,areaOn:false,area:Math.round(S.p.width*S.p.depth),pop:24,gens:15,patience:5,workers:(S.cfg.ga&&S.cfg.ga.workers)||2,seed:1};
+    fromNow:true,areaOn:false,area:Math.round(S.p.width*S.p.depth),pop:24,gens:15,patience:5,workers:(S.cfg.ga&&S.cfg.ga.workers)||2,seed:1,
+    elite:2,mut:0,tourn:3,cx:90,sigma:20};
 }
 function gaPayload(o){
   return {stations:o.stations.filter(Boolean),metric:o.metric,period:o.period,target:o.target,zone:o.zone,dir:o.dir,genes:o.genes,modern:o.modern,
-    start:o.fromNow?JSON.parse(JSON.stringify(S.p)):null,area:o.areaOn?+o.area:0,pop:+o.pop,gens:+o.gens,patience:+o.patience,workers:+o.workers,seed:+o.seed};
+    start:o.fromNow?JSON.parse(JSON.stringify(S.p)):null,area:o.areaOn?+o.area:0,pop:+o.pop,gens:+o.gens,patience:+o.patience,workers:+o.workers,seed:+o.seed,
+    elite:+o.elite,mut:(+o.mut||0)/100,tourn:+o.tourn,cx:(+o.cx)/100,sigma:(+o.sigma)/100};
 }
 async function gaApi(path,body){
   const r=await fetch(API+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -1090,9 +1141,14 @@ function gaForm(msg){
       <label>start</label><div><label class="chk"><input type="checkbox" id="gaNow"${o.fromNow?' checked':''}> from the morphology now (everything not searched stays as it is)</label>
         <label class="chk"><input type="checkbox" id="gaAreaOn"${o.areaOn?' checked':''}> keep the floor area at <input type="number" id="gaArea" class="ga-num" value="${o.area}" min="4" step="1"> m² per storey</label></div>
     </div>
-    <details class="ga-adv"><summary class="note">genetic algorithm settings</summary><div class="ga-grid">
+    <details class="ga-adv" open><summary class="note">genetic algorithm settings</summary><div class="ga-grid">
       <label>population</label><div><input type="number" id="gaPop" class="ga-num" value="${o.pop}" min="4" max="200"> morphologies per generation</div>
       <label>generations</label><div><input type="number" id="gaGens" class="ga-num" value="${o.gens}" min="1" max="200"> at most, stop after <input type="number" id="gaPat" class="ga-num" value="${o.patience}" min="1" max="50"> without improvement</div>
+      <label>elite</label><div><input type="number" id="gaElite" class="ga-num" value="${o.elite}" min="0" max="50"> best morphologies carried over unchanged</div>
+      <label>selection</label><div>tournament of <input type="number" id="gaTourn" class="ga-num" value="${o.tourn}" min="2" max="20"> (bigger = more pressure towards the best, less variety)</div>
+      <label>crossover</label><div><input type="number" id="gaCx" class="ga-num" value="${o.cx}" min="0" max="100"> % of the children mix two parents (uniform), the rest copy one</div>
+      <label>mutation</label><div><input type="number" id="gaMut" class="ga-num" value="${o.mut||''}" min="0" max="100" placeholder="auto"> % chance per parameter <span id="gaMutAuto" class="note"></span></div>
+      <label>mutation step</label><div><input type="number" id="gaSig" class="ga-num" value="${o.sigma}" min="1" max="100"> % of the range (numbers; choices are re-drawn)</div>
       <label>at once</label><div><input type="number" id="gaWk" class="ga-num" value="${o.workers}" min="1" max="32"> EnergyPlus runs in parallel</div>
       <label>seed</label><div><input type="number" id="gaSeed" class="ga-num" value="${o.seed}" min="1"> a second search with another seed shows if the result is stable</div></div></details>
     <p class="opt-s" id="gaEst">…</p>
@@ -1102,12 +1158,13 @@ function gaForm(msg){
   const read=()=>{o.stations=[...card.querySelector('#gaSt').selectedOptions].map(x=>x.value);o.metric=card.querySelector('#gaMet').value;o.dir=card.querySelector('#gaDir').value;
     o.target=card.querySelector('#gaTgt').value;o.zone=card.querySelector('#gaZone').value;o.genes=[...card.querySelectorAll('[data-gene]')].filter(x=>x.checked).map(x=>x.dataset.gene);
     o.modern=card.querySelector('#gaModern').checked;o.fromNow=card.querySelector('#gaNow').checked;o.areaOn=card.querySelector('#gaAreaOn').checked;o.area=+card.querySelector('#gaArea').value;
-    o.pop=+card.querySelector('#gaPop').value;o.gens=+card.querySelector('#gaGens').value;o.patience=+card.querySelector('#gaPat').value;o.workers=+card.querySelector('#gaWk').value;o.seed=+card.querySelector('#gaSeed').value;};
+    o.pop=+card.querySelector('#gaPop').value;o.elite=+card.querySelector('#gaElite').value;o.tourn=+card.querySelector('#gaTourn').value;o.cx=+card.querySelector('#gaCx').value;o.mut=+card.querySelector('#gaMut').value||0;o.sigma=+card.querySelector('#gaSig').value;o.gens=+card.querySelector('#gaGens').value;o.patience=+card.querySelector('#gaPat').value;o.workers=+card.querySelector('#gaWk').value;o.seed=+card.querySelector('#gaSeed').value;};
   let tmr=null;
   const est=()=>{clearTimeout(tmr);tmr=setTimeout(async()=>{read();const e=card.querySelector('#gaEst');if(!e)return;
     if(!o.stations.length){e.textContent='Pick at least one station.';return;}
     try{const j=await gaApi('/api/ga/prepare',gaPayload(o));const per=Math.max(8,(S.runSec?S.runSec/3:25)),sec=j.max_runs*per/Math.max(1,j.workers);
       e.innerHTML=`Searches <b>${j.genes.length} parameters</b>. Up to <b>${j.max_runs} EnergyPlus runs</b> (${j.n_scn} per morphology), about <b>${fmtMin(sec)}</b> at most with ${j.workers} at once. Usually less: repeats and the cache are free, and it stops early when nothing improves. Fitness: ${esc(j.label)}.`;
+      const ma=card.querySelector('#gaMutAuto');if(ma)ma.textContent=o.mut?'':'(auto = '+Math.round(j.mut_auto*100)+' %, about 1.5 parameters per child)';
       card.querySelector('#gaErr').textContent='';}
     catch(err){e.textContent='';card.querySelector('#gaErr').textContent=err.message;}},250);};
   card.querySelectorAll('select,input').forEach(x=>x.addEventListener('change',est));
@@ -1166,7 +1223,7 @@ function gaShowStatus(st){
     <div class="ga-chart">${gaChart(res.history||[],unit)}</div>
     ${near.length>1?`<div class="note" style="margin:8px 0 4px">${near.length} morphologies are practically equal (within ${(+res.practically_equal_within).toFixed(2)} ${esc(unit)}): look at what they have in common.</div>
       <table class="opt-best ga-near"><tbody>${near.map((x,i)=>`<tr><td>${x.fitness.toFixed(2)}</td><td class="ga-c">${esc(x.code)}</td><td><button type="button" class="opt-btn sm" data-ga="${i}">apply</button></td></tr>`).join('')}</tbody></table>`:''}
-    <p class="opt-dis">${res.generations} generations | ${res.evaluated} morphologies | ${res.energyplus_runs} EnergyPlus runs, ${res.cached_runs} from the cache | ${res.minutes} min${res.stopped?' | stopped early':''}<br>files: ${esc(res.folder||'')}</p>
+    <p class="opt-dis">${res.generations} generations | ${res.evaluated} morphologies | ${res.energyplus_runs} EnergyPlus runs, ${res.cached_runs} from the cache | ${res.minutes} min${res.stopped?' | stopped early':''}${res.ga_settings?`<br>GA: population ${res.ga_settings.population}, ${res.ga_settings.generations} generations max, elite ${res.ga_settings.elite}, tournament ${res.ga_settings.tournament}, crossover ${Math.round(res.ga_settings.crossover*100)} %, mutation ${Math.round(res.ga_settings.mutation*100)} % (step ${Math.round(res.ga_settings.sigma*100)} %), seed ${res.ga_settings.seed}`:''}<br>files: ${esc(res.folder||'')}</p>
     <div class="opt-b"><a class="opt-btn" href="${base}evaluations.csv" download>evaluations.csv</a><a class="opt-btn" href="${base}best.json" download>best.json</a><a class="opt-btn" href="${base}convergence.svg" download>convergence.svg</a></div>
     <div class="opt-b"><button type="button" class="opt-btn" id="gaNew">new search</button><button type="button" class="opt-btn main" id="gaX">close</button></div>`);
   card.querySelector('#gaApplyBest').addEventListener('click',()=>gaApply(res.best_params));
@@ -1201,9 +1258,6 @@ function buildPanel(){
        <div class="code-row"><button class="btn" id="codeCopy">copy</button><input id="codeIn" placeholder="paste a code, e.g. VF1;w=8;d=6;r=gable;b=1.5" spellcheck="false"><button class="btn" id="codeApply">apply</button></div>
        <div class="code-msg" id="codeMsg"></div>
        <details><summary class="note" style="cursor:pointer">how the code works</summary><div class="note">VF1 = the baseline shoebox (version 1 of the code). After it, separated by ; come only the values that differ from the baseline, as key=value. Wall numbers 1-4 as in the viewport (1 north, 2 east, 3 south, 4 west wall of the unturned house). Lengths in m, angles in °, window % in %. Opening types: fix, win, open. Yes/no: 1/0. The climate (station) is not part of the code: the same code gives the same house anywhere.</div><div class="code-leg">${CODE_KEYS.map(([k,c])=>c+' '+codeKeyName(k)).join('<br>')}</div></details>`)+
-    (c.ga&&c.ga.available?card('geneticALGORITHM',
-      `<div class="note">Local server only: searches many morphologies (EnergyPlus) for the best one in this climate, by a genetic algorithm. Choose what to search and the target, then let it run.</div>
-       <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button class="btn" id="gaOpenBtn">open geneticALGORITHM</button><span class="note" id="gaLine"></span></div>`):'')+
     card('climate',
       `<div class="station-line" id="stationLine"></div>
        <div><button class="btn" id="toMap">change location</button></div>
@@ -1266,7 +1320,8 @@ function buildPanel(){
        <div class="note">Vernacular = people only, no lighting or electric equipment (as in the corpus). Modern residential = the same people plus lighting${c.gains_modern?' '+c.gains_modern.lighting+' W/m²':''} and equipment${c.gains_modern?' '+c.gains_modern.equipment+' W/m²':''} with their daily schedules (DOE prototype apartment, ASHRAE 90.1-2019).</div>`)+
     `<div class="card-window run-dock"><div class="card-body">
        <button class="run-btn" id="runBtn">Run simulation</button><div class="note" id="usageNote" style="display:none"></div>
-       <button class="btn" id="rouletteBtn" style="width:100%;margin-top:6px;" title="random morphology, then run it">Random morphology</button>
+       <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn" id="rouletteBtn" style="flex:1;" title="random morphology, then run it">Random morphology</button>${c.ga&&c.ga.available?'<button class="btn" id="gaOpenBtn" style="flex:1;" title="local server only: search many morphologies for the best one in this climate">geneticALGORITHM</button>':''}</div>
+       ${c.ga&&c.ga.available?'<div class="note" id="gaLine"></div>':''}
        <div class="chips" id="chips">${SCN.map(s=>`<div class="chip" data-s="${s}">${SCN_LABEL[s]}</div>`).join('')}</div>
        <div class="status" id="status"></div>
      </div></div>`+

@@ -2494,6 +2494,97 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 .sim2-table td.na{color:var(--ink-faint);}
 .sim2-table .gcol{background:color-mix(in srgb,var(--paper-dim) 60%,transparent);}
 .sim2-table .cur{box-shadow:inset 0 -2px 0 var(--ink);}
+
+/* ═══════════════════════════════════════════════════════
+   v490 PHONE LAYOUT (body.vf-m, width below 760 px)
+   Same atlas UI as the desktop, rearranged for a small screen:
+   two scrolling toolbars at the top, climate time maschine at the bottom,
+   legends folded, case study / filter / findSTRATEGIES as full-width sheets.
+   ═══════════════════════════════════════════════════════ */
+body.vf-m,body.vf-m.vf-m.atlas-active,body.vf-m.vf-m.atlas-active.filter-open,body.vf-m.vf-m.atlas-active.cs-open{--vf-top:102px!important;--vf-sb:84px!important;--vf-fw:0px!important;--vf-cw:0px!important;}
+body.vf-m .mobile-banner{display:none!important;}
+body.vf-m .vf-guyhint,body.vf-m .vf-hint{display:none!important;}
+/* toolbars */
+body.vf-m .vf-tb{max-width:calc(100vw - 16px);box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;padding:4px 5px;gap:4px;}
+body.vf-m .vf-tb::-webkit-scrollbar{display:none;}
+body.vf-m .vf-tl,body.atlas-active.cs-open.vf-m .vf-tl{left:8px!important;right:8px!important;top:8px;min-width:0!important;justify-content:flex-start;}
+body.vf-m .vf-tr{right:8px;left:auto;top:54px;}
+body.vf-m .vf-b{height:34px;font-size:12px;padding:0 10px;flex:none;}
+body.vf-m .vf-b.ic{width:34px;padding:0;}
+body.vf-m .vf-ver,body.vf-m #vfFetch{display:none!important;}
+body.vf-m .vf-tr .cs-search-row{width:150px;}
+body.vf-m .vf-tr .cs-search-input{height:34px;font-size:13px;}
+body.vf-m .vf-tr .cs-search-results{position:fixed!important;left:8px!important;right:8px!important;top:96px!important;min-width:0;max-height:55vh;overflow-y:auto;}
+/* climate time maschine: compact bar at the bottom */
+body.vf-m .vf-sbox{top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:8px!important;right:8px;transform:none!important;width:auto;padding:5px 12px 2px;}
+body.vf-m .vf-sh1{font-size:10.5px;letter-spacing:.14em;}
+body.vf-m .vf-sbox .scenario-label{display:none;}
+body.vf-m .vf-sbox .scenario-slider-wrap{width:100%;box-sizing:border-box;}
+body.vf-m .vf-sbox .scenario-slider{margin:12px 0 2px;}
+body.vf-m .vf-sbox .scenario-tick{font-size:12px;}
+body.vf-m .vf-sbox .scenario-tick.active{font-size:13px;}
+body.vf-m .vf-sbox .scenario-ticks{transform:translateY(2px);margin-bottom:4px;}
+/* legends: folded, small, above the time maschine */
+body.vf-m .map-legend{bottom:calc(var(--vf-sb) + 10px)!important;left:8px!important;top:auto!important;right:auto!important;max-width:52vw;padding:6px 9px;font-size:10px;line-height:1.55;}
+body.vf-m .map-legend .legend-body{display:none!important;}
+body.vf-m .map-legend.legend-open .legend-body{display:grid!important;}
+body.vf-m .map-legend .legend-toggle{margin-bottom:0!important;}
+body.vf-m .map-legend.legend-open .legend-toggle{margin-bottom:5px!important;}
+body.vf-m .map-legend .legend-chevron{display:inline-block;}
+body.vf-m .map-line-legend{bottom:calc(var(--vf-sb) + 10px)!important;right:8px!important;left:auto!important;top:auto!important;max-width:44vw;padding:6px 9px!important;font-size:10px;}
+body.vf-m .map-line-legend .mll-head{margin-bottom:0;}
+body.vf-m .map-line-legend:not(.collapsed) .mll-head{margin-bottom:5px;}
+body.vf-m .vf-legend-info{display:none!important;}
+body.vf-m .leaflet-control-attribution{font-size:8px;max-width:60vw;}
+body.vf-m .leaflet-bottom{bottom:calc(var(--vf-sb) + 6px);}
+/* case study / bpc window and filters: full-width sheets between the toolbars and the time maschine */
+body.vf-m.atlas-active .explorer-grid > .card-window,
+body.vf-m.atlas-active.cs-open .explorer-grid > .card-window{
+  left:0!important;right:0!important;width:100vw!important;min-width:0!important;max-width:none!important;
+  top:var(--vf-top)!important;bottom:var(--vf-sb)!important;border-left:0!important;border-right:0!important;
+  border-top:1px solid var(--line-strong)!important;border-bottom:1px solid var(--line-strong)!important;box-shadow:0 -4px 18px rgba(0,0,0,.12);}
+body.vf-m .cs-resize-handle{display:none!important;}
+body.vf-m.atlas-active:not(.cs-open) .explorer-grid > .card-window{width:0!important;border:0!important;}
+body.vf-m.atlas-active .filter-bar{top:var(--vf-top)!important;bottom:var(--vf-sb)!important;left:0!important;z-index:520;}
+body.vf-m.atlas-active.filter-open .filter-bar{width:100vw!important;min-width:0!important;padding:12px 14px 16px!important;box-sizing:border-box;}
+body.vf-m .filter-bar .filter-group select,body.vf-m .filter-bar input,body.vf-m .filter-bar button{font-size:13px;}
+/* inside the case window: wrap the tab rows, fit charts to the width */
+body.vf-m .cs-main-tabs,body.vf-m .tab-bar,body.vf-m .cs-subtabs{flex-wrap:wrap!important;overflow-x:auto;}
+body.vf-m .cs-main-tab,body.vf-m .diagram-tab{flex:1 1 auto;font-size:11px!important;padding:8px 6px!important;}
+body.vf-m .card-window .panel svg:not(.si svg):not([width="14"]){max-width:100%;height:auto;}
+body.vf-m .card-window .panel canvas{max-width:100%!important;}
+body.vf-m .card-window .panel table{display:block;overflow-x:auto;max-width:100%;}
+body.vf-m .compare-toggle-btn,body.vf-m .cscompare-btn,body.vf-m .bb-btn{display:none!important;}
+/* climate sub-tabs: a horizontal row above the chart instead of a column beside it */
+body.vf-m .climate-tabs-row{display:flex!important;flex-direction:column!important;gap:6px;}
+body.vf-m .climate-tabs-sidebar{flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto;width:100%!important;max-width:100%;gap:4px!important;scrollbar-width:none;}
+body.vf-m .climate-tabs-sidebar::-webkit-scrollbar{display:none;}
+body.vf-m .diagram-tab.climate-tab-square{width:auto!important;height:34px!important;min-height:0!important;aspect-ratio:auto!important;flex:none!important;padding:0 10px!important;white-space:nowrap;}
+body.vf-m .climate-tab-sep{display:none;}
+body.vf-m .climate-tabs-content{width:100%!important;min-width:0;}
+body.vf-m .explorer-grid.compare-active > *:nth-child(2){display:none!important;}
+/* findSTRATEGIES window: full screen below the toolbars */
+body.vf-m #fsWin,body.vf-m #fsWin.fs-full,body.vf-m #fsWin:not(.fs-full){left:0!important;right:0!important;width:100vw!important;top:var(--vf-top)!important;bottom:0!important;}
+body.vf-m #fsWin .fs-resize{display:none!important;}
+body.vf-m #fsWin .fs-stage{flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+body.vf-m #fsWin .fs-typ-top{grid-template-columns:1fr!important;}
+body.vf-m #fsWin .fs-card .si{width:84px!important;height:84px!important;}
+body.vf-m #fsWin .fs-card .si svg{width:100%!important;height:100%!important;}
+body.vf-m #fsWin .fs-card{padding:10px 12px;}
+body.vf-m .fs-pop .leaflet-popup-content{min-width:0;max-width:calc(100vw - 60px);}
+body.vf-m .info-popover{max-width:calc(100vw - 24px);}
+/* other tabs (findings, method, ...): header stacked, slider full width, menu not sticky */
+body.vf-m:not(.atlas-active) .app-header{flex-wrap:wrap!important;height:auto!important;padding:8px 12px!important;gap:6px!important;}
+body.vf-m:not(.atlas-active) .brand-subtitle,body.vf-m:not(.atlas-active) .brand-eyebrow{display:none!important;}
+body.vf-m:not(.atlas-active) .scenario-control{position:static!important;transform:none!important;width:100%!important;align-items:stretch!important;margin:4px 0 0!important;}
+body.vf-m:not(.atlas-active) .scenario-slider-wrap{width:100%!important;max-width:none!important;}
+body.vf-m:not(.atlas-active) .scenario-period{display:none!important;}
+body.vf-m:not(.atlas-active) .scenario-tick{font-size:10px!important;}
+body.vf-m .findings-menu{height:auto!important;max-height:38vh;position:static!important;}
+body.vf-m .view{padding-left:8px!important;padding-right:8px!important;}
+/* touch: bigger hit areas for the small round buttons */
+body.vf-m .leaflet-popup-close-button{width:32px!important;height:32px!important;font-size:22px!important;line-height:30px!important;}
 </style>
 <style>
 .sim-zone-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin-bottom:2px;}
@@ -2563,7 +2654,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v487 alpha</span>
+    <span class="vf-version">v490 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2578,7 +2669,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v487 alpha</span>
+    <span class="vf-version">v490 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -3424,7 +3515,7 @@ function renderWaterLegend(){
   el.innerHTML='<div class="legend-toggle" style="font-weight:600;margin-bottom:5px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;">WATER RISK<span class="legend-chevron">▾</span></div>'+
     '<div class="legend-body" style="display:block;">'+body+(bpcShown?'<div class="legend-row" style="margin-top:5px;"><svg width="14" height="14" viewBox="-8 -8 16 16" style="flex:none"><polygon points="'+bpcHexPoints(6.5)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Best practice case</div>':'')+'<div class="wl-note">'+aqEsc(attr)+'</div></div>';
   const toggle=el.querySelector('.legend-toggle');
-  if(toggle)toggle.addEventListener('click',()=>{if(!document.body.classList.contains('mobile-mode'))return;el.classList.toggle('legend-open');});
+  if(toggle)toggle.addEventListener('click',()=>{if(!document.body.classList.contains('vf-m'))return;el.classList.toggle('legend-open');});
   const sel=document.getElementById('wlMetric');
   if(sel)sel.addEventListener('change',e=>{waterMetric=e.target.value;refreshMap();renderLegend();});
 }
@@ -3770,7 +3861,7 @@ function renderLegend(){
     '</div>';
   const toggle=el.querySelector('.legend-toggle');
   if(toggle)toggle.addEventListener('click',()=>{
-    if(!document.body.classList.contains('mobile-mode'))return; /* desktop: legend always expanded */
+    if(!document.body.classList.contains('vf-m'))return; /* desktop: legend always expanded */
     el.classList.toggle('legend-open');
   });
 }
@@ -13846,7 +13937,7 @@ else if(window._hideLoader)window._hideLoader();
 function placeSearchRow(){
   const searchRow=document.querySelector('.cs-search-row');
   if(!searchRow)return;
-  const isMobile=window.innerWidth<768||(('ontouchstart' in window||navigator.maxTouchPoints>0)&&window.innerWidth<1024);
+  const isMobile=false;   /* v490: the search stays in the toolbar on phones too */
   if(isMobile){
     const filterBar=document.querySelector('.filter-bar');
     const closeBar=document.getElementById('filterSheetClose');
@@ -13939,16 +14030,20 @@ window.addEventListener('resize',()=>{clearTimeout(window._searchRowTimer);windo
    Adds body.mobile-mode when viewport < 768px or touch + < 1024px.
    Desktop layout is completely unaffected by this flag.           */
 (function(){
-  function isMobileViewport(){
-    return window.innerWidth < 768 ||
-      (('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.innerWidth < 1024);
-  }
+  /* v490: the old separate mobile layout is retired. Phones get the same atlas UI as the desktop,
+     rearranged by the body.vf-m rules (width below 760 px). */
+  function isMobileViewport(){ return false; }
+  function isPhone(){ return window.innerWidth < 760; }
+  let _wasPhone=null;
   function applyMobileMode(){
-    if(isMobileViewport()){
-      document.body.classList.add('mobile-mode');
-    } else {
-      document.body.classList.remove('mobile-mode');
+    document.body.classList.remove('mobile-mode');
+    const ph=isPhone();
+    document.body.classList.toggle('vf-m',ph);
+    if(ph&&_wasPhone!==true){
+      document.querySelectorAll('.map-line-legend').forEach(el=>el.classList.add('collapsed'));
+      document.querySelectorAll('.map-legend').forEach(el=>el.classList.remove('legend-open'));
     }
+    _wasPhone=ph;
     /* Re-measure header metrics after mobile styles apply so --deck-top and
        --wintb-h reflect the actual compact layout, not the desktop layout
        that was measured at setAtlasActive() time (called earlier in the
@@ -13971,7 +14066,7 @@ window.addEventListener('resize',()=>{clearTimeout(window._searchRowTimer);windo
         map.invalidateSize();
         /* mobile: fit the view to show every case study marker at once,
            like opening Google Maps, not an arbitrary fixed zoom level */
-        if(document.body.classList.contains('mobile-mode')){
+        if(document.body.classList.contains('vf-m')){
           if(typeof markers!=='undefined'&&markers.length){
             const bounds=L.latLngBounds(markers.map(m=>m.getLatLng()));
             map.fitBounds(bounds,{padding:[24,24]});
@@ -15316,7 +15411,7 @@ function fsPlacePin(ll){
   fsTarget(ll);
   if(!FS.pin){
     FS.pin=L.marker(ll,{draggable:true,icon:fsPinIcon(),zIndexOffset:900}).addTo(map);
-    FS.pin.bindPopup(fsPopupHTML(ll),{className:'fs-pop',closeOnClick:false,autoClose:false,autoPan:true,autoPanPaddingTopLeft:[20,80],autoPanPaddingBottomRight:[20,20],maxWidth:320});
+    FS.pin.bindPopup(fsPopupHTML(ll),{className:'fs-pop',closeOnClick:false,autoClose:false,autoPan:true,autoPanPaddingTopLeft:document.body.classList.contains('vf-m')?[12,116]:[20,80],autoPanPaddingBottomRight:document.body.classList.contains('vf-m')?[12,140]:[20,20],maxWidth:document.body.classList.contains('vf-m')?Math.min(300,window.innerWidth-40):320});
     FS.pin.on('popupopen',()=>setTimeout(fsBindPopup,0));
     FS.pin.on('dragstart',()=>{fsClearCircle();fsClearStation();});
     FS.pin.on('drag',()=>{if(FS.tgt)FS.tgt.setLatLng(FS.pin.getLatLng());});
@@ -15793,7 +15888,7 @@ initFindStrategies();
     const S=58;
     const place=()=>{
       const r=HOUSE.getBoundingClientRect();
-      const vis=r.width>0&&B.classList.contains('atlas-active')&&!B.classList.contains('mobile-mode')&&!B.classList.contains('map-fullscreen');
+      const vis=r.width>0&&B.classList.contains('atlas-active')&&!B.classList.contains('mobile-mode')&&!B.classList.contains('vf-m')&&!B.classList.contains('map-fullscreen');
       guy.style.display=vis?'flex':'none';HOUSE.classList.toggle('vf-pulse',vis);
       if(!vis)return;
       const left=r.left+r.width/2-0.93*S+2,top=r.bottom+14;
