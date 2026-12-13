@@ -2602,6 +2602,10 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 #vfDetail .sim2-vp{height:64vh;min-height:420px}
 #vfDetail #simRefetchBtn-A,#vfDetail #recToggleBtn-A,#vfDetail #recWrap-A{display:none!important}
 #vfDetail .vf-detail-files{font-family:var(--mono);font-size:10px;color:var(--ink-faint);margin-top:16px}
+/* v495 2D plan button, left of the fullscreen button */
+.sim2-2dbtn{position:absolute;top:10px;right:48px;z-index:4;height:30px;min-width:30px;padding:0 7px;font-family:var(--mono);font-size:11px;font-weight:700;background:var(--paper);color:var(--ink);border:1px solid var(--line-strong);cursor:pointer}
+.sim2-north2d{position:absolute;top:50px;right:12px;z-index:4;width:30px;text-align:center;font-family:var(--mono);font-size:12px;font-weight:700;line-height:1.1;color:var(--ink);pointer-events:none}
+.sim2-2dbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 </style>
 <style>
 .sim-zone-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin-bottom:2px;}
@@ -2671,7 +2675,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v494 alpha</span>
+    <span class="vf-version">v495 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2686,7 +2690,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v494 alpha</span>
+    <span class="vf-version">v495 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -7719,6 +7723,11 @@ function _simMatCol(id,roof){
   for(const [re,c] of fam)if(re.test(k))return c;
   return roof?'#9C9690':'#B5B1AA';
 }
+/* v495: 2D plan view (orthographic, from above, north up) for every viewer */
+let SIM_2D=false;
+function simToggle2D(){SIM_2D=!SIM_2D;
+  document.querySelectorAll('.sim2-2dbtn').forEach(b=>b.classList.toggle('on',SIM_2D));
+  Object.values(VIEWERS).forEach(V=>{if(V&&V._set2d)V._set2d();});}
 function buildSimViewer(container,c,simDataOrVizCache,slot){
   SIM_CASE[slot]=c;
   /* Accepts either:
@@ -8052,7 +8061,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     const gd=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({color:dark?0x111113:0xe8e4de,transparent:true,opacity:bZ<-0.05?0.18:0.35,depthWrite:false}));
     gd.rotation.x=-Math.PI/2;scene.add(gd);
     /* metric floor plane (replaced on metric/step change) */
-    let floorMesh=null;
+    let floorMesh=null;let _cur2d=null;
     function _zoneLabel(txt,col,bold){
       const cv=document.createElement('canvas');cv.width=256;cv.height=48;const x=cv.getContext('2d');
       x.font=(bold?'bold ':'')+'24px monospace';x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,24);
@@ -8098,6 +8107,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       if(!st)return;
       const _zi=_vZones.find(z=>z.name===sel.name);
       const fz=(_zi?_zi.z0:bZ)+0.02;
+      _cur2d={zi:_zi,fz};
       if(st.grid&&st.arr){
         const g=st.grid,res=(g.res||0.5)*1.01;
         const vals=st.arr.map(v=>v==null?null:+v),ok=vals.filter(v=>v!=null);
@@ -8185,6 +8195,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       const _tx=_ox+_nnx*arLen;  const _tz=_oz+_nnz*arLen;
       const _amat=new THREE.LineBasicMaterial({color:0x555555,transparent:true,opacity:0.75});
       /* body */
+      const _n2dA=group.children.length;
       group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(
         [new THREE.Vector3(_ox,y0,_oz),new THREE.Vector3(_tx,y0,_tz)]),_amat));
       /* arrowhead, two lines forming V at tip */
@@ -8204,14 +8215,65 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       _nsp.position.set(_tx+_nnx*0.6,0.5,_tz+_nnz*0.6);
       _nsp.scale.set(bspan*0.12,bspan*0.12,1);
       group.add(_nsp);
+      for(let i=_n2dA;i<group.children.length;i++)group.children[i].userData.n2d=true;
     }
     const _midZ=(bZ+eH)/2;
-    function place(){SIM_CAM[slot]={id:c.id,az,pol,rad};camera.position.set(pcx+rad*Math.sin(pol)*Math.sin(az),rad*Math.cos(pol)+_midZ+(eH-bZ)*0.1,-pcy+rad*Math.sin(pol)*Math.cos(az));camera.lookAt(pcx,_midZ,-pcy);renderer.render(scene,camera);}
+    /* v495 2D plan: orthographic from above, north up; drag pans, wheel zooms */
+    const ocam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,1000);
+    const _up2=_northRad!==null?[Math.sin(_northRad),-Math.cos(_northRad)]:[0,-1];
+    let panX=0,panZ=0,plan2d=null;
+    const curCam=()=>SIM_2D?ocam:camera;
+    /* frame the real outline (all zone floors + footprint), centred on it */
+    const _bb2=(()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const add=([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);};
+      poly.forEach(add);_vZones.forEach(z=>(z.floor||[]).forEach(r=>r.forEach(add)));return{cx:(x0+x1)/2,cy:(y0+y1)/2,r:Math.hypot(x1-x0,y1-y0)/2};})();
+    function _half2d(){return (_bb2.r*1.12+0.6)*(rad/(Math.max(SW,SD)*2.4+8));}
+    function _plan2d(){
+      if(plan2d){_disposeGroup(plan2d);group.remove(plan2d);plan2d=null;}
+      if(!SIM_2D||!_cur2d)return;
+      plan2d=new THREE.Group();
+      const zi=_cur2d.zi,y=_cur2d.fz+0.05,ink=dark?0xeeeeee:0x111111;
+      const ring=(pts,col,op)=>{const q=pts.map(([x,yy])=>new THREE.Vector3(x,y,-yy));q.push(q[0]);
+        plan2d.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(q),new THREE.LineBasicMaterial({color:col,transparent:op<1,opacity:op})));};
+      const same=_vZones.filter(z=>zi&&Math.abs(z.z0-zi.z0)<0.3);
+      same.forEach(z=>{const fl=z.floor&&z.floor.length?z.floor:[poly];fl.forEach(r=>ring(r,ink,z===zi?1:0.35));});
+      if(!same.length)ring(poly,ink,1);
+      const z0=zi?zi.z0:bZ,z1=zi?zi.z1:eH;
+      _apReg.forEach(r=>{const a=r.ap;const zz=[a.p0,a.p1,a.p2,a.p3].map(p=>p[2]);
+        if(Math.max(...zz)<z0+0.05||Math.min(...zz)>z1-0.05)return;
+        const P=[a.p0,a.p1,a.p2,a.p3].slice().sort((u,v)=>u[2]-v[2]);
+        const col=OPEN_COL3[a.type]||WIN_COLOR;
+        const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:col}));
+        const ax=P[0][0],ay=P[0][1],bx=P[1][0],by=P[1][1],L=Math.hypot(bx-ax,by-ay)||0.01;
+        m.scale.set(L,0.12,1);m.rotation.x=-Math.PI/2;m.rotation.z=Math.atan2(by-ay,bx-ax);
+        m.position.set((ax+bx)/2,y+0.01,-(ay+by)/2);plan2d.add(m);});
+      group.add(plan2d);
+    }
+    function _vis2d(){
+      _plan2d();
+      let nb=container.querySelector('.sim2-north2d');
+      if(SIM_2D&&!nb){nb=document.createElement('div');nb.className='sim2-north2d';nb.innerHTML='N<br>&uarr;';container.appendChild(nb);}
+      if(nb)nb.style.display=SIM_2D?'block':'none';
+      group.children.forEach(o=>{
+        if(SIM_2D){if(o===floorMesh||o===plan2d||o.userData.n2d)return;if(o.visible){o.visible=false;o.userData._h2d=true;}}
+        else if(o.userData._h2d){o.visible=true;delete o.userData._h2d;}
+      });
+    }
+    function place(){
+      if(SIM_2D){
+        const cw=container.clientWidth||w,ch=container.clientHeight||h,hf=_half2d();
+        ocam.left=-hf*cw/ch;ocam.right=hf*cw/ch;ocam.top=hf;ocam.bottom=-hf;ocam.updateProjectionMatrix();
+        ocam.up.set(_up2[0],0,_up2[1]);ocam.position.set(_bb2.cx+panX,eH+60,-_bb2.cy+panZ);ocam.lookAt(_bb2.cx+panX,0,-_bb2.cy+panZ);
+        _vis2d();renderer.render(scene,ocam);return;
+      }
+      _vis2d();
+      SIM_CAM[slot]={id:c.id,az,pol,rad};camera.position.set(pcx+rad*Math.sin(pol)*Math.sin(az),rad*Math.cos(pol)+_midZ+(eH-bZ)*0.1,-pcy+rad*Math.sin(pol)*Math.cos(az));camera.lookAt(pcx,_midZ,-pcy);renderer.render(scene,camera);}
     place();
     const onDown=e=>{if(e.target!==renderer.domElement)return;drag=true;lx=e.clientX;ly=e.clientY;};
-    const onMove=e=>{if(!drag)return;az-=(e.clientX-lx)*0.006;pol=Math.max(0.15,Math.min(1.45,pol-(e.clientY-ly)*0.006));lx=e.clientX;ly=e.clientY;place();};
+    const _pan2d=e=>{const ch=container.clientHeight||h,k=2*_half2d()/ch,dx=(e.clientX-lx)*k,dy=(e.clientY-ly)*k;
+      panX+=-dx*(-_up2[1])+dy*_up2[0];panZ+=-dx*_up2[0]+dy*_up2[1];lx=e.clientX;ly=e.clientY;place();};
+    const onMove=e=>{if(!drag)return;if(SIM_2D){_pan2d(e);return;}az-=(e.clientX-lx)*0.006;pol=Math.max(0.15,Math.min(1.45,pol-(e.clientY-ly)*0.006));lx=e.clientX;ly=e.clientY;place();};
     const onUp=()=>{drag=false;};
-    const onResize=()=>{const nw=container.clientWidth||w,nh=container.clientHeight||h;renderer.setSize(nw,nh);camera.aspect=nw/nh;camera.updateProjectionMatrix();};
+    const onResize=()=>{const nw=container.clientWidth||w,nh=container.clientHeight||h;renderer.setSize(nw,nh);camera.aspect=nw/nh;camera.updateProjectionMatrix();if(SIM_2D)place();};
     /* scroll wheel zoom */
     const onWheel=e=>{e.preventDefault();rad=Math.max(radMin,Math.min(radMax,rad*(1+e.deltaY*0.001)));place();};
     container.addEventListener('wheel',onWheel,{passive:false});
@@ -8226,7 +8288,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       const rect=renderer.domElement.getBoundingClientRect();
       _mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
       _mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
-      raycaster.setFromCamera(_mouse,camera);
+      raycaster.setFromCamera(_mouse,curCam());
       const hits=raycaster.intersectObjects(floorMesh.children,false);
       const o=hits.length?hits[0].object:null;
       if(!o||o.userData.k==null){tooltip.style.display='none';return;}
@@ -8240,7 +8302,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       tooltip.textContent=t;tooltip.style.display='block';
       tooltip.style.left=(e.clientX-rect.left+10)+'px';tooltip.style.top=(e.clientY-rect.top-34)+'px';
     };
-    container.addEventListener('pointermove',e=>{onHover(e);if(!drag)return;az-=(e.clientX-lx)*0.006;pol=Math.max(0.15,Math.min(1.45,pol-(e.clientY-ly)*0.006));lx=e.clientX;ly=e.clientY;place();});
+    container.addEventListener('pointermove',e=>{onHover(e);if(!drag)return;if(SIM_2D){_pan2d(e);return;}az-=(e.clientX-lx)*0.006;pol=Math.max(0.15,Math.min(1.45,pol-(e.clientY-ly)*0.006));lx=e.clientX;ly=e.clientY;place();});
     container.addEventListener('pointerdown',onDown);
     window.addEventListener('pointerup',onUp);window.addEventListener('resize',onResize);
     requestAnimationFrame(()=>requestAnimationFrame(onResize));
@@ -8249,14 +8311,15 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     if(typeof ResizeObserver!=='undefined'){_ro=new ResizeObserver(()=>onResize());_ro.observe(container);}
     /* expose update hooks */
     VIEWERS[slot]={renderer,scene,camera,container,onDown,onMove,onUp,onResize,raf:null,ro:_ro,
-      _updateScene:updateScene,
-      _setStep:(s)=>{SIM_STEP[slot]=s;updateScene(s);
+      _updateScene:(s)=>{updateScene(s);if(SIM_2D)_vis2d();},
+      _set2d:()=>{panX=0;panZ=0;place();},
+      _setStep:(s)=>{SIM_STEP[slot]=s;updateScene(s);if(SIM_2D)_vis2d();
         const inp=document.getElementById('simSlider-'+slot);if(inp)inp.value=s;
         const yr=document.getElementById('simYear-'+slot);if(yr)yr.textContent=SIM_YEAR_LABELS[s]||'';
         simRender(slot);
       }
     };
-    updateScene(SIM_STEP[slot]||0);
+    updateScene(SIM_STEP[slot]||0);if(SIM_2D)place();
     const inp=document.getElementById('simSlider-'+slot);
     if(inp){
       /* v459: while dragging only the model follows. Changing the scenario re-renders the case study panel
@@ -8271,7 +8334,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       });
       ['pointerdown','mousedown','touchstart'].forEach(ev=>inp.addEventListener(ev,e=>e.stopPropagation()));
     }
-    (function tick(){VIEWERS[slot].raf=requestAnimationFrame(tick);renderer.render(scene,camera);})();
+    (function tick(){VIEWERS[slot].raf=requestAnimationFrame(tick);renderer.render(scene,curCam());})();
     /* populate metrics grid and clear caption immediately on first build */
     simRender(slot);
     if(SIM_FS[slot])setTimeout(()=>_simFsEnter(slot),0);
@@ -9259,6 +9322,7 @@ function simPanelHTML(c,slot){
             </div>
             <div class="sim2-persub" id="simPerSub-${slot}"></div>
           </div>
+          <button class="sim2-2dbtn${SIM_2D?' on':''}" type="button" id="sim2dBtn-${slot}" onclick="simToggle2D()" title="2D plan from above, north up" aria-label="toggle 2D plan view">2D</button>
           <button class="sim2-fsbtn" type="button" onclick="toggleSimFullscreen('${slot}')" title="fullscreen (Esc to leave)" aria-label="toggle fullscreen"><svg class="i-on" width="14" height="14" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1 L1 1 L1 4 M7 1 L10 1 L10 4 M1 7 L1 10 L4 10 M10 7 L10 10 L7 10"/></svg><svg class="i-off" width="14" height="14" viewBox="0 0 14 14"><path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
           <div class="sim2-ov sim2-left" id="simMetOv-${slot}"></div>
           <div class="sim2-ov sim2-right" id="simZoneOv-${slot}"></div>
