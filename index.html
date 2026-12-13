@@ -2585,6 +2585,23 @@ body.vf-m .findings-menu{height:auto!important;max-height:38vh;position:static!i
 body.vf-m .view{padding-left:8px!important;padding-right:8px!important;}
 /* touch: bigger hit areas for the small round buttons */
 body.vf-m .leaflet-popup-close-button{width:32px!important;height:32px!important;font-size:22px!important;line-height:30px!important;}
+
+/* v491 clean_mode (default) / info_mode: anything marked .info-only shows only in info_mode */
+html:not(.vf-info) .info-only{display:none!important;}
+html.vf-info .clean-only{display:none!important;}
+.fs-kz{display:flex;align-items:baseline;gap:12px;margin:0 0 16px;}
+.fs-kz b{font-size:44px;line-height:1;letter-spacing:.02em;padding:4px 12px;border:1px solid var(--line-strong);}
+.fs-kz span{font-size:11px;color:var(--ink-soft);}
+.info-on{box-shadow:inset 0 -2px 0 currentColor;}
+/* v494 detailSIM page (index.html?detail=1, data sent by the result viewer.html) */
+html.vf-detail body>*:not(#vfDetail){display:none!important}
+#vfDetail{position:fixed;inset:0;overflow:auto;background:var(--paper);z-index:2147483000;padding:18px 22px 40px;box-sizing:border-box}
+#vfDetail .vf-detail-head{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin:0 0 10px;display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}
+#vfDetail .vf-detail-head b{font-size:14px;color:var(--ink)}
+#vfDetail .cs-panel{display:block!important}
+#vfDetail .sim2-vp{height:64vh;min-height:420px}
+#vfDetail #simRefetchBtn-A,#vfDetail #recToggleBtn-A,#vfDetail #recWrap-A{display:none!important}
+#vfDetail .vf-detail-files{font-family:var(--mono);font-size:10px;color:var(--ink-faint);margin-top:16px}
 </style>
 <style>
 .sim-zone-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin-bottom:2px;}
@@ -2654,7 +2671,7 @@ body.vf-m .leaflet-popup-close-button{width:32px!important;height:32px!important
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v490 alpha</span>
+    <span class="vf-version">v494 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2669,7 +2686,7 @@ body.vf-m .leaflet-popup-close-button{width:32px!important;height:32px!important
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v490 alpha</span>
+    <span class="vf-version">v494 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -2691,7 +2708,7 @@ body.vf-m .leaflet-popup-close-button{width:32px!important;height:32px!important
   </div>
   
   <div class="scenario-control">
-    <div class="scenario-label"><span class="vf-lbl-a">Climate scenario  SSP5-8.5</span><span class="vf-lbl-b">based on climate scenario ssp-8.5</span>
+    <div class="scenario-label"><span class="vf-lbl-a">Climate scenario  SSP5-8.5</span><span class="vf-lbl-b info-only">based on climate scenario ssp-8.5</span>
       <span class="info-btn" id="scenarioInfoBtn" title="About these scenarios">ⓘ</span>
       <div class="info-popover" id="scenarioInfoPop" style="display:none;">
         <div class="info-pop-head">About the climate scenarios</div>
@@ -3587,9 +3604,9 @@ function waterTabHTML(c,slot){
   }).join('');
   const attr=AQ.info['Attribution to use']||'Source: WRI Aqueduct 4.0 (CC BY 4.0)';
   return'<table class="wtable"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table>'+
-    '<div class="water-foot"><b>'+aqEsc(attr)+'</b><br>'+
+    '<div class="water-foot"><b>'+aqEsc(attr)+'</b><span class="info-only"><br>'+
     'Future values: pessimistic scenario SSP5-RCP8.5, median of five climate models. 2050 = 2035 to 2065, 2080 = 2065 to 2095. Groundwater decline, drought risk and flood risk exist for today only. Flood risk is the share of people in the basin expected to be affected in an average year, with existing protection taken into account: a basin-level screening value, not the flood depth at this site.<br>'+
-    'Aqueduct is a screening tool for watersheds, not an assessment of this site.</div>';
+    'Aqueduct is a screening tool for watersheds, not an assessment of this site.</span></div>';
 }
 /* ===================== BEST PRACTICE CASES (bpc) =====================
    Contemporary reference buildings from sheet _bpc. They live in their own list (BPCS), never in CASES,
@@ -3634,9 +3651,12 @@ function bpcFill(c){
 /* v474: best practice cases are diamonds (gem outline: flat top, widest a third down, point at the bottom); name kept */
 function bpcHexPoints(r){return [[-0.6,-0.72],[0.6,-0.72],[1,-0.22],[0,0.95],[-1,-0.22]].map(([x,y])=>(x*r).toFixed(2)+','+(y*r).toFixed(2)).join(' ');}
 function bpcIcon(c,sel){
-  const dark=document.documentElement.getAttribute('data-theme')==='dark',ink=dark?'#FFFFFF':'#000000',w=sel?3.6:2;
-  return L.divIcon({className:'bpc-hex',iconSize:[30,30],iconAnchor:[15,15],
-    html:`<svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true"><polygon points="${bpcHexPoints(11)}" fill="${bpcFill(c)}" stroke="${sel?(dark?'#FFFFFF':'#000000'):ink}" stroke-width="${w}" stroke-linejoin="round"/>${sel?`<polygon points="${bpcHexPoints(14)}" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="2 2"/>`:''}</svg>`});
+  const dark=document.documentElement.getAttribute('data-theme')==='dark',ink=dark?'#FFFFFF':'#000000';let w=sel?3.6:2;
+  /* v493: with main strategy on, the diamond grows so the strategy icon fits inside (as the case circles) */
+  const big=!!(window.vfMsOn&&(c.stratP||[]).length&&stratNorm(c.stratP[0])),S=big?54:30,vb='-15 -15 30 30';
+  if(big)w=sel?2.2:1.15;   /* same line weight on screen as the small diamond */
+  return L.divIcon({className:'bpc-hex',iconSize:[S,S],iconAnchor:[S/2,S/2],
+    html:`<svg width="${S}" height="${S}" viewBox="${vb}" aria-hidden="true"><polygon points="${bpcHexPoints(11)}" fill="${bpcFill(c)}" stroke="${sel?(dark?'#FFFFFF':'#000000'):ink}" stroke-width="${w}" stroke-linejoin="round"/>${sel?`<polygon points="${bpcHexPoints(14)}" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="2 2"/>`:''}</svg>`});
 }
 function bpcMakeMarker(c){
   const m=L.marker([c.lat,c.lon],{icon:bpcIcon(c,c.id===selectedBpc),keyboard:false,zIndexOffset:600});
@@ -3704,8 +3724,8 @@ function stratListHTML(arr,px){
 }
 function stratBlockHTML(c,note,emptyNote){
   const has=(c.stratP&&c.stratP.length)||(c.stratS&&c.stratS.length);
-  return '<div class="block" style="margin-top:12px;"><div class="strat-note">'+note+'</div>'+
-    (has||!emptyNote?'<div class="strat-h">Primary</div>'+stratListHTML(c.stratP,74)+'<div class="strat-h">Secondary</div>'+stratListHTML(c.stratS,54):'<div class="strat-none">'+emptyNote+'</div>')+'</div>';
+  return '<div class="block" style="margin-top:12px;"><div class="strat-note info-only">'+note+'</div>'+
+    (has||!emptyNote?'<div class="strat-h">Primary</div>'+stratListHTML(c.stratP,74)+'<div class="strat-h">Secondary</div>'+stratListHTML(c.stratS,54):'<div class="strat-none"><span class="clean-only">–</span><span class="info-only">'+emptyNote+'</span></div>')+'</div>';
 }
 function csStrategiesHTML(c){
   return stratBlockHTML(c,'<b>Typical strategies.</b> Strategies found in this vernacular building. Typical means observed here, not recommended: what was built is not automatically what should be built (is-ought problem).','not filled yet. The analysis script will fill this later.');
@@ -4223,6 +4243,32 @@ function hideDataLoadFailure(){
    it (Chrome/Edge: real, persistent reads/writes to a folder you pick);
    elsewhere it falls back to an in-memory, session-only file list. */
 const ADMIN_PASSWORD='pentice';
+/* v491 clean_mode / info_mode. clean_mode is the default; info_mode (all explanations) is opened by a
+   triple click on the dark mode icon and a password, and closed the same way (no password). The choice
+   is remembered and sent to the shoebox frame. */
+try{if(localStorage.getItem('vfInfoMode')==='1')document.documentElement.classList.add('vf-info');}catch(e){}
+function vfInfoOn(){return document.documentElement.classList.contains('vf-info');}
+function vfSendMode(){document.querySelectorAll('iframe').forEach(f=>{try{f.contentWindow.postMessage({type:'vf-mode',info:vfInfoOn()},'*');}catch(e){}});}
+function vfSetInfo(on){
+  document.documentElement.classList.toggle('vf-info',!!on);
+  try{localStorage.setItem('vfInfoMode',on?'1':'0');}catch(e){}
+  document.querySelectorAll('#vfTheme,#themeToggle').forEach(b=>b.classList.toggle('info-on',!!on));
+  vfSendMode();
+}
+function vfToggleInfoMode(){
+  if(vfInfoOn()){vfSetInfo(false);return;}
+  const pw=window.prompt('info_mode: password');
+  if(pw==null)return;
+  if(pw.trim().toLowerCase()===ADMIN_PASSWORD)vfSetInfo(true);else window.alert('Wrong password.');
+}
+/* triple click on a dark mode icon: the first click toggled the theme, so undo it, then switch the mode */
+function vfTripleWire(btn,undo){
+  if(!btn||btn._vfTriple)return;btn._vfTriple=1;
+  btn.addEventListener('click',e=>{
+    if(e.detail===2){e.stopImmediatePropagation();return;}
+    if(e.detail===3){e.stopImmediatePropagation();undo();setTimeout(vfToggleInfoMode,30);}
+  },true);
+}
 let adminUnlocked=false;
 let dirHandle=null;
 let sessionDxfFiles=[];
@@ -7369,7 +7415,8 @@ function simRaw(c){
       const d=vc[s];if(!d){out[s]=null;return;}
       let zs=(d.zones||[]).filter(z=>(!z.kind||z.kind==='living')&&(z.tcp!=null||z.t_op_mean!=null));
       if(!zs.length&&d.metrics&&d.metrics.tcp!=null)zs=[Object.assign({name:(d.meta&&d.meta.top_living)||'zone'},d.metrics)];
-      out[s]=zs.length?{zones:zs,grid:(d.sensor_grid&&d.sensor_grid.cells&&d.sensor_grid.cells.length)?d.sensor_grid:null,meta:d.meta||{},all:d.zones||[]}:null;
+      const _gs=d.sensor_grids?Object.fromEntries(Object.entries(d.sensor_grids).filter(([k,g])=>g&&g.cells&&g.cells.length)):null;   /* v494: one grid per zone (detailSIM) */
+      out[s]=zs.length?{zones:zs,grid:(d.sensor_grid&&d.sensor_grid.cells&&d.sensor_grid.cells.length)?d.sensor_grid:null,grids:_gs&&Object.keys(_gs).length?_gs:null,meta:d.meta||{},all:d.zones||[]}:null;
       if(zs.length)any=true;
     });
     if(any)return out;
@@ -7396,8 +7443,12 @@ function simSel(slot,R){
   const names=first?first.zones.map(z=>z.name):[];const n=names.length;
   let i=SIM_ZONE[slot];if(i==null||i>=n)i=n-1;
   const g=R&&SCN_KEYS.map(s=>R[s]&&R[s].grid).find(Boolean);
-  return{i,n,names,name:n?names[i]:null,gridName:g?g.zone:null,isGridZone:!!g&&n>0&&names[i]===g.zone};
+  const gs=new Set();if(R)SCN_KEYS.forEach(s=>{const x=R[s];if(!x)return;if(x.grids)Object.keys(x.grids).forEach(k=>gs.add(k));else if(x.grid)gs.add(x.grid.zone);});
+  const nm=n?names[i]:null;
+  return{i,n,names,name:nm,gridName:gs.has(nm)?nm:(g?g.zone:null),gridNames:gs,isGridZone:n>0&&gs.has(nm)};
 }
+/* v494: the grid of the selected zone (several grids in detailSIM, one top-zone grid in the corpus) */
+function simG(sc,sel){if(!sc)return null;if(sc.grids)return sel&&sc.grids[sel.name]||null;return sc.grid&&(!sel||sc.grid.zone===sel.name)?sc.grid:null;}
 function simZoneOf(sc,sel){
   if(!sc||!sc.zones||!sc.zones.length)return null;
   return sc.zones.find(z=>z.name===sel.name)||sc.zones[Math.min(sel.i,sc.zones.length-1)];
@@ -7413,10 +7464,10 @@ function simAt(slot,step,fn){
   return simInterpVals(SCN_KEYS.map(s=>{const sc=R[s];if(!sc)return null;const v=fn(sc,simZoneOf(sc,sel),sel);return(v!=null&&isFinite(v))?+v:null;}),step);
 }
 function simCK(base,U){U=U||SIM_UI;return base+(U.ash===90?'90':'')+(U.per==='s'?'_s':'');}
-function simUseGrid(sc,sel){return SIM_UI.src==='grid'&&sel&&sel.isGridZone&&sc&&sc.grid;}
+function simUseGrid(sc,sel){return SIM_UI.src==='grid'&&sel&&sel.isGridZone&&!!simG(sc,sel);}
 function simComfortVal(sc,z,sel,met){
   const k=simCK(met);
-  if(simUseGrid(sc,sel)){const a=sc.grid.avg||{};return a[k]!=null?a[k]:null;}
+  if(simUseGrid(sc,sel)){const a=simG(sc,sel).avg||{};return a[k]!=null?a[k]:null;}
   return z?z[k]:null;
 }
 function simTKey(U){
@@ -7426,7 +7477,7 @@ function simTKey(U){
 }
 function simTempVal(sc,z,sel,key){
   const k=key||simTKey();
-  if(SIM_UI.tv==='op'&&simUseGrid(sc,sel)){const a=sc.grid.avg||{};return a[k]!=null?a[k]:null;}
+  if(SIM_UI.tv==='op'&&simUseGrid(sc,sel)){const a=simG(sc,sel).avg||{};return a[k]!=null?a[k]:null;}
   return z?z[k]:null;
 }
 /* hours below / inside / above [lo, hi) from a 0.5 K histogram */
@@ -7438,7 +7489,7 @@ function simHistRange(h,which,lo,hi){
 }
 function simRangeOf(sc,z,sel,tv,per){
   const which=(tv==='op'?'op':'air')+(per==='s'?'_s':'_y');
-  const h=(tv==='op'&&simUseGrid(sc,sel))?sc.grid.hist:(z&&z.hist);
+  const h=(tv==='op'&&simUseGrid(sc,sel))?simG(sc,sel).hist:(z&&z.hist);
   return simHistRange(h,which,SIM_UI.lo,SIM_UI.hi);
 }
 /* what the viewport shows: colour scale, value, grid values (nearest snapshot) */
@@ -7453,14 +7504,14 @@ function simVPState(slot,step){
     st.label=`${met.toUpperCase()}, ${st.per}, ASHRAE 55 ${U.ash} %`;
     st.val=simAt(slot,step,(s,z,se)=>simComfortVal(s,z,se,met));
     if(simUseGrid(sc,sel)){
-      const g=sc.grid,arr=g.fields&&g.fields[k]?g.fields[k]:(k===met?g.cells.map(q=>q[met]):null);
+      const g=simG(sc,sel),arr=g.fields&&g.fields[k]?g.fields[k]:(k===met?g.cells.map(q=>q[met]):null);
       if(arr){st.grid=g;st.arr=arr;}else st.gridMissing=true;
     }
   }else if(U.tab==='temp'){
     const k=simTKey();st.cmap='t_op';st.norm=v=>v==null?0.5:Math.max(0,Math.min(1,(v-10)/30));st.range=['10 °C','40 °C'];
     st.label=`${U.tv==='op'?'T_op':'T_air'} ${U.ts}, ${st.per}`;
     st.val=simAt(slot,step,(s,z,se)=>simTempVal(s,z,se));
-    if(U.tv==='op'&&simUseGrid(sc,sel)){const g=sc.grid;if(g.fields&&g.fields[k]){st.grid=g;st.arr=g.fields[k];}else st.gridMissing=true;}
+    if(U.tv==='op'&&simUseGrid(sc,sel)){const g=simG(sc,sel);if(g.fields&&g.fields[k]){st.grid=g;st.arr=g.fields[k];}else st.gridMissing=true;}
   }else{
     const k=U.per==='s'?'ach_night_mean_warm':'ach_mean_year';
     st.cmap='ach';st.norm=v=>v==null?0.5:Math.max(0,Math.min(1,v/8));st.range=['0 ACH','8 ACH +'];
@@ -7491,7 +7542,7 @@ function simOverlays(slot,R,sel,st){
       const all=(sc0&&sc0.all&&sc0.all.length)?sc0.all:sel.names.map(n=>({name:n,kind:'living'}));
       const items=all.slice().reverse().map(z=>{
         const li=z.kind==='living'||!z.kind?sel.names.indexOf(z.name):-1;
-        const g=sel.gridName&&z.name===sel.gridName?' | grid':'';
+        const g=sel.gridNames&&sel.gridNames.has(z.name)?' | grid':'';
         return li>=0?`<button class="${li===sel.i?'on':''}" onclick="setSimZone('${slot}',${li})">${z.name}${g}</button>`
                     :`<button disabled title="not simulated as a living zone">${z.name}</button>`;
       }).join('');
@@ -7548,7 +7599,7 @@ function simRender(slot){
       html+=simCompareLine(slot,step,R,sel,(s,z,se)=>simComfortVal(s,z,se,U.met),' % '+U.met.toUpperCase(),1);
     }
     const useG=simUseGrid(sc||anySc,sel);
-    html+=`<div class="sim2-note"><b>${useG?`grid average, ${(sc||anySc).grid.cells.length} sensors on ${sel.name}, 0.8 m above the floor`:`${sel.name||'zone'}, EnergyPlus zone operative temperature`}</b>, % of the ${per?`warm season (${tot!=null?Math.round(tot):'–'} h)`:'year (8760 h)'}.
+    html+=`<div class="sim2-note info-only"><b>${useG?`grid average, ${simG(sc||anySc,sel).cells.length} sensors on ${sel.name}, 0.8 m above the floor`:`${sel.name||'zone'}, EnergyPlus zone operative temperature`}</b>, % of the ${per?`warm season (${tot!=null?Math.round(tot):'–'} h)`:'year (8760 h)'}.
       TCP inside the ASHRAE 55-2020 adaptive band (${U.ash===90?'90 %: ±2.5 K':'80 %: ±3.5 K'}), HSP above, CSP below. Prevailing temperature = monthly mean outdoor temperature, clamped to 10-33.5 °C.${useG?' Grid: Radiance mean radiant temperature (sun included) with EnergyPlus air temperature; the recipe uses City terrain for wind.':''}</div>`;
     const t0=simAt(slot,step,(s,z)=>z&&z.t_op_mean);
     if((t0!=null&&t0>29)||(va!=null&&va>0))html+=`<div class="sim-ashrae-warn" style="margin-top:10px"><b>Watch out with the TCP values here.</b> ASHRAE 55 defines the adaptive model only for prevailing outdoor temperatures of 10-33.5 °C. Hours outside are clamped, so in very hot climates the band stays lower than the outdoor conditions would suggest and HSP is still somewhat underestimated. Look at the Temperature tab for a second view.</div>`;
@@ -7575,7 +7626,7 @@ function simRender(slot){
     if(opMode&&(h28!=null||kh!=null))html+=`<div class="sim2-note" style="text-align:center">zone: ${h28!=null?Math.round(h28):'–'} h above 28 °C | ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;
     if(opMode)html+=simCompareLine(slot,step,R,sel,(s,z,se)=>simTempVal(s,z,se,mk),' °C mean',1);
     const useG=opMode&&simUseGrid(sc||anySc,sel);
-    html+=`<div class="sim2-note"><b>${useG?'grid-mean T_op (Radiance + EnergyPlus)':(opMode?'zone operative temperature (EnergyPlus)':'zone air temperature (EnergyPlus)')}</b>, hours of the ${per?'warm season':'year'} below, inside and above the range you set (0.5 K steps). T_op = mean of air and mean radiant temperature, T_air = air only.${!opMode?' The grid has no air temperature of its own (same as the zone).':''}</div>`;
+    html+=`<div class="sim2-note info-only"><b>${useG?'grid-mean T_op (Radiance + EnergyPlus)':(opMode?'zone operative temperature (EnergyPlus)':'zone air temperature (EnergyPlus)')}</b>, hours of the ${per?'warm season':'year'} below, inside and above the range you set (0.5 K steps). T_op = mean of air and mean radiant temperature, T_air = air only.${!opMode?' The grid has no air temperature of its own (same as the zone).':''}</div>`;
   }else{
     const months=per?((meta.warm_months&&meta.warm_months.length)?meta.warm_months.map(m=>m-1):[]):[...Array(12).keys()];
     const g=months.map(m=>simAt(slot,step,(s,z)=>z&&z.vent_gain_m?z.vent_gain_m[m]:null));
@@ -7606,7 +7657,7 @@ function simRender(slot){
     html+=`<div class="sim2-big"><div class="${per?'':'off'}"><div class="v">${per?(_f(nhr,2)??'–'):'–'}<small>kWh/m²</small></div><div class="k">NHR, night heat removed</div><div class="s">${per?'warm-season nights 20-07 h':'warm-season value only'}</div></div>
       <div><div class="v">${_f(ach,2)??'–'}<small>1/h</small></div><div class="k">ACH, air changes per hour</div><div class="s">${per?`mean of warm-season nights${achW!=null?' | day + night '+_f(achW,2):''}`:'mean of the whole year'}</div></div></div>`;
     const w=(sc&&sc.meta&&sc.meta.wind_night_warm)||null;
-    html+=`<div class="sim2-note"><b>NHR</b>: ventilation heat loss minus gain during warm-season nights (20-07 h), per m² floor: how much heat the night air takes out. <b>ACH</b>: ventilation volume flow / zone volume (windows + infiltration as modelled). Loss and gain: EnergyPlus zone ventilation sensible heat, all hours.
+    html+=`<div class="sim2-note info-only"><b>NHR</b>: ventilation heat loss minus gain during warm-season nights (20-07 h), per m² floor: how much heat the night air takes out. <b>ACH</b>: ventilation volume flow / zone volume (windows + infiltration as modelled). Loss and gain: EnergyPlus zone ventilation sensible heat, all hours.
       <br><b>Viewport arrows are schematic</b>: EnergyPlus gives ventilation per zone, not per window. Arrows go in on the windward and out on the leeward operable windows, sized by opening area, for the prevailing wind of the warm-season nights${w&&w.sector?` (${w.sector}, ${w.speed} m/s, ${w.share_pct} % of the night hours, calm ${w.calm_pct} %, ${SIM_SCN_LAB[near]} file)`:' (not in this data yet: rerun 5a)'}. Zone colour = ACH.</div>`;
   }
   el.innerHTML=html;
@@ -7614,7 +7665,7 @@ function simRender(slot){
 }
 function simTableHTML(slot,R,sel,near){
   const U=SIM_UI,cols=[];
-  SCN_KEYS.forEach(s=>{const sc=R[s];if(!sc)return;(sc.zones||[]).forEach(z=>cols.push({s,z,sc}));if(sc.grid&&sc.grid.avg)cols.push({s,sc,grid:sc.grid});});
+  SCN_KEYS.forEach(s=>{const sc=R[s];if(!sc)return;(sc.zones||[]).forEach(z=>cols.push({s,z,sc}));(sc.grids?Object.values(sc.grids):(sc.grid?[sc.grid]:[])).forEach(g=>{if(g.avg)cols.push({s,sc,grid:g,multi:!!sc.grids});});});
   if(!cols.length)return '';
   const grp={};cols.forEach(c=>grp[c.s]=(grp[c.s]||0)+1);
   const zv=(k)=>(c)=>c.grid?null:(c.z?c.z[k]:null);
@@ -7645,7 +7696,7 @@ function simTableHTML(slot,R,sel,near){
   const order=[U.tab,...['comfort','temp','vent'].filter(k=>k!==U.tab),'ctx'];
   let h=`<div class="sim2-k" style="margin-bottom:6px">all values, all zones and climates (present / 2050 / 2080, SSP5-8.5). Grid columns: Radiance grid average on ${sel.gridName||'the grid zone'}.</div><table class="sim2-table"><thead><tr><th></th><th></th>`;
   SCN_KEYS.forEach(s=>{if(grp[s])h+=`<th colspan="${grp[s]}" class="${s===near?'cur':''}" style="text-align:center">${SIM_SCN_LAB[s]}</th>`;});
-  h+=`</tr><tr><th>value</th><th>unit</th>${cols.map(c=>`<th class="${c.grid?'gcol':''}">${c.grid?'grid avg':c.z.name}</th>`).join('')}</tr></thead><tbody>`;
+  h+=`</tr><tr><th>value</th><th>unit</th>${cols.map(c=>`<th class="${c.grid?'gcol':''}">${c.grid?'grid avg'+(c.multi?' '+(c.grid.zone||''):''):c.z.name}</th>`).join('')}</tr></thead><tbody>`;
   order.forEach(k=>{
     const [title,rows]=G[k];h+=`<tr class="grp"><td colspan="${cols.length+2}">${title}</td></tr>`;
     rows.forEach(([lab,u,fn,d])=>{
@@ -7715,11 +7766,12 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     const rm=()=>new THREE.LineBasicMaterial({color:dark?0x888888:0x555555,opacity:0.6,transparent:true});
     const mkL=pts=>new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wm());
     const group=new THREE.Group();scene.add(group);
+    const _R3=(_vizBld&&_vizBld.rooms3d)||null;   /* v494 detailSIM: real room geometry instead of the extruded outline */
     /* floor + eave outlines + vertical edges */
     const fPts=poly.map(([x,y])=>new THREE.Vector3(x,bZ,-y));fPts.push(fPts[0]);
     const ePts=poly.map(([x,y])=>new THREE.Vector3(x,eH,-y));ePts.push(ePts[0]);
-    group.add(mkL(fPts));group.add(mkL(ePts));
-    poly.forEach(([x,y])=>group.add(mkL([new THREE.Vector3(x,bZ,-y),new THREE.Vector3(x,eH,-y)])));
+    if(!_R3){group.add(mkL(fPts));group.add(mkL(ePts));
+    poly.forEach(([x,y])=>group.add(mkL([new THREE.Vector3(x,bZ,-y),new THREE.Vector3(x,eH,-y)])));}
     /* courtyards: the walls facing the courtyard are exterior walls, drawn like the outer ones */
     const _holes=(_vizBld&&_vizBld.building&&_vizBld.building.holes_2d)||[];
     _holes.forEach(hr=>{
@@ -7765,7 +7817,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     }
     /* v455: walls tinted by their material (muted, same palette as the shoebox) + wall parts above the eave
        (gable triangles, the high wall of a shed) from the viz JSON */
-    {
+    if(!_R3){
       const _wcol=new THREE.Color(_simMatCol(_vizBld&&_vizBld.building&&_vizBld.building.construction,false));
       const _wmat=new THREE.MeshBasicMaterial({color:_wcol,transparent:true,opacity:dark?0.10:0.16,side:THREE.DoubleSide,depthWrite:false});
       const pos=[];
@@ -7778,9 +7830,32 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
       group.add(new THREE.Mesh(wg,_wmat));
     }
+    /* v494 detailSIM rooms: faces tinted by their construction, interior faces as lines, air boundaries dashed red */
+    if(_R3){
+      const _tri3=P=>{let nx=0,ny=0,nz=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);}
+        const n=new THREE.Vector3(nx,ny,nz).normalize(),u=(Math.abs(n.z)<0.9?new THREE.Vector3(0,0,1):new THREE.Vector3(1,0,0)).cross(n).normalize(),v=n.clone().cross(u);
+        const o=new THREE.Vector3(...P[0]),p2=P.map(q=>{const d=new THREE.Vector3(...q).sub(o);return new THREE.Vector2(d.dot(u),d.dot(v));});
+        const pos=[];THREE.ShapeUtils.triangulateShape(p2,[]).forEach(t=>t.forEach(i=>pos.push(P[i][0],P[i][2],-P[i][1])));return pos;};
+      const lmI=()=>new THREE.LineBasicMaterial({color:dark?0x888888:0x999999,transparent:true,opacity:0.45});
+      _R3.forEach(rm3=>(rm3.faces||[]).forEach(f=>{
+        const P=f.p;if(!P||P.length<3)return;
+        const q=P.map(v=>new THREE.Vector3(v[0],v[2],-v[1]));q.push(q[0]);
+        if(f.t==='AirBoundary'){const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(q),new THREE.LineDashedMaterial({color:0xD0302F,dashSize:0.18,gapSize:0.12}));ln.computeLineDistances();group.add(ln);return;}
+        const inner=f.bc==='Surface';
+        group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(q),inner?lmI():wm()));
+        if(inner)return;
+        const isRoof=f.t==='RoofCeiling',isFloor=f.t==='Floor';
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(_tri3(P),3));
+        group.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(_simMatCol(f.c||'',isRoof)),transparent:true,opacity:isFloor?0.06:(dark?0.10:0.16),side:THREE.DoubleSide,depthWrite:false})));
+      }));
+      ((_vizBld&&_vizBld.context3d)||[]).forEach(P=>{if(!P||P.length<3)return;
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(_tri3(P),3));
+        group.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:dark?0x888888:0x999999,transparent:true,opacity:0.10,side:THREE.DoubleSide,depthWrite:false})));
+        const q=P.map(v=>new THREE.Vector3(v[0],v[2],-v[1]));q.push(q[0]);group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(q),lmI()));});
+    }
     /* inner wall face, polygon offset inward by wall_thick_m */
     const _innerPoly=_vizBld&&_vizBld.building&&_vizBld.building.inner_polygon_2d;
-    if(_innerPoly&&_innerPoly.length>2){
+    if(!_R3&&_innerPoly&&_innerPoly.length>2){
       const _wt=(_vizBld.building.wall_thick_m||0);
       const _iMat=new THREE.LineBasicMaterial({color:dark?0xDDCC99:0x222222,transparent:true,opacity:0.9});
       /* inner wall outline at floor level */
@@ -7808,7 +7883,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     const _aps=_vizBld?(_vizBld.apertures||[]):[];
     /* Lime green matches DXF plan colour, stepped down slightly for light-mode readability */
     const WIN_COLOR=0x00CC22;
-    const OPEN_COL3={opening_w:0x00CC22,opening_fixed:0x3C78D8,opening_open:0xF0A030};
+    const OPEN_COL3={opening_w:0x00CC22,opening_fixed:0x3C78D8,opening_open:0xF0A030,door:0x8a5a33};
     const _typesSeen=new Set();
     const _apReg=[];
     _aps.forEach(ap=>{
@@ -7826,7 +7901,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
         p0.x,p0.y,p0.z, p2.x,p2.y,p2.z, p3.x,p3.y,p3.z,
       ]);
       fGeo.setAttribute('position',new THREE.BufferAttribute(verts,3));
-      const fMat=new THREE.MeshBasicMaterial({color:_wc,transparent:true,opacity:ap.type==='opening_open'?0.35:0.22,side:THREE.DoubleSide});
+      const fMat=new THREE.MeshBasicMaterial({color:_wc,transparent:true,opacity:ap.type==='opening_open'?0.35:(ap.type==='door'?0.5:0.22),side:THREE.DoubleSide});
       const _fm=new THREE.Mesh(fGeo,fMat);group.add(_fm);_apReg.push({fm:_fm,ol:_ol,ap,op0:fMat.opacity});
     });
     /* shutters: wood surfaces floating in front of the windows */
@@ -7960,7 +8035,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     /* legend of what is drawn (only the items this case has) */
     (function(){
       const items=[];
-      const nm={opening_w:['#00CC22','opening_w'],opening_fixed:['#3C78D8','opening_fixed'],opening_open:['#F0A030','opening_open']};
+      const nm={opening_w:['#00CC22','opening_w'],opening_fixed:['#3C78D8','opening_fixed'],opening_open:['#F0A030','opening_open'],door:['#8a5a33','door']};
       Object.keys(nm).forEach(k=>{if(_typesSeen.has(k))items.push(nm[k]);});
       if(_shs.length)items.push(['#8a6a44','shutters']);
       if(_rop)items.push(['#F0A030','roof opening']);
@@ -8018,7 +8093,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
         const tl=isSel&&st&&st.tab==='temp'&&st.val!=null;
         const txt=tl?((SIM_UI.tv==='op'?'T_op ':'T_air ')+st.val.toFixed(1)+' °C'):z.name;
         const lab=tl?_valLabel(txt):_zoneLabel(txt,isSel?'#C0582F':(z.kind==='living'?(dark?'#ddd':'#333'):'#999'),isSel);
-        const k=tl?1.9:1;lab.position.set(pcx,(z.z0+z.z1)/2,-pcy);lab.scale.set(_sp*0.28*k,_sp*0.28*48/256*k,1);labelGroup.add(lab);
+        const k=tl?1.9:1;lab.position.set(z.cx!=null?z.cx:pcx,(z.z0+z.z1)/2,-(z.cy!=null?z.cy:pcy));lab.scale.set(_sp*0.28*k,_sp*0.28*48/256*k,1);labelGroup.add(lab);
       });
       if(!st)return;
       const _zi=_vZones.find(z=>z.name===sel.name);
@@ -8041,8 +8116,14 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       }else{
         const[r,g,b]=simCmap(st.norm(st.val),st.cmap);
         const fmat=new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),transparent:true,opacity:st.val==null?0.12:0.55,side:THREE.DoubleSide});
-        const pcs=_slabPieces(fz+0.05,_slabRing);   /* zone floor inside the roof: same cut as the slabs */
-        if(pcs&&pcs.length){
+        const _zf=_zi&&_zi.floor&&_zi.floor.length?_zi.floor:null;   /* v494 detailSIM: the room's own floor */
+        const pcs=_zf?null:_slabPieces(fz+0.05,_slabRing);   /* zone floor inside the roof: same cut as the slabs */
+        if(_zf){
+          floorMesh=new THREE.Group();
+          _zf.forEach(r=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(r.map(([x,y])=>new THREE.Vector2(x,y)))),fmat.clone());
+            m.rotation.x=-Math.PI/2;m.position.y=fz;floorMesh.add(m);});
+          group.add(floorMesh);
+        }else if(pcs&&pcs.length){
           floorMesh=new THREE.Group();
           pcs.forEach(({ring:pc})=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pc.map(([x,y])=>new THREE.Vector2(x,y)))),fmat.clone());
             m.rotation.x=-Math.PI/2;m.position.y=fz;floorMesh.add(m);});
@@ -9162,7 +9243,12 @@ function caseDetailHTML(c,slot){
 
     <!-- TAB 4: SIMULATION (v449: viewport with floating controls, 3 tabs, full table) -->
     <div class="cs-panel ${currentCsTab[slot]==='simulation'?'active':''}" data-cspanel="simulation" data-slot="${slot}">
-      <div class="sim-fs-wrap sim2" id="simFsWrap-${slot}">
+      ${simPanelHTML(c,slot)}
+    </div>`;
+}
+/* v494: the simulation panel on its own (case window and detailSIM page) */
+function simPanelHTML(c,slot){
+  return `<div class="sim-fs-wrap sim2" id="simFsWrap-${slot}">
         <div class="sim2-vp" id="simVp-${slot}">
           <div class="viewer3d-canvas-box sim2-canvas" id="viewer3d-${slot}"></div>
           <div class="sim2-ov sim2-tl">
@@ -9194,8 +9280,7 @@ function caseDetailHTML(c,slot){
           <button class="rec-toggle-btn" id="recToggleBtn-${slot}" style="margin-top:14px;">&gt;adaptive<em>RECOMMENDATIONS</em></button>
           <div class="rec-wrap" id="recWrap-${slot}" style="margin-top:10px;display:none;"></div>
         </div>
-      </div><!-- /sim-fs-wrap -->
-    </div>`;
+      </div><!-- /sim-fs-wrap -->`;
 }
 function wireCaseDetail(c,slot){
   createViewer(document.getElementById('viewer3d-'+slot),c,slot);
@@ -14353,7 +14438,7 @@ function initFsTip(){
 /* all strategies, with names, as an info sheet */
 function fsAllStrategies(){
   const cats=[];STRAT_LIST.forEach(s=>{let g=cats.find(c=>c.cat===s.cat);if(!g){g={cat:s.cat,items:[]};cats.push(g);}g.items.push(s.key);});
-  const h='<h2 class="fs-h">All strategies</h2><p class="fs-note">The '+STRAT_LIST.length+' passive cooling and heating strategies used to describe the case studies, grouped by category. In the rest of findSTRATEGIES only the icons are shown, hover an icon to see its name.</p>'+
+  const h='<h2 class="fs-h">All strategies</h2><p class="fs-note info-only">The '+STRAT_LIST.length+' passive cooling and heating strategies used to describe the case studies, grouped by category. In the rest of findSTRATEGIES only the icons are shown, hover an icon to see its name.</p>'+
     cats.map(g=>'<div class="fs-all-cat"><div class="fs-all-h"><i style="background:'+(STRAT_CAT_COL[g.cat]||'#C7C7C7')+'"></i>'+aqEsc(g.cat.charAt(0).toUpperCase()+g.cat.slice(1))+'<span>'+g.items.length+'</span></div><div class="fs-all-grid">'+
       g.items.map(k=>'<div class="fs-all-i" role="button" tabindex="0" data-sk="'+aqEsc(k)+'" onclick="fsStratDetail(this.dataset.sk)">'+stratIconHTML(k,96)+'<div>'+aqEsc(stratLabel(k))+'</div></div>').join('')+'</div></div>').join('');
   document.getElementById('fsModalBody').innerHTML=h;
@@ -15192,12 +15277,12 @@ function fsHandoutStage(){
   const host=document.getElementById('fsStage3');if(!host)return;
   const n=(FS.sbSaved||[]).length;
   host.innerHTML='<div class="ho-wrap"><h2 class="fs-h">Download your handout</h2>'+
-    '<p class="fs-note">A PDF summary of this findSTRATEGIES run: the pin climate, the first case studies, the typical strategies and the best practice cases'+(n?', plus a page with your '+n+' saved shoebox'+(n>1?'es':'')+' (max 6).':'. Save shoeboxes in step 2 to add a page with them (max 6).')+'</p>'+
+    '<p class="fs-note info-only">A PDF summary of this findSTRATEGIES run: the pin climate, the first case studies, the typical strategies and the best practice cases'+(n?', plus a page with your '+n+' saved shoebox'+(n>1?'es':'')+' (max 6).':'. Save shoeboxes in step 2 to add a page with them (max 6).')+'</p>'+
     '<div class="ho-lbl">climate scenarios</div><div class="ho-scn">'+['Δ00','Δ50','Δ80'].map((l,i)=>'<label><input type="checkbox" data-i="'+i+'"'+(HO.scn[i]?' checked':'')+'> '+l+' years</label>').join('')+
     '<label><input type="checkbox" id="hoAll"'+(HO.scn.every(Boolean)?' checked':'')+'> all</label></div>'+
     (n?'<div class="ho-lbl">start your design with these shoeboxes (max 6)</div><div class="ho-sb">'+(FS.sbSaved||[]).map(b=>'<label><input type="checkbox" data-sb="'+aqEsc(b.name)+'"'+(skSelected().some(x=>x.name===b.name)?' checked':'')+'><i style="background:'+aqEsc(b.color||'#555')+'"></i>'+aqEsc(b.name)+'<span>'+aqEsc(b.station||'')+'</span></label>').join('')+'</div>'+
       '<div class="ho-lbl">scale of the sketch sheets (plan + section, A4)</div><div class="ho-scn ho-scale">'+[200,100,50].map(v=>'<label><input type="radio" name="hoScale" value="'+v+'"'+(SK.scale===v?' checked':'')+'> 1:'+v+'</label>').join('')+'</div><div class="ho-fit" id="hoFit"></div>':'')+
-    '<p class="fs-note">Page order: page 1 of each chosen scenario, then page 2 of each, then the sketch sheets.</p>'+
+    '<p class="fs-note info-only">Page order: page 1 of each chosen scenario, then page 2 of each, then the sketch sheets.</p>'+
     '<button type="button" class="avgt-launch-btn ho-btn" id="hoGo">download PDF handout</button><div class="ho-status" id="hoStatus"></div>'+
     (n?'<div class="ho-lbl">shoebox DXF: clean CAD lines of the chosen shoeboxes, real size, 1 unit = 1 m</div><div class="ho-scn ho-dx">'+
       [['plan','floor plans'],['sec','sections'],['elev','elevations']].map(([k,l])=>'<label><input type="checkbox" data-dx="'+k+'"'+(DX[k]?' checked':'')+'> '+l+'</label>').join('')+'</div>'+
@@ -15232,6 +15317,8 @@ function fsSendStrats(){
 window.addEventListener('message',e=>{
   const d=e.data;if(!d)return;
   if(d.type==='vf-open-game'){if(typeof openEggGame==='function')openEggGame();return;}
+  if(d.type==='vf-mode-req'){vfSendMode();return;}
+  if(d.type==='vf-mode-set'){vfSetInfo(!!d.info);return;}
   if(d.type==='vf-shoebox-step'){const ns=d.step<=1?0:d.step<=5?1:2;if(ns!==scn){_sbStepFromFrame=true;scn=ns;renderSlider();if(window._vfOnScenarioChange)window._vfOnScenarioChange();_sbStepFromFrame=false;}return;}
   if(d.type!=='vf-shoebox-saved')return;
   FS.sbSaved=Array.isArray(d.items)?d.items.slice(0,8):[];
@@ -15577,15 +15664,15 @@ function fsRender(){
   let info='';
   if(R.meta.analog){
     const ch=R.meta.zone0&&R.meta.zone&&R.meta.zone0!==R.meta.zone;
-    info='<div class="fs-info'+(R.meta.warn||!R.meta.zone?' warn':'')+'">'+aqEsc(FS_SCN[R.meta.scn])+': the pin climate becomes <b>'+(R.meta.zone?aqEsc(R.meta.zone):'unknown')+'</b>'+
+    info='<div class="fs-info info-only'+(R.meta.warn||!R.meta.zone?' warn':'')+'">'+aqEsc(FS_SCN[R.meta.scn])+': the pin climate becomes <b>'+(R.meta.zone?aqEsc(R.meta.zone):'unknown')+'</b>'+
       (R.meta.zone0?' (present: '+aqEsc(R.meta.zone0)+(ch?'':', no change')+')':'')+'. '+
       'Shown are the case studies whose <b>present-day</b> climate is '+(R.meta.zone?aqEsc(R.meta.zone):'that zone')+': they show how people already build for this climate today (climate analogue). '+aqEsc(R.meta.basis)+'</div>';
   }else if(R.mode==='climate'){
-    info='<div class="fs-info'+(R.meta.warn?' warn':'')+'">Pin climate: <b>'+(R.meta.zone?aqEsc(R.meta.zone):'unknown')+'</b>, '+aqEsc(FS_SCN[R.meta.scn])+' scenario. '+aqEsc(R.meta.basis)+'<br>For now all case studies in the same Köppen zone are used.</div>';
+    info='<div class="fs-info info-only'+(R.meta.warn?' warn':'')+'">Pin climate: <b>'+(R.meta.zone?aqEsc(R.meta.zone):'unknown')+'</b>, '+aqEsc(FS_SCN[R.meta.scn])+' scenario. '+aqEsc(R.meta.basis)+'<br>For now all case studies in the same Köppen zone are used.</div>';
   }
   const typ=R.typ,top=typ.ranked.slice(0,3),rest=typ.ranked.slice(3,8),more=typ.ranked.slice(8);
   let typHTML='<div class="fs-sec"><h2 class="fs-h">Typical strategies in '+here+'</h2>'+
-    '<p class="fs-note">Ranked by typicality: the share of the case studies with strategy data that list the strategy (primary counts 1, secondary 0.5). It shows what is common in the profile, not a measured frequency at the exact pin.'+
+    '<p class="fs-note info-only">Ranked by typicality: the share of the case studies with strategy data that list the strategy (primary counts 1, secondary 0.5). It shows what is common in the profile, not a measured frequency at the exact pin.'+
     (typ.n?' Based on '+typ.n+' of '+R.pool.length+' case stud'+(R.pool.length===1?'y':'ies')+' with strategy data.':'')+'</p>';
   if(!typ.n){
     typHTML+='<div class="fs-info warn">'+(R.pool.length?'None of the '+R.pool.length+' case studies found has strategies filled in yet (columns Strategy_primary and Strategy_secondary), so there is nothing to rank.':'No case studies found.')+'</div>';
@@ -15608,7 +15695,10 @@ function fsRender(){
       (!m.size?'<div class="fs-none">no strategies filled in yet</div>':'')+'</div></div>';
   }).join('');
   csHTML+='</div>';
-  document.getElementById('fsLeft').innerHTML=info+typHTML+csHTML;
+  /* v492: the Köppen zone big on top (the long explanation is in info_mode) */
+  const kz=R.meta.zone||null,kz0=R.meta.zone0||null,kc=kz&&typeof KOPPEN_COLOR!=='undefined'?KOPPEN_COLOR[kz]:null;
+  const kzHTML=kz?'<div class="fs-kz"><b style="'+(kc?'border-color:'+kc+';box-shadow:inset 0 -6px 0 '+kc:'')+'">'+aqEsc(kz)+'</b><span>Köppen zone'+(R.meta.scn?', '+aqEsc(FS_SCN[R.meta.scn]):'')+(kz0&&kz0!==kz?' (present: '+aqEsc(kz0)+')':'')+'</span></div>':'';
+  document.getElementById('fsLeft').innerHTML=kzHTML+info+typHTML+csHTML;
   document.querySelectorAll('#fsLeft .fs-cs-row').forEach(row=>{
     const c=byId(row.dataset.id);if(!c)return;
     row.addEventListener('click',()=>fsOpenCS(c.id));
@@ -15617,7 +15707,7 @@ function fsRender(){
   /* right: best practice cases */
   const noFit=!typ.n;
   document.getElementById('fsRightScroll').innerHTML=
-    '<h2 class="fs-h">Best practice cases</h2><p class="fs-note">'+(noFit?'The fit cannot be computed yet because the typical strategies above are empty. ':'Ranked by fit = √(strategy fit × climate similarity). Strategy fit: how well their strategies match the typical strategies of '+here+'. Climate similarity: Köppen zone of the pin in this scenario vs the case\'s present-day zone (same zone 100 %, same group and 2nd letter 60 %, same group 30 %, otherwise 5 %). ')+
+    '<h2 class="fs-h">Best practice cases</h2><p class="fs-note info-only">'+(noFit?'The fit cannot be computed yet because the typical strategies above are empty. ':'Ranked by fit = √(strategy fit × climate similarity). Strategy fit: how well their strategies match the typical strategies of '+here+'. Climate similarity: Köppen zone of the pin in this scenario vs the case\'s present-day zone (same zone 100 %, same group and 2nd letter 60 %, same group 30 %, otherwise 5 %). ')+
     'Click a case to open it. Drag the ones you like into the box below.</p><div class="fs-bpc-grid" id="fsBpcGrid"></div>';
   const grid=document.getElementById('fsBpcGrid');
   R.bpcs.forEach(o=>{
@@ -15768,9 +15858,17 @@ initFindStrategies();
       L.marker([c.lat,c.lon],{interactive:false,keyboard:false,zIndexOffset:400,
         icon:L.divIcon({className:'vf-ms-icon',html:'<div>'+stratIconHTML(k,MS_PX,null,lc)+'</div>',iconSize:[MS_PX,MS_PX],iconAnchor:[MS_PX/2,MS_PX/2]})}).addTo(msLayer);
     });
+    /* v493: best practice cases too (inside the bigger diamond, nudged up to its visual centre) */
+    if(typeof bpcShown!=='undefined'&&bpcShown)(typeof BPCS!=='undefined'?BPCS:[]).forEach(c=>{
+      if(!c.hasCoord||!(c.stratP||[]).length)return;
+      const k=stratNorm(c.stratP[0]);if(!k)return;
+      const kc=bpcFill(c),lc=lumaOf(kc)>0.55?'#111111':'#FFFFFF',px=26;
+      L.marker([c.lat,c.lon],{interactive:false,keyboard:false,zIndexOffset:700,
+        icon:L.divIcon({className:'vf-ms-icon',html:'<div>'+stratIconHTML(k,px,null,lc)+'</div>',iconSize:[px,px],iconAnchor:[px/2,px/2+2]})}).addTo(msLayer);
+    });
     msLayer.addTo(map);
   };
-  function setMain(on){msOn=!!on;window.vfMsOn=msOn;window.vfRefreshMain();if(typeof refreshMap==='function')refreshMap();sync();}
+  function setMain(on){msOn=!!on;window.vfMsOn=msOn;if(typeof rebuildBpcMarkers==='function')rebuildBpcMarkers();window.vfRefreshMain();if(typeof refreshMap==='function')refreshMap();sync();}
 
   /* ---- build the toolbars ---- */
   const ico={
@@ -15828,12 +15926,16 @@ initFindStrategies();
     const lg=$('mapLegend');if(!lg||!li)return;
     const r=lg.getBoundingClientRect();
     if(!r.width||getComputedStyle(lg).display==='none'){li.style.visibility='hidden';return;}
-    li.style.visibility=(envLayer==='water')?'hidden':'visible';
     li.style.left=(r.right-22)+'px';li.style.top=(r.top+3)+'px';
+    /* v492: hidden when a window (case study, filter) lies over the legend */
+    const hit=(document.elementsFromPoint(r.right-14,r.top+10)||[]).find(e=>!li.contains(e));
+    li.style.visibility=(envLayer==='water'||!hit||!lg.contains(hit))?'hidden':'visible';
     /* legend is shifted by the filter drawer logic through a transform; getBoundingClientRect includes it */
   }
   if($('mapLegend')&&window.MutationObserver)new MutationObserver(placeInfo).observe($('mapLegend'),{childList:true,subtree:true,attributes:true});
   window.addEventListener('resize',placeInfo);
+  if(window.MutationObserver)new MutationObserver(()=>setTimeout(placeInfo,420)).observe(document.body,{attributes:true,attributeFilter:['class']});
+  setInterval(placeInfo,1500);   /* cheap; catches the end of the boot loader and any window opening over the legend */
 
   /* ---- slider: header (other tabs, mobile) <-> climate time maschine box ---- */
   function relocate(){
@@ -15871,6 +15973,9 @@ initFindStrategies();
   $('vfWater').addEventListener('click',async()=>{await setEnvLayer(envLayer==='water'?'climate':'water');sync();placeInfo();});
   $('vfZoom').addEventListener('click',()=>{if(map)map.flyTo([40,20],2,{duration:0.8});});
   $('vfTheme').addEventListener('click',()=>$('themeToggle')&&$('themeToggle').click());
+  vfTripleWire($('vfTheme'),()=>$('themeToggle')&&$('themeToggle').click());
+  vfTripleWire($('themeToggle'),()=>$('themeToggle').click());
+  if(vfInfoOn())vfSetInfo(true);
   $('vfFetch').addEventListener('click',()=>$('fetchMap')&&$('fetchMap').click());
   $('vfClose').addEventListener('click',()=>$('mapCloseBtn')&&$('mapCloseBtn').click());
   /* climate runner easter egg: double click the version */
@@ -15995,6 +16100,34 @@ initFindStrategies();
     const watch=()=>{document.querySelectorAll('.explorer-grid > .card-window, #fsWin').forEach(el=>{if(!el._vfSboxRO){el._vfSboxRO=1;ro.observe(el);}});};
     watch();setTimeout(watch,1500);setTimeout(watch,4000);}
   document.addEventListener('transitionend',e=>{if(e.target&&e.target.matches&&e.target.matches('.card-window, #fsWin'))place();},true);
+})();
+
+/* ── v494 detailSIM: this page shows one detail simulation (myprojectEVALUATION / detail_sim.py) ─────────
+   The result folder's viewer.html opens index.html?detail=1 in a frame and sends {type:'vf-detail', viz, name,
+   id, station, files}. Same simulation viewer, colours, graphs and buttons as the case window. */
+function vfOpenDetail(d){
+  if(!d||!d.viz)return;
+  const c={id:d.id||'DETAIL',name:d.name||'detailSIMULATION',koppen:[],orientation:0,area:null};
+  SIM_VIZ_CACHE[c.id]=d.viz;delete SIM_CACHE[c.id];
+  let w=document.getElementById('vfDetail');
+  if(!w){w=document.createElement('div');w.id='vfDetail';document.body.appendChild(w);}
+  const esc=t=>String(t==null?'':t).replace(/</g,'&lt;');
+  w.innerHTML=`<div class="vf-detail-head"><b>detailSIMULATION</b><span>${esc(d.name)}</span><span>${esc(d.station)}</span><span>${esc(d.version)}</span></div>
+    <div class="cs-panel active" data-cspanel="simulation" data-slot="A">${simPanelHTML(c,'A')}</div>
+    ${d.files?`<div class="vf-detail-files">result folder: ${d.files.map(esc).join(' | ')}</div>`:''}`;
+  disposeViewer('A');SIM_ZONE.A=null;
+  /* start on the top occupied zone (not a roof space / buffer) */
+  try{const R=simRaw(c),sel=R&&simSel('A',R),p=d.viz.present||d.viz.ssp585_2050||d.viz.ssp585_2080,top=p&&p.meta&&p.meta.top_living;
+    if(sel&&top&&sel.names.indexOf(top)>=0)SIM_ZONE.A=sel.names.indexOf(top);}catch(_){}
+  createViewer(document.getElementById('viewer3d-A'),c,'A');
+}
+(function(){
+  if(!/[?&]detail=1\b/.test(location.search))return;
+  document.documentElement.classList.add('vf-detail');
+  window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='vf-detail')vfOpenDetail(d);});
+  const ready=()=>{const t=window.parent!==window?window.parent:window.opener;if(t)try{t.postMessage({type:'vf-detail-ready'},'*');}catch(_){}};
+  ready();window.addEventListener('load',ready);setTimeout(ready,1500);
+  if(window.VF_DETAIL_DATA)setTimeout(()=>vfOpenDetail(window.VF_DETAIL_DATA),0);
 })();
 </script>
 </body>
