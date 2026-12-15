@@ -2690,7 +2690,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v498 alpha</span>
+    <span class="vf-version">v499 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2705,7 +2705,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v498 alpha</span>
+    <span class="vf-version">v499 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -6354,7 +6354,7 @@ function ghiChart(c,s,epwData){
 function psychroChart(c,s,epwData){
   /* Returns a canvas placeholder, actual drawing done by drawPsychroCanvas after DOM insertion */
   const id=`psychro-canvas-${s}`;
-  return `<div class="chartwrap" style="padding:0;position:relative;">
+  return `<div class="chartwrap" style="padding:0;position:relative;background:transparent;border:0;box-shadow:none;">
     <canvas id="${id}" style="width:100%;display:block;" height="260"></canvas>
     <div style="position:absolute;bottom:6px;right:8px;font-family:var(--mono);font-size:8px;color:var(--ink-faint);">
       DIN 1946-2 comfort zone  outdoor conditions  each dot = 1 hour
@@ -6408,9 +6408,8 @@ function drawPsychroCanvas(canvasId,epwData){
   const tx=T=>PAD.l+(T-T_MIN)/(T_MAX-T_MIN)*CW;
   const wy=w=>PAD.t+CH-(w/W_MAX)*CH;
 
-  /* background */
-  ctx.fillStyle=dark?'#18181a':'#faf9f7';
-  ctx.fillRect(0,0,W,cv.height);
+  /* background: transparent (v499, no grey box) */
+  ctx.clearRect(0,0,W,cv.height);
 
   /* RH curves 20/40/60/80/100% */
   const rhCurves=[20,40,60,80,100];
@@ -6731,7 +6730,7 @@ function overviewTabHTML(c,epwData){
 }
 function psychroTabHTML(c,epwData,slot){
   const sid=slot||'A';
-  return `<div class="chartwrap" style="padding:0;position:relative;">
+  return `<div class="chartwrap" style="padding:0;position:relative;background:transparent;border:0;box-shadow:none;">
     <canvas id="psychro-canvas-${sid}" style="width:100%;display:block;" height="260"></canvas>
     <div style="position:absolute;bottom:6px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-end;">
       <div style="font-family:var(--mono);font-size:8px;color:var(--ink-faint);">DIN 1946-2  outdoor conditions  1 dot = 1 h</div>
