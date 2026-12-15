@@ -2690,7 +2690,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v497 alpha</span>
+    <span class="vf-version">v498 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2705,7 +2705,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v497 alpha</span>
+    <span class="vf-version">v498 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -8447,7 +8447,9 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       inp.addEventListener('change',e=>{
         const s=+e.target.value,ns=s<=1?0:s<=5?1:2;
         _simDrivingSlot=slot;
-        if(ns!==scn){scn=ns;renderSlider();if(window._vfOnScenarioChange)window._vfOnScenarioChange();}
+        /* v498: in detail mode (detailSIM viewer) the atlas panel is not shown: re-rendering it disposed this viewer */
+        const _det=document.documentElement.classList.contains('vf-detail');
+        if(ns!==scn){scn=ns;renderSlider();if(!_det&&window._vfOnScenarioChange)window._vfOnScenarioChange();}
         else{renderSlider();}
         _simDrivingSlot=null;
       });
