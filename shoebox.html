@@ -288,6 +288,14 @@ body.min details,body.min .module,body.min #methodNote,body.min .pin-info:not(.w
 .sb-saved .x{cursor:pointer;color:var(--ink-faint);margin-left:6px;}
 .sb-saved tr.act td{background:var(--terracotta-dim);}
 .sb-vbars{width:100%;max-width:680px;height:auto;display:block;margin:0 auto;}
+/* v22: adaptive comfort chart (every hour) + Kelvin hours above 26 °C (DIN 4108-2), as in the atlas v497 */
+.sim-z{margin:14px auto 2px;max-width:760px;}
+.sim-z-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--mono);font-size:10px;color:var(--ink-soft);margin-bottom:4px;}
+.sim-z canvas{width:100%;display:block;}
+.sim-z-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:9.5px;color:var(--ink-soft);margin-top:4px;}
+.sim-z-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
+.sim-z-leg s{display:inline-block;width:18px;height:0;border-top:1.5px dashed var(--ink);margin-right:5px;vertical-align:3px;text-decoration:none;}
+.sim-z-leg s.d9{border-top-style:dotted;}
 /* v479 parameterOPTIMIZATION */
 .opt-host{position:relative;padding-right:18px;}
 .opt-wrap{position:relative;padding-right:18px;}
@@ -495,6 +503,8 @@ const METRICS=[
   {k:'kh28',label:'Kh above 28 °C',unit:'Kh/y',dec:0,get:r=>r.kh28,cm:'hsp',norm:v=>v/10000,lo:'0',hi:'10000 Kh',pie:'year',tip:'degree-hours above 28 °C: sum of (T_op - 28) over the hours above 28 °C, whole year'},
   {k:'h28w',label:'h above 28 °C, warm',unit:'h',dec:0,get:r=>r.h28_warm,cm:'hsp',norm:v=>v/2208,lo:'0 h',hi:'2208 h',pie:'warm',tip:'hours above 28 °C in the warm season'},
   {k:'kh28w',label:'Kh above 28 °C, warm',unit:'Kh',dec:0,get:r=>r.kh28_warm,cm:'hsp',norm:v=>v/6000,lo:'0',hi:'6000 Kh',pie:'warm',tip:'degree-hours above 28 °C in the warm season'},
+  {k:'kh26',label:'Kh above 26 °C (DIN)',unit:'Kh/y',dec:0,get:r=>r.kh26,cm:'hsp',norm:v=>v/10000,lo:'0',hi:'10000 Kh',pie:'year',tip:'degree-hours above 26 °C (DIN 4108-2 reference, limit 1200 Kh/a residential): sum of (T_op - 26) over the hours above 26 °C, year'},
+  {k:'kh26w',label:'Kh above 26 °C, warm',unit:'Kh',dec:0,get:r=>r.kh26_warm,cm:'hsp',norm:v=>v/6000,lo:'0',hi:'6000 Kh',pie:'warm',tip:'degree-hours above 26 °C in the warm season'},
   {k:'nhr',label:'NHR',unit:'kWh/m²',dec:1,get:r=>r.nhr,cm:'nhr',norm:v=>v/40,lo:'0',hi:'40 kWh/m²',tip:'night heat removed by ventilation, warm season, 20:00 to 07:00, per m² floor'},
   {k:'tair_y',label:'T_air mean, year',unit:'°C',dec:1,get:r=>r.t_air_mean_year,cm:'t_op',norm:v=>(v-10)/30,lo:'10 °C',hi:'40 °C',tip:'mean zone air temperature, whole year'},
   {k:'tair_w',label:'T_air mean, warm',unit:'°C',dec:1,get:r=>r.t_air_mean_warm,cm:'t_op',norm:v=>(v-10)/30,lo:'10 °C',hi:'40 °C',tip:'mean zone air temperature in the warm season'},
@@ -1718,7 +1728,7 @@ function interp(step,R){
   const a=zres(R,sa),b=zres(R,sb);
   const L=(x,y)=>(x!=null&&y!=null)?x+f*(y-x):null;
   const out={};
-  ['tcp','hsp','csp','t_op_mean','t_op_mean_warm','h28','kh28','h28_warm','kh28_warm','warm_hours','nhr','t_out_mean','t_air_mean_year',
+  ['tcp','hsp','csp','t_op_mean','t_op_mean_warm','h28','kh28','h28_warm','kh28_warm','h26','kh26','h26_warm','kh26_warm','warm_hours','nhr','t_out_mean','t_air_mean_year',
    't_air_mean_warm','t_air_peak_warm','vent_loss_kwh','vent_gain_kwh','ach_night_mean_warm','below_10','above_33p5'].forEach(k=>out[k]=L(a[k],b[k]));
   const LM=(x,y)=>(x||[]).map((v,i)=>L(v,(y||[])[i]));
   out.monthly_t_op=LM(a.monthly_t_op,b.monthly_t_op);
@@ -1832,6 +1842,76 @@ function sbBaseLine(fn,unit,d){
   if(!S.base)return `<div class="sb-base">baseline: not available (the baseline run failed or has not run yet)</div>`;
   const v=sbAt(fn,S.base,true);return `<div class="sb-base">baseline (one storey, brick, flat roof): <b>${sbF(v,d)}${unit}</b></div>`;
 }
+/* v22: hourly T_op (one byte per hour, 0.25 K) -> Float32Array, cached on the zone */
+function sbOpHourly(z){
+  if(!z||!z.op_h||!z.op_h.b64)return null;if(z._opv)return z._opv;
+  try{const b=atob(z.op_h.b64),n=b.length,v=new Float32Array(n),t0=+z.op_h.t0,st=+z.op_h.step||0.25;
+    for(let i=0;i<n;i++)v[i]=t0+b.charCodeAt(i)*st;Object.defineProperty(z,'_opv',{value:v,enumerable:false});return v;}catch(e){return null;}
+}
+const SB_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function sbMonthOfHour(){if(sbMonthOfHour._m)return sbMonthOfHour._m;const m=new Uint8Array(8760),D=[31,28,31,30,31,30,31,31,30,31,30,31];let i=0;
+  D.forEach((d,k)=>{for(let h=0;h<d*24&&i<8760;h++)m[i++]=k;});return sbMonthOfHour._m=m;}
+function sbDrawZ(){
+  const cv=$('sbZ');if(!cv)return;const R=S.results;if(!R)return;
+  const near=sbNearest(S.step),r=R[near]||R.present,z=sbZone(R,near);
+  const op=sbOpHourly(z),pm=z&&z.prev_m;if(!op||!pm)return;
+  const per=SB.per==='s',band=SB.ash===90?2.5:3.5,mon=sbMonthOfHour();
+  const warmM=new Set((((R.present||r)||{}).warm_months||[]).map(m=>m-1));
+  const css=getComputedStyle(document.documentElement),V=k=>(css.getPropertyValue(k)||'').trim();
+  const INK=V('--ink')||'#111',SOFT=V('--ink-soft')||'#4D4D4D',FAINT=V('--ink-faint')||'#8A8A8A',LINE=V('--line-soft')||'#E2E2E2';
+  const W=Math.max(260,cv.parentElement.clientWidth||520),H=Math.round(Math.min(380,Math.max(220,W*0.62)));
+  const dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const nt=p=>0.31*Math.min(33.5,Math.max(10,p))+17.8;
+  const pv=pm.filter(v=>v!=null);const x0=Math.floor(Math.min(...pv,10)-2),x1=Math.ceil(Math.max(...pv,30)+2);
+  let lo=Infinity,hi=-Infinity;for(let i=0;i<op.length;i++){if(op[i]<lo)lo=op[i];if(op[i]>hi)hi=op[i];}
+  lo=Math.min(lo,nt(x0)-3.5);hi=Math.max(hi,nt(x1)+3.5);const y0=Math.floor(lo-1),y1=Math.ceil(hi+1);
+  const L=36,Rm=10,T=16,B=30,X=v=>L+(v-x0)/(x1-x0)*(W-L-Rm),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  g.font='10px "IBM Plex Mono",monospace';g.lineWidth=1;const xs=(x1-x0)>30?10:5,ys=(y1-y0)>30?10:5;
+  g.strokeStyle=LINE;g.fillStyle=SOFT;g.textAlign='center';
+  for(let v=Math.ceil(x0/xs)*xs;v<=x1;v+=xs){g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),H-B);g.stroke();g.fillText(v,X(v),H-B+13);}
+  g.textAlign='right';
+  for(let v=Math.ceil(y0/ys)*ys;v<=y1;v+=ys){g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-Rm,Y(v));g.stroke();g.fillText(v,L-5,Y(v)+3);}
+  g.textAlign='center';g.fillText('prevailing outdoor temperature (monthly mean) °C',(L+W-Rm)/2,H-3);
+  g.save();g.translate(10,(T+H-B)/2);g.rotate(-Math.PI/2);g.fillText('T_op °C',0,0);g.restore();
+  g.setLineDash([2,3]);g.strokeStyle=FAINT;g.fillStyle=FAINT;g.font='9px "IBM Plex Mono",monospace';
+  [[10,'left','10'],[33.5,'right','33.5']].forEach(([v,a,t])=>{if(v>x0&&v<x1){g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),H-B);g.stroke();g.textAlign=a;g.fillText('clamp '+t,X(v)+(a==='left'?3:-3),T+9);}});
+  g.setLineDash([]);
+  const col={in:PIE_COL.tcp,hot:PIE_COL.hsp,cold:PIE_COL.csp},n=Math.min(op.length,8760),rr=W<420?1.1:1.4;let cin=0,chot=0,ccold=0;
+  g.globalAlpha=0.16;g.fillStyle=FAINT;
+  if(per)for(let i=0;i<n;i++){const m=mon[i];if(warmM.has(m))continue;const p=pm[m];if(p==null)continue;g.fillRect(X(p)-rr,Y(op[i])-rr,rr*2,rr*2);}
+  g.globalAlpha=0.22;
+  for(let i=0;i<n;i++){const m=mon[i];if(per&&!warmM.has(m))continue;const p=pm[m];if(p==null)continue;const t=nt(p),v=op[i];
+    const k=v>t+band?'hot':(v<t-band?'cold':'in');k==='hot'?chot++:(k==='cold'?ccold++:cin++);
+    g.fillStyle=col[k];g.beginPath();g.arc(X(p),Y(v),rr,0,6.2832);g.fill();}
+  g.globalAlpha=1;
+  const xsB=[x0,10,33.5,x1].filter(v=>v>=x0&&v<=x1);
+  [[3.5,[6,4],'80 %'],[2.5,[2,3],'90 %']].forEach(([o,d,lab])=>{g.setLineDash(d);g.strokeStyle=INK;g.lineWidth=o===band?1.6:1;
+    [1,-1].forEach(sg=>{g.beginPath();xsB.forEach((v,k)=>{const yy=Y(nt(v)+sg*o);k?g.lineTo(X(v),yy):g.moveTo(X(v),yy);});g.stroke();});
+    g.setLineDash([]);g.fillStyle=INK;g.textAlign='right';g.font='9px "IBM Plex Mono",monospace';g.fillText(lab,W-Rm-2,Y(nt(x1)+o)+(o===3.5?-4:11));});
+  g.lineWidth=1;
+  const byX={};pm.forEach((p,m)=>{if(p==null)return;const k=Math.round(X(p)/14);(byX[k]=byX[k]||[]).push(m);});
+  g.fillStyle=SOFT;g.textAlign='center';g.font='9px "IBM Plex Mono",monospace';
+  Object.values(byX).forEach(ms=>{const xx=ms.reduce((a,m)=>a+X(pm[m]),0)/ms.length;g.fillText(ms.map(m=>SB_MON[m][0]).join(''),xx,T-4);});
+  const leg=$('sbZleg'),tot=cin+chot+ccold;
+  if(leg&&tot)leg.innerHTML=`<span><i style="background:${col.in}"></i>inside ${SB.ash} % band ${Math.round(100*cin/tot)} %</span><span><i style="background:${col.hot}"></i>above ${Math.round(100*chot/tot)} %</span><span><i style="background:${col.cold}"></i>below ${Math.round(100*ccold/tot)} %</span><span><s></s>80 %</span><span><s class="d9"></s>90 %</span>`;
+}
+window.addEventListener('resize',()=>{clearTimeout(sbDrawZ._t);sbDrawZ._t=setTimeout(()=>{if(SB.tab==='comfort')sbDrawZ();},150);});
+function sbKhBars(R,per){
+  const k=per?'kh26_warm':'kh26',vals=SCN.map(s=>{const z=sbZone(R,s);return z&&z[k]!=null?+z[k]:null;});
+  if(vals.every(v=>v==null))return '';
+  const near=sbNearest(S.step),labs=['00','50','80'];
+  const mx=Math.max(per?0:1500,...vals.map(v=>v||0))*1.12,W=420,H=150,L=46,B=20,T=12,bw=58,gap=(W-L-3*bw)/3;
+  const Y=v=>T+(1-v/mx)*(H-T-B);let sv=`<svg class="sb-vbars" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-width:460px">`;
+  const st=mx>20000?10000:mx>8000?4000:mx>3000?1000:500;
+  for(let v=0;v<=mx;v+=st)sv+=`<line x1="${L}" y1="${Y(v)}" x2="${W}" y2="${Y(v)}" stroke="var(--line-soft)"/><text x="${L-5}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="var(--ink-faint)">${v.toLocaleString('en-US')}</text>`;
+  vals.forEach((v,i)=>{const x=L+gap/2+i*(bw+gap),on=SCN[i]===near;
+    if(v==null)sv+=`<rect x="${x}" y="${Y(mx*0.25)}" width="${bw}" height="${Y(0)-Y(mx*0.25)}" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+    else sv+=`<rect x="${x}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" fill="${PIE_COL.hsp}" fill-opacity="${on?0.9:0.45}"/><text x="${x+bw/2}" y="${Y(v)-4}" font-size="10" text-anchor="middle" fill="var(--ink)" font-weight="${on?600:400}">${Math.round(v).toLocaleString('en-US')}</text>`;
+    sv+=`<text x="${x+bw/2}" y="${H-5}" font-size="10" text-anchor="middle" fill="var(--ink${on?'':'-soft'})" font-weight="${on?600:400}">${labs[i]}</text>`;});
+  if(!per)sv+=`<line x1="${L}" y1="${Y(1200)}" x2="${W}" y2="${Y(1200)}" stroke="#7722CC" stroke-width="1.5"/><text x="${W-2}" y="${Y(1200)-4}" font-size="9" text-anchor="end" fill="#7722CC">DIN 4108-2 limit 1,200 Kh/a</text>`;
+  return sv+'</svg>';
+}
 function renderResults(){
   sbOverlays();
   const R=S.results;
@@ -1852,6 +1932,9 @@ function renderResults(){
     else{const hh=x=>x!=null&&tot?Math.round(x*tot/100):null;
       h+=`<div class="sim-pie">${pieSVG([{k:'tcp',n1:'Thermal Comfort',n2:'Percent',pct:v.tcp,h:hh(v.tcp)},{k:'hsp',n1:'Heat Stress',n2:'Percent',pct:v.hsp,h:hh(v.hsp)},{k:'csp',n1:'Cold Stress',n2:'Percent',pct:v.csp,h:hh(v.csp)}]).replace(/ h\/y</g,' h<')}</div>`;}
     h+=sbBaseLine((r,z)=>z&&z[sbCK(SB.met)],' % '+SB.met.toUpperCase(),1);
+    {const zz=sbZone(R,near),snap={present:'present',ssp585_2050:'2050',ssp585_2080:'2080'}[near];
+      if(zz&&zz.op_h&&zz.prev_m)h+=`<div class="sim-z"><div class="sim-z-head"><span>adaptive comfort chart, every hour, ${perTxt}</span><span>${zname} | ${snap}</span></div><canvas id="sbZ" role="img" aria-label="Adaptive comfort chart: hourly operative temperature against the prevailing outdoor temperature, ASHRAE 55 80 and 90 percent bands"></canvas><div class="sim-z-leg" id="sbZleg"></div>
+        <div class="note">One point per hour: zone T_op against the prevailing outdoor temperature of its month (monthly mean, as in TCP / HSP / CSP), so the hours of a month stand in one column. Dashed: ASHRAE 55 band 80 % (±3.5 K), dotted: 90 % (±2.5 K), flat outside 10-33.5 °C. Nearest climate of the slider.</div></div>`;}
     h+=`<div class="note"><b>${zname}</b>, EnergyPlus zone operative temperature, % of the ${per?`warm season (${tot!=null?Math.round(tot):'–'} h)`:'year (8760 h)'}. TCP inside the ASHRAE 55 adaptive band (${SB.ash===90?'90 %: ±2.5 K':'80 %: ±3.5 K'}), HSP above, CSP below; prevailing temperature = monthly mean outdoor temperature, clamped to 10-33.5 °C.</div>`;
   }else if(SB.tab==='temp'){
     const op=SB.tv==='op',which=(op?'op':'air')+(per?'_s':'_y');
@@ -1865,8 +1948,10 @@ function renderResults(){
     else{const hh=x=>x!=null&&tot?Math.round(x*tot/100):null;
       h+=`<div class="sim-pie">${pieSVG([{k:'tcp',n1:'Inside',n2:`${SB.lo}-${SB.hi} °C`,pct:pin,h:hh(pin)},{k:'hsp',n1:'Above',n2:`${SB.hi} °C`,pct:pab,h:hh(pab)},{k:'csp',n1:'Below',n2:`${SB.lo} °C`,pct:pbe,h:hh(pbe)}]).replace(/ h\/y</g,' h<')}</div>`;}
     h+=`<div class="pie-kh"><span>mean</span><b>${sbF(mean)}</b><span>°C | peak</span><b>${sbF(peak)}</b><span>°C (${perTxt})</span></div>`;
-    if(op){const h28=sbAt((r,z)=>z&&z[per?'h28_warm':'h28']),kh=sbAt((r,z)=>z&&z[per?'kh28_warm':'kh28']);
-      h+=`<div class="note" style="text-align:center">${h28!=null?Math.round(h28):'–'} h above 28 °C | ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;}
+    if(op){const has26=sbAt((r,z)=>z&&z.kh26)!=null,TH=has26?26:28,k1=(has26?'h26':'h28')+(per?'_warm':''),k2=(has26?'kh26':'kh28')+(per?'_warm':'');
+      const h28=sbAt((r,z)=>z&&z[k1]),kh=sbAt((r,z)=>z&&z[k2]);
+      h+=`<div class="note" style="text-align:center">${h28!=null?Math.round(h28):'–'} h above ${TH} °C | ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;
+      if(has26){const kb=sbKhBars(R,per);if(kb)h+=`<div class="sim-z"><div class="sim-z-head"><span>Kelvin hours above 26 °C, ${perTxt} (DIN 4108-2)</span><span>${zname}</span></div>${kb}<div class="note">Sum of (T_op − 26 °C) over the hours above 26 °C, 24 h. 26 °C = DIN 4108-2 reference of summer region B (Munich), 1,200 Kh/a = its residential limit${per?' (for the year, so not drawn here)':''}. Outside Germany a ruler, not a pass / fail.</div></div>`;}}
     h+=sbBaseLine((r,z)=>z&&z[mk],' °C mean',1);
     h+=`<div class="note"><b>${zname}</b>, ${op?'operative':'air'} temperature (EnergyPlus), hours of the ${per?'warm season':'year'} below, inside and above the range you set (0.5 K steps). T_op = mean of air and mean radiant temperature, T_air = air only.</div>`;
   }else{
@@ -1889,6 +1974,7 @@ function renderResults(){
     h+=`<div class="note"><b>NHR</b>: ventilation heat loss minus gain on warm-season nights (20-07 h), per m² floor. <b>ACH</b>: ventilation volume flow / zone volume. <b>Viewport arrows are schematic</b>: EnergyPlus gives ventilation per zone, not per window; arrows go in on the windward and out on the leeward operable windows, sized by opening area, for the prevailing wind of the warm-season nights${w&&w.sector?` (${w.sector}, ${w.speed} m/s, ${w.share_pct} % of the night hours, calm ${w.calm_pct} %, ${SCN_TAB[near]} file)`:''}. Zone colour = ACH.</div>`;
   }
   $('sbGraph').innerHTML=h;
+  if(SB.tab==='comfort')sbDrawZ();
   $('sbTable').innerHTML=sbTable(R,near);
   renderSaved();
   const sb=$('saveBtn');if(sb)sb.disabled=false;
@@ -1913,7 +1999,8 @@ function sbTable(R,near){
   ['tcp','hsp','csp'].forEach(m=>[80,90].forEach(a=>['y','s'].forEach(p=>G.comfort[1].push([`${m.toUpperCase()} | ${a} % | ${p==='s'?'summer':'year'}`,'%',zv(m+(a===90?'90':'')+(p==='s'?'_s':'')),1]))));
   [['T_op mean | year','t_op_mean'],['T_op mean | summer','t_op_mean_warm'],['T_op peak | year','t_op_peak'],['T_op peak | summer','t_op_peak_warm'],
    ['T_air mean | year','t_air_mean_year'],['T_air mean | summer','t_air_mean_warm'],['T_air peak | year','t_air_peak'],['T_air peak | summer','t_air_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',zv(k),1]));
-  [['hours above 28 °C | year','h28','h'],['hours above 28 °C | summer','h28_warm','h'],['Kh above 28 °C | year','kh28','Kh'],['Kh above 28 °C | summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
+  [['hours above 26 °C | year','h26','h'],['hours above 26 °C | summer','h26_warm','h'],['Kh above 26 °C (DIN) | year','kh26','Kh'],['Kh above 26 °C (DIN) | summer','kh26_warm','Kh'],
+   ['hours above 28 °C | year','h28','h'],['hours above 28 °C | summer','h28_warm','h'],['Kh above 28 °C | year','kh28','Kh'],['Kh above 28 °C | summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
   ['op','air'].forEach(tv=>['y','s'].forEach(p=>['inside','above','below'].forEach(part=>G.temp[1].push([`${tv==='op'?'T_op':'T_air'} ${part} ${SB.lo}-${SB.hi} °C | ${p==='s'?'summer':'year'}`,'%',rng(tv,p,part),1]))));
   [['NHR | summer nights','nhr','kWh/m²',2],['ACH | summer nights','ach_night_mean_warm','1/h',2],['ACH | summer (day + night)','ach_mean_warm','1/h',2],['ACH | year','ach_mean_year','1/h',2],
    ['ventilation loss | year','vent_loss_kwh','kWh',0],['ventilation gain | year','vent_gain_kwh','kWh',0]].forEach(([l,k,u,d])=>G.vent[1].push([l,u,zv(k),d]));

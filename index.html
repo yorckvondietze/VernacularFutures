@@ -2489,6 +2489,17 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 .sim2-big .s{font-size:9px;color:var(--ink-faint);}
 .sim2-big .off{opacity:.35;}
 .sim2-vbars{width:100%;height:auto;display:block;font-family:var(--mono);}
+/* v497: adaptive comfort chart (every hour) + Kelvin hours above 26 °C (DIN 4108-2) */
+.sim-z{margin:14px auto 2px;max-width:760px;}
+.sim-kh{max-width:520px;margin-left:auto;margin-right:auto;}
+.sim-kh svg{max-width:480px;margin:0 auto;}
+.sim-z-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--mono);font-size:10px;color:var(--ink-soft);margin-bottom:4px;}
+.sim-z canvas{width:100%;display:block;}
+.sim-z-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:9.5px;color:var(--ink-soft);margin-top:4px;}
+.sim-z-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
+.sim-z-leg s{display:inline-block;width:18px;height:0;border-top:1.5px dashed var(--ink);margin-right:5px;vertical-align:3px;text-decoration:none;}
+.sim-z-leg s.d9{border-top-style:dotted;}
+.sim-kh{margin-top:12px;margin-bottom:2px;}
 .sim2-tablewrap{margin-top:22px;overflow-x:auto;border-top:1px solid var(--line-strong);padding-top:10px;}
 .sim2-table{border-collapse:collapse;font-family:var(--mono);font-size:9.5px;width:100%;}
 .sim2-table th,.sim2-table td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;}
@@ -2679,7 +2690,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v496 alpha</span>
+    <span class="vf-version">v497 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2694,7 +2705,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v496 alpha</span>
+    <span class="vf-version">v497 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -4374,6 +4385,15 @@ const COLMAP_DEF={
   h28_00:[h=>h.startsWith('h_above_28')&&!h.includes('warm')&&h.includes('_00')],
   h28_50:[h=>h.startsWith('h_above_28')&&!h.includes('warm')&&h.includes('_50')],
   h28_80:[h=>h.startsWith('h_above_28')&&!h.includes('warm')&&h.includes('_80')],
+  kh26_00:[h=>h.startsWith('kh_above_26')&&!h.includes('warm')&&h.includes('_00')],
+  kh26_50:[h=>h.startsWith('kh_above_26')&&!h.includes('warm')&&h.includes('_50')],
+  kh26_80:[h=>h.startsWith('kh_above_26')&&!h.includes('warm')&&h.includes('_80')],
+  h26_00:[h=>h.startsWith('h_above_26')&&!h.includes('warm')&&h.includes('_00')],
+  h26_50:[h=>h.startsWith('h_above_26')&&!h.includes('warm')&&h.includes('_50')],
+  h26_80:[h=>h.startsWith('h_above_26')&&!h.includes('warm')&&h.includes('_80')],
+  kh26w00:[h=>h.startsWith('kh_above_26')&&h.includes('warm')&&h.includes('_00')],
+  kh26w50:[h=>h.startsWith('kh_above_26')&&h.includes('warm')&&h.includes('_50')],
+  kh26w80:[h=>h.startsWith('kh_above_26')&&h.includes('warm')&&h.includes('_80')],
   khw00:[h=>h.startsWith('kh_above_28')&&h.includes('warm')&&h.includes('_00')],
   khw50:[h=>h.startsWith('kh_above_28')&&h.includes('warm')&&h.includes('_50')],
   khw80:[h=>h.startsWith('kh_above_28')&&h.includes('warm')&&h.includes('_80')],
@@ -4546,12 +4566,12 @@ const PERIOD_RANGES={
         /* v437: z = per-zone arrays per scenario; scalar arrays (comfort, oh, ...) = TOP living zone */
         const Z=k=>[get(k+'00'),get(k+'50'),get(k+'80')].map(parseZ);
         const z={tcp:Z('cf'),hsp:Z('oh'),csp:Z('csp'),top:Z('topMean'),topW:Z('topW'),nhr:Z('nhr'),
-          kh28:Z('kh'),h28:Z('h28_'),kh28w:Z('khw'),h28w:Z('h28w'),ndp:Z('ndp')};
+          kh28:Z('kh'),h28:Z('h28_'),kh28w:Z('khw'),h28w:Z('h28w'),ndp:Z('ndp'),kh26:Z('kh26_'),h26:Z('h26_'),kh26w:Z('kh26w')};
         const last=a=>a&&a.length?a[a.length-1]:null,T=k=>z[k].map(last);
         const hsp=T('hsp'),csp=T('csp'),hrs=v=>v!=null?Math.round(v*87.6):null;
         return{z,oh:hsp.map(hrs),oh_pct:hsp,oh_raw:[get('oh00'),get('oh50'),get('oh80')],comfort:T('tcp'),ndp:T('ndp'),
           topMean:T('top'),topMeanW:T('topW'),csp,csp_h:csp.map(hrs),nhr:T('nhr'),kh28:T('kh28'),h28:T('h28'),
-          kh28w:T('kh28w'),h28w:T('h28w'),
+          kh28w:T('kh28w'),h28w:T('h28w'),kh26:T('kh26'),h26:T('h26'),kh26w:T('kh26w'),
           validity:['00','50','80'].map(y=>({below_10:numOf(get('vlo'+y)),above_33p5:numOf(get('vhi'+y))}))};
       })(),
       wallType:wallTypeFromStructure(structure),
@@ -7022,7 +7042,8 @@ function simFlat(z,warm){
   if(!z)return{};const n=v=>(v!=null&&isFinite(v))?+v:null,h=v=>n(v)!=null?n(v)*87.6:null;
   return{name:z.name,tcp:n(z.tcp),hsp_pct:n(z.hsp),hsp_hours:h(z.hsp),csp:n(z.csp),csp_hours:h(z.csp),
     t_op_mean:n(z.t_op_mean),t_op_mean_warm:n(z.t_op_mean_warm),h28:n(z.h28),kh28:n(z.kh28),h28_warm:n(z.h28_warm),
-    kh28_warm:n(z.kh28_warm),warm_hours:n(z.warm_hours),nhr:n(z.nhr),t_air_mean_year:n(z.t_air_mean_year),
+    kh28_warm:n(z.kh28_warm),h26:n(z.h26),kh26:n(z.kh26),h26_warm:n(z.h26_warm),kh26_warm:n(z.kh26_warm),
+    warm_hours:n(z.warm_hours),nhr:n(z.nhr),t_air_mean_year:n(z.t_air_mean_year),
     t_air_mean_warm:n(z.t_air_mean_warm),t_air_peak_warm:n(z.t_air_peak_warm),vent_loss:n(z.vent_loss_kwh),
     vent_gain:n(z.vent_gain_kwh),ach_night:n(z.ach_night_mean_warm),warm_season:warm||null};
 }
@@ -7052,7 +7073,7 @@ function simDataFromExcel(c){
     const g=(k,j)=>z[k]&&z[k][i]&&z[k][i][j]!=null?z[k][i][j]:null;
     const zones=[];for(let j=0;j<n;j++)zones.push(simFlat({name:'living_'+String(j+1).padStart(2,'0'),tcp:g('tcp',j),hsp:g('hsp',j),
       csp:g('csp',j),t_op_mean:g('top',j),t_op_mean_warm:g('topW',j),h28:g('h28',j),kh28:g('kh28',j),h28_warm:g('h28w',j),
-      kh28_warm:g('kh28w',j),nhr:g('nhr',j)},null));
+      kh28_warm:g('kh28w',j),nhr:g('nhr',j),kh26:g('kh26',j),h26:g('h26',j),kh26_warm:g('kh26w',j)},null));
     out[sc]=Object.assign({},zones[zones.length-1],{zones,validity:c.sim.validity?c.sim.validity[i]:null});
   });
   return any?out:null;
@@ -7163,7 +7184,7 @@ function simInterp(d,step){
     ndp:L(lo.ndp_hours,hi.ndp_hours,f),t_op:L(lo.t_op_mean,hi.t_op_mean,f),nhr:L(lo.nhr,hi.nhr,f),
     tair_y:L(lo.t_air_mean_year,hi.t_air_mean_year,f),tair_w:L(lo.t_air_mean_warm,hi.t_air_mean_warm,f),
     tair_p:L(lo.t_air_peak_warm,hi.t_air_peak_warm,f),vloss:L(lo.vent_loss,hi.vent_loss,f),vgain:L(lo.vent_gain,hi.vent_gain,f),
-    ach:L(lo.ach_night,hi.ach_night,f),top_w:L(lo.t_op_mean_warm,hi.t_op_mean_warm,f),h28:L(lo.h28,hi.h28,f),kh28:L(lo.kh28,hi.kh28,f),h28w:L(lo.h28_warm,hi.h28_warm,f),kh28w:L(lo.kh28_warm,hi.kh28_warm,f),warmH:L(lo.warm_hours,hi.warm_hours,f),warm:(p.warm_season||s5.warm_season||s8.warm_season||null)};
+    ach:L(lo.ach_night,hi.ach_night,f),top_w:L(lo.t_op_mean_warm,hi.t_op_mean_warm,f),h28:L(lo.h28,hi.h28,f),kh28:L(lo.kh28,hi.kh28,f),h28w:L(lo.h28_warm,hi.h28_warm,f),kh28w:L(lo.kh28_warm,hi.kh28_warm,f),h26:L(lo.h26,hi.h26,f),kh26:L(lo.kh26,hi.kh26,f),h26w:L(lo.h26_warm,hi.h26_warm,f),kh26w:L(lo.kh26_warm,hi.kh26_warm,f),warmH:L(lo.warm_hours,hi.warm_hours,f),warm:(p.warm_season||s5.warm_season||s8.warm_season||null)};
 }
 function simNorm(v,metric){
   if(v==null)return 0.5;
@@ -7184,9 +7205,9 @@ DIAGRAM_META={
   csp:{label:'Cold stress %',caption:c=>{const m=simMV(c);
     return m&&m.csp!=null?`${m.csp.toFixed(1)} % of the year below the adaptive lower limit (≈ ${Math.round(m.csp*87.6)} h).`:'Simulation not yet run.';}},
   t_op:{label:'T_op',caption:c=>{const m=simMV(c);
-    return m&&m.t_op!=null?`${m.t_op.toFixed(1)} °C mean operative temperature (year)`+(m.h28!=null?`, ${Math.round(m.h28)} h above 28 °C, ${Math.round(m.kh28||0)} Kh.`:'.'):'Simulation not yet run.';}},
+    return m&&m.t_op!=null?`${m.t_op.toFixed(1)} °C mean operative temperature (year)`+(m.kh26!=null?`, ${Math.round(m.h26)} h above 26 °C, ${Math.round(m.kh26||0).toLocaleString('en-US')} Kh (DIN 4108-2 limit 1,200).`:m.h28!=null?`, ${Math.round(m.h28)} h above 28 °C, ${Math.round(m.kh28||0)} Kh.`:'.'):'Simulation not yet run.';}},
   t_op_warm:{label:'T_op warm months',caption:c=>{const m=simMV(c);
-    return m&&m.top_w!=null?`${m.top_w.toFixed(1)} °C mean operative temperature in the warm season${m.warm?' ('+m.warm+')':''}`+(m.h28w!=null?`, ${Math.round(m.h28w)} of ${Math.round(m.warmH||0)} h above 28 °C, ${Math.round(m.kh28w||0)} Kh.`:'.'):'Simulation not yet run.';}},
+    return m&&m.top_w!=null?`${m.top_w.toFixed(1)} °C mean operative temperature in the warm season${m.warm?' ('+m.warm+')':''}`+(m.h26w!=null?`, ${Math.round(m.h26w)} of ${Math.round(m.warmH||0)} h above 26 °C, ${Math.round(m.kh26w||0).toLocaleString('en-US')} Kh.`:m.h28w!=null?`, ${Math.round(m.h28w)} of ${Math.round(m.warmH||0)} h above 28 °C, ${Math.round(m.kh28w||0)} Kh.`:'.'):'Simulation not yet run.';}},
 };
 let currentDiagram={A:'tcp',B:'tcp'};
 let shapeShiftOn={A:false,B:false};
@@ -7441,7 +7462,8 @@ function simRaw(c){
     if(!n){out[s]=null;return;}any=true;
     const g=(k,j)=>z[k]&&z[k][i]&&z[k][i][j]!=null?z[k][i][j]:null;const zs=[];
     for(let j=0;j<n;j++)zs.push({name:'living_'+String(j+1).padStart(2,'0'),tcp:g('tcp',j),hsp:g('hsp',j),csp:g('csp',j),
-      t_op_mean:g('top',j),t_op_mean_warm:g('topW',j),h28:g('h28',j),kh28:g('kh28',j),h28_warm:g('h28w',j),kh28_warm:g('kh28w',j),nhr:g('nhr',j)});
+      t_op_mean:g('top',j),t_op_mean_warm:g('topW',j),h28:g('h28',j),kh28:g('kh28',j),h28_warm:g('h28w',j),kh28_warm:g('kh28w',j),nhr:g('nhr',j),
+      kh26:g('kh26',j),h26:g('h26',j),kh26_warm:g('kh26w',j)});
     out[s]={zones:zs,grid:null,meta:{validity:c.sim.validity?c.sim.validity[i]:null},excel:true};
   });
   return any?out:null;
@@ -7576,6 +7598,91 @@ function simCompareLine(slot,step,R,sel,fn,unit,d){
   if(zv==null&&gv==null)return '';
   return `<div class="sim2-note">compare: zone (EnergyPlus) <b>${_f(zv,d)??'–'}${unit}</b> | grid avg (Radiance + EnergyPlus) <b>${_f(gv,d)??'–'}${unit}</b></div>`;
 }
+/* v497: hourly T_op of a zone (one byte per hour, 0.25 K steps) -> Float32Array, cached on the zone object */
+function simOpHourly(z){
+  if(!z||!z.op_h||!z.op_h.b64)return null;
+  if(z._opv)return z._opv;
+  try{const b=atob(z.op_h.b64),n=b.length,v=new Float32Array(n),t0=+z.op_h.t0,st=+z.op_h.step||0.25;
+    for(let i=0;i<n;i++)v[i]=t0+b.charCodeAt(i)*st;
+    Object.defineProperty(z,'_opv',{value:v,enumerable:false});return v;}catch(e){return null;}
+}
+const SIM_MDAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+function simMonthOfHour(){if(simMonthOfHour._m)return simMonthOfHour._m;const m=new Uint8Array(8760);let i=0;
+  SIM_MDAYS.forEach((d,k)=>{for(let h=0;h<d*24&&i<8760;h++)m[i++]=k;});return simMonthOfHour._m=m;}
+/* adaptive comfort chart: x = prevailing outdoor temperature (monthly mean, as in the metrics), y = T_op,
+   every hour one point, ASHRAE 55 80 % and 90 % band (clamped to 10-33.5 °C) as dashed lines */
+function simDrawZ(slot){
+  const cv=document.getElementById('simZ-'+slot);if(!cv)return;
+  const c=SIM_CASE[slot],R=simRaw(c);if(!R)return;
+  const sel=simSel(slot,R),near=simNearest(SIM_STEP[slot]||0),sc=R[near],z=simZoneOf(sc,sel);
+  const op=simOpHourly(z),pm=z&&z.prev_m;if(!op||!pm)return;
+  const U=SIM_UI,per=U.per==='s',band=U.ash===90?2.5:3.5,mon=simMonthOfHour();
+  const warmM=new Set(((sc.meta&&sc.meta.warm_months)||[]).map(m=>m-1));
+  const css=getComputedStyle(document.documentElement),V=k=>(css.getPropertyValue(k)||'').trim();
+  const INK=V('--ink')||'#111',SOFT=V('--ink-soft')||'#4D4D4D',FAINT=V('--ink-faint')||'#8A8A8A',LINE=V('--line-soft')||'#E2E2E2';
+  const W=Math.max(260,cv.parentElement.clientWidth||520),H=Math.round(Math.min(380,Math.max(220,W*0.62)));
+  const dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const nt=p=>0.31*Math.min(33.5,Math.max(10,p))+17.8;
+  const pv=pm.filter(v=>v!=null);let x0=Math.floor(Math.min(...pv,10)-2),x1=Math.ceil(Math.max(...pv,30)+2);
+  let lo=Infinity,hi=-Infinity;for(let i=0;i<op.length;i++){if(op[i]<lo)lo=op[i];if(op[i]>hi)hi=op[i];}
+  lo=Math.min(lo,nt(x0)-3.5);hi=Math.max(hi,nt(x1)+3.5);const y0=Math.floor(lo-1),y1=Math.ceil(hi+1);
+  const L=36,Rm=10,T=16,B=30,X=v=>L+(v-x0)/(x1-x0)*(W-L-Rm),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  g.font='10px "IBM Plex Mono",monospace';g.lineWidth=1;
+  const xs=(x1-x0)>30?10:5,ys=(y1-y0)>30?10:5;
+  g.strokeStyle=LINE;g.fillStyle=SOFT;g.textAlign='center';
+  for(let v=Math.ceil(x0/xs)*xs;v<=x1;v+=xs){g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),H-B);g.stroke();g.fillText(v,X(v),H-B+13);}
+  g.textAlign='right';
+  for(let v=Math.ceil(y0/ys)*ys;v<=y1;v+=ys){g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-Rm,Y(v));g.stroke();g.fillText(v,L-5,Y(v)+3);}
+  g.textAlign='center';g.fillText('prevailing outdoor temperature (monthly mean) °C',(L+W-Rm)/2,H-3);
+  g.save();g.translate(10,(T+H-B)/2);g.rotate(-Math.PI/2);g.fillText('T_op °C',0,0);g.restore();
+  /* clamp limits of the adaptive model */
+  g.setLineDash([2,3]);g.strokeStyle=FAINT;g.fillStyle=FAINT;g.font='9px "IBM Plex Mono",monospace';
+  [[10,'left','10'],[33.5,'right','33.5']].forEach(([v,a,t])=>{if(v>x0&&v<x1){g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),H-B);g.stroke();
+    g.textAlign=a;g.fillText('clamp '+t,X(v)+(a==='left'?3:-3),T+9);}});
+  g.setLineDash([]);
+  /* points: every hour (summer: the other months grey) */
+  const col={in:SIM_PIE_COL.tcp,hot:SIM_PIE_COL.hsp,cold:SIM_PIE_COL.csp};
+  const n=Math.min(op.length,8760),rr=W<420?1.1:1.4;let cin=0,chot=0,ccold=0;
+  g.globalAlpha=0.16;g.fillStyle=FAINT;
+  if(per)for(let i=0;i<n;i++){const m=mon[i];if(warmM.has(m))continue;const p=pm[m];if(p==null)continue;g.fillRect(X(p)-rr,Y(op[i])-rr,rr*2,rr*2);}
+  g.globalAlpha=0.22;
+  for(let i=0;i<n;i++){const m=mon[i];if(per&&!warmM.has(m))continue;const p=pm[m];if(p==null)continue;const t=nt(p),v=op[i];
+    const k=v>t+band?'hot':(v<t-band?'cold':'in');k==='hot'?chot++:(k==='cold'?ccold++:cin++);
+    g.fillStyle=col[k];g.beginPath();g.arc(X(p),Y(v),rr,0,6.2832);g.fill();}
+  g.globalAlpha=1;
+  /* ASHRAE 55 bands: 80 % dashed, 90 % dotted (the selected one a bit stronger) */
+  const xsB=[x0,10,33.5,x1].filter(v=>v>=x0&&v<=x1);
+  [[3.5,[6,4],'80 %'],[2.5,[2,3],'90 %']].forEach(([o,d,lab])=>{
+    g.setLineDash(d);g.strokeStyle=INK;g.lineWidth=o===band?1.6:1;
+    [1,-1].forEach(sg=>{g.beginPath();xsB.forEach((v,k)=>{const yy=Y(nt(v)+sg*o);k?g.lineTo(X(v),yy):g.moveTo(X(v),yy);});g.stroke();});
+    g.setLineDash([]);g.fillStyle=INK;g.textAlign='right';g.font='9px "IBM Plex Mono",monospace';
+    g.fillText(lab,W-Rm-2,Y(nt(x1)+o)+(o===3.5?-4:11));});
+  g.lineWidth=1;
+  /* month labels over the columns (months on the same x share one label) */
+  const byX={};pm.forEach((p,m)=>{if(p==null)return;const k=Math.round(X(p)/14);(byX[k]=byX[k]||[]).push(m);});
+  g.fillStyle=SOFT;g.textAlign='center';g.font='9px "IBM Plex Mono",monospace';
+  Object.values(byX).forEach(ms=>{const xx=ms.reduce((a,m)=>a+X(pm[m]),0)/ms.length;g.fillText(ms.map(m=>SIM_MON[m][0]).join(''),xx,T-4);});
+  const leg=document.getElementById('simZleg-'+slot),tot=cin+chot+ccold;
+  if(leg&&tot)leg.innerHTML=`<span><i style="background:${col.in}"></i>inside ${U.ash} % band ${Math.round(100*cin/tot)} %</span><span><i style="background:${col.hot}"></i>above ${Math.round(100*chot/tot)} %</span><span><i style="background:${col.cold}"></i>below ${Math.round(100*ccold/tot)} %</span><span><s></s>80 %</span><span><s class="d9"></s>90 %</span>`;
+}
+/* v497: Kelvin hours above 26 °C per climate snapshot (DIN 4108-2), 1200 Kh/a line for the year */
+function simKhBarsSVG(slot,R,sel,per){
+  const k=per?'kh26_warm':'kh26',vals=SCN_KEYS.map(s=>{const sc=R[s];const z=sc&&simZoneOf(sc,sel);return z&&z[k]!=null?+z[k]:null;});
+  if(vals.every(v=>v==null))return '';
+  const near=simNearest(SIM_STEP[slot]||0),labs=['00','50','80'];
+  const mx=Math.max(per?0:1500,...vals.map(v=>v||0))*1.12,W=420,H=150,L=46,B=20,T=12,bw=58,gap=(W-L-3*bw)/3;
+  const Y=v=>T+(1-v/mx)*(H-T-B);let sv=`<svg class="sim2-vbars" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const st=mx>20000?10000:mx>8000?4000:mx>3000?1000:500;
+  for(let v=0;v<=mx;v+=st)sv+=`<line x1="${L}" y1="${Y(v)}" x2="${W}" y2="${Y(v)}" stroke="var(--line-soft)"/><text x="${L-5}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="var(--ink-faint)">${v.toLocaleString('en-US')}</text>`;
+  vals.forEach((v,i)=>{const x=L+gap/2+i*(bw+gap),on=SCN_KEYS[i]===near;
+    if(v==null)sv+=`<rect x="${x}" y="${Y(mx*0.25)}" width="${bw}" height="${Y(0)-Y(mx*0.25)}" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+    else sv+=`<rect x="${x}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" fill="${SIM_PIE_COL.hsp}" fill-opacity="${on?0.9:0.45}"><title>${labs[i]}: ${Math.round(v).toLocaleString('en-US')} Kh</title></rect><text x="${x+bw/2}" y="${Y(v)-4}" font-size="10" text-anchor="middle" fill="var(--ink)" font-weight="${on?600:400}">${Math.round(v).toLocaleString('en-US')}</text>`;
+    sv+=`<text x="${x+bw/2}" y="${H-5}" font-size="10" text-anchor="middle" fill="var(--ink${on?'':'-soft'})" font-weight="${on?600:400}">${labs[i]}</text>`;});
+  if(!per)sv+=`<line x1="${L}" y1="${Y(1200)}" x2="${W}" y2="${Y(1200)}" stroke="var(--terracotta)" stroke-width="1.5"/><text x="${W-2}" y="${Y(1200)-4}" font-size="9" text-anchor="end" fill="var(--terracotta)">DIN 4108-2 limit 1,200 Kh/a</text>`;
+  return sv+'</svg>';
+}
+window.addEventListener('resize',()=>{clearTimeout(simDrawZ._t);simDrawZ._t=setTimeout(()=>['A','B'].forEach(sl=>{if(SIM_UI.tab==='comfort')simDrawZ(sl);}),150);});
 function simRender(slot){
   const el=document.getElementById('simGrid-'+slot);if(!el)return;
   const c=SIM_CASE[slot],R=simRaw(c),U=SIM_UI,step=SIM_STEP[slot]||0;
@@ -7606,6 +7713,10 @@ function simRender(slot){
       html+=`<div class="sim-pie">${simPieSVG(slot,[{k:'tcp',n1:'Thermal Comfort',n2:'Percent',pct:v.tcp,h:h(v.tcp)},{k:'hsp',n1:'Heat Stress',n2:'Percent',pct:v.hsp,h:h(v.hsp)},{k:'csp',n1:'Cold Stress',n2:'Percent',pct:v.csp,h:h(v.csp)}]).replace(/ h\/y</g,' h<')}</div>`;
       html+=simCompareLine(slot,step,R,sel,(s,z,se)=>simComfortVal(s,z,se,U.met),' % '+U.met.toUpperCase(),1);
     }
+    {const zz=simZoneOf(sc||anySc,sel),snap={present:'present',ssp585_2050:'2050',ssp585_2080:'2080'}[near];
+      if(zz&&zz.op_h&&zz.prev_m)html+=`<div class="sim-z"><div class="sim-z-head"><span>adaptive comfort chart, every hour, ${perTxt}</span><span>${sel.name||'zone'} | ${snap}</span></div><canvas id="simZ-${slot}" role="img" aria-label="Adaptive comfort chart: hourly operative temperature against the prevailing outdoor temperature, ASHRAE 55 80 and 90 percent bands"></canvas><div class="sim-z-leg" id="simZleg-${slot}"></div>
+        <div class="sim2-note info-only">One point per hour: zone operative temperature (EnergyPlus) against the prevailing outdoor temperature of its month. The prevailing temperature is the monthly mean, as in the TCP / HSP / CSP values, so the hours of a month stand in one column. Dashed lines: ASHRAE 55 adaptive band, 80 % (±3.5 K) and 90 % (±2.5 K), flat outside 10-33.5 °C (clamped). Colours use the band selected above. Slider between two climates: the nearest one is shown. T_op stored in 0.25 K steps, so a few hours right at a band edge can differ from the pie.</div></div>`;
+      else if(zz)html+=`<div class="sim2-note">adaptive comfort chart: needs the hourly values of the new simulation outputs (rerun 5a and 5b)</div>`;}
     const useG=simUseGrid(sc||anySc,sel);
     html+=`<div class="sim2-note info-only"><b>${useG?`grid average, ${simG(sc||anySc,sel).cells.length} sensors on ${sel.name}, 0.8 m above the floor`:`${sel.name||'zone'}, EnergyPlus zone operative temperature`}</b>, % of the ${per?`warm season (${tot!=null?Math.round(tot):'–'} h)`:'year (8760 h)'}.
       TCP inside the ASHRAE 55-2020 adaptive band (${U.ash===90?'90 %: ±2.5 K':'80 %: ±3.5 K'}), HSP above, CSP below. Prevailing temperature = monthly mean outdoor temperature, clamped to 10-33.5 °C.${useG?' Grid: Radiance mean radiant temperature (sun included) with EnergyPlus air temperature; the recipe uses City terrain for wind.':''}</div>`;
@@ -7629,9 +7740,11 @@ function simRender(slot){
       const h=x=>x!=null&&tot?Math.round(x*tot/100):null;
       html+=`<div class="sim-pie">${simPieSVG(slot,[{k:'tcp',n1:'Inside',n2:`${U.lo}-${U.hi} °C`,pct:pin,h:h(pin)},{k:'hsp',n1:'Above',n2:`${U.hi} °C`,pct:pab,h:h(pab)},{k:'csp',n1:'Below',n2:`${U.lo} °C`,pct:pbe,h:h(pbe)}]).replace(/ h\/y</g,' h<')}</div>`;
     }
-    const h28=opMode?simAt(slot,step,(s,z)=>z&&z[per?'h28_warm':'h28']):null,kh=opMode?simAt(slot,step,(s,z)=>z&&z[per?'kh28_warm':'kh28']):null;
+    const has26=opMode&&simAt(slot,step,(s,z)=>z&&z.kh26)!=null,TH=has26?26:28;
+    const h28=opMode?simAt(slot,step,(s,z)=>z&&z[(has26?'h26':'h28')+(per?'_warm':'')]):null,kh=opMode?simAt(slot,step,(s,z)=>z&&z[(has26?'kh26':'kh28')+(per?'_warm':'')]):null;
     html+=`<div class="sim-pie-kh"><span>mean</span><b>${_f(mean)??'–'}</b><span>°C | peak</span><b>${_f(peak)??'–'}</b><span>°C (${perTxt})</span></div>`;
-    if(opMode&&(h28!=null||kh!=null))html+=`<div class="sim2-note" style="text-align:center">zone: ${h28!=null?Math.round(h28):'–'} h above 28 °C | ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;
+    if(opMode&&(h28!=null||kh!=null))html+=`<div class="sim2-note" style="text-align:center">zone: ${h28!=null?Math.round(h28):'–'} h above ${TH} °C | ${kh!=null?Math.round(kh).toLocaleString('en-US'):'–'} Kh (${perTxt})</div>`;
+    if(opMode&&has26){const kb=simKhBarsSVG(slot,R,sel,per);if(kb)html+=`<div class="sim-kh"><div class="sim-z-head"><span>Kelvin hours above 26 °C, ${perTxt} (DIN 4108-2)</span><span>${sel.name||'zone'}</span></div>${kb}<div class="sim2-note info-only">Sum of (T_op − 26 °C) over every hour above 26 °C, zone operative temperature (EnergyPlus), 24 h: 1 h at 29 °C = 3 Kh. 26 °C = DIN 4108-2 reference value of summer climate region B (Munich), 1,200 Kh/a = its limit for residential buildings. Outside Germany a reference ruler, not a pass / fail. ${per?'The limit is for the whole year, so it is not drawn for the warm season.':''}</div></div>`;}
     if(opMode)html+=simCompareLine(slot,step,R,sel,(s,z,se)=>simTempVal(s,z,se,mk),' °C mean',1);
     const useG=opMode&&simUseGrid(sc||anySc,sel);
     html+=`<div class="sim2-note info-only"><b>${useG?'grid-mean T_op (Radiance + EnergyPlus)':(opMode?'zone operative temperature (EnergyPlus)':'zone air temperature (EnergyPlus)')}</b>, hours of the ${per?'warm season':'year'} below, inside and above the range you set (0.5 K steps). T_op = mean of air and mean radiant temperature, T_air = air only.${!opMode?' The grid has no air temperature of its own (same as the zone).':''}</div>`;
@@ -7669,6 +7782,7 @@ function simRender(slot){
       <br><b>Viewport arrows are schematic</b>: EnergyPlus gives ventilation per zone, not per window. Arrows go in on the windward and out on the leeward operable windows, sized by opening area, for the prevailing wind of the warm-season nights${w&&w.sector?` (${w.sector}, ${w.speed} m/s, ${w.share_pct} % of the night hours, calm ${w.calm_pct} %, ${SIM_SCN_LAB[near]} file)`:' (not in this data yet: rerun 5a)'}. Zone colour = ACH.</div>`;
   }
   el.innerHTML=html;
+  if(U.tab==='comfort')simDrawZ(slot);
   if(tb)tb.innerHTML=simTableHTML(slot,R,sel,near);
 }
 function simTableHTML(slot,R,sel,near){
@@ -7688,7 +7802,8 @@ function simTableHTML(slot,R,sel,near){
     G.comfort[1].push([`${m.toUpperCase()} | ${a} % | ${p==='s'?'summer':'year'}`,'%',gv(m+(a===90?'90':'')+(p==='s'?'_s':'')),1]);})));
   [['T_op mean | year','t_op_mean'],['T_op mean | summer','t_op_mean_warm'],['T_op peak | year','t_op_peak'],['T_op peak | summer','t_op_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',gv(k),1]));
   [['T_air mean | year','t_air_mean_year'],['T_air mean | summer','t_air_mean_warm'],['T_air peak | year','t_air_peak'],['T_air peak | summer','t_air_peak_warm']].forEach(([l,k])=>G.temp[1].push([l,'°C',zv(k),1]));
-  [['hours above 28 °C | year','h28','h'],['hours above 28 °C | summer','h28_warm','h'],['Kh above 28 °C | year','kh28','Kh'],['Kh above 28 °C | summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
+  [['hours above 26 °C | year','h26','h'],['hours above 26 °C | summer','h26_warm','h'],['Kh above 26 °C (DIN) | year','kh26','Kh'],['Kh above 26 °C (DIN) | summer','kh26_warm','Kh'],
+   ['hours above 28 °C | year','h28','h'],['hours above 28 °C | summer','h28_warm','h'],['Kh above 28 °C | year','kh28','Kh'],['Kh above 28 °C | summer','kh28_warm','Kh']].forEach(([l,k,u])=>G.temp[1].push([l,u,zv(k),0]));
   ['op','air'].forEach(tv=>['y','s'].forEach(p=>['inside','above','below'].forEach(part=>
     G.temp[1].push([`${tv==='op'?'T_op':'T_air'} ${part} ${U.lo}-${U.hi} °C | ${p==='s'?'summer':'year'}`,'%',rng(tv,p,part),1]))));
   [['NHR | summer nights','nhr','kWh/m²',2],['ACH | summer nights','ach_night_mean_warm','1/h',2],['ACH | summer (day + night)','ach_mean_warm','1/h',2],['ACH | year','ach_mean_year','1/h',2],
