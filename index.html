@@ -2690,7 +2690,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v500 alpha</span>
+    <span class="vf-version">v501 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2705,7 +2705,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v500 alpha</span>
+    <span class="vf-version">v501 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -8305,37 +8305,33 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
          tail at 1.3×span from center (well beyond any eave),
          tip at 0.8×span from center, both south of the building edge (≈0.5×span).
          arLen = 0.5×span so arrow is proportional but never overlaps building. */
-      const arLen=bspan*0.50; const y0=0.08;
-      /* north direction in Three.js space */
+      /* v501: north marker as in the shoebox: a thin ground ring around the house, a short accent tick on the
+         ring at north and an N just outside it (the ring stays readable from every camera angle) */
+      const y0=0.02;
       const _nnx=Math.sin(_northRad),_nnz=-Math.cos(_northRad);
-      /* tail: 1.3×span south of centroid; tip: 0.8×span south, both outside building */
-      /* v443: arrow on the NORTH side, pointing away from the house, N beyond the tip (it used to sit on the
-         south side pointing at the house, so the N label read as if that side were north) */
-      const _ox=pcx+_nnx*bspan*0.8; const _oz=-pcy+_nnz*bspan*0.8;
-      const _tx=_ox+_nnx*arLen;  const _tz=_oz+_nnz*arLen;
-      const _amat=new THREE.LineBasicMaterial({color:0x555555,transparent:true,opacity:0.75});
-      /* body */
+      const _rMax=poly.reduce((m,p)=>Math.max(m,Math.hypot(p[0]-pcx,p[1]-pcy)),0);
+      const _R=_rMax+Math.max(1.2,bspan*0.12);
       const _n2dA=group.children.length;
-      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(
-        [new THREE.Vector3(_ox,y0,_oz),new THREE.Vector3(_tx,y0,_tz)]),_amat));
-      /* arrowhead, two lines forming V at tip */
-      const _hw=arLen*0.16,_hl=arLen*0.30;
-      const _px=-_nnz,_pz=_nnx; /* perpendicular in ground plane */
-      const _bx=_tx-_nnx*_hl,_bz=_tz-_nnz*_hl;
-      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(
-        [new THREE.Vector3(_bx+_px*_hw,y0,_bz+_pz*_hw),new THREE.Vector3(_tx,y0,_tz)]),_amat));
-      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(
-        [new THREE.Vector3(_bx-_px*_hw,y0,_bz-_pz*_hw),new THREE.Vector3(_tx,y0,_tz)]),_amat));
-      /* N label as sprite */
-      const _nc=document.createElement('canvas');_nc.width=32;_nc.height=32;
+      const _cs=getComputedStyle(document.documentElement),_cv=k=>(_cs.getPropertyValue(k)||'').trim();
+      const _ring=new THREE.Mesh(new THREE.RingGeometry(_R-Math.max(0.02,bspan*0.002),_R,96),
+        new THREE.MeshBasicMaterial({color:new THREE.Color(_cv('--ink-faint')||'#8A8A8A'),side:THREE.DoubleSide}));
+      _ring.rotation.x=-Math.PI/2;_ring.position.set(pcx,y0,-pcy);group.add(_ring);
+      const _tl=Math.max(0.7,bspan*0.06);
+      {const hw=Math.max(0.035,bspan*0.003),r0=_R-_tl,r1=_R,px=-_nnz,pz=_nnx,cx=pcx,cz=-pcy,yy=y0+0.005;
+        const P=(r,sg)=>[cx+_nnx*r+px*hw*sg,yy,cz+_nnz*r+pz*hw*sg];
+        const v=[...P(r0,-1),...P(r0,1),...P(r1,1),...P(r0,-1),...P(r1,1),...P(r1,-1)];
+        const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(v),3));
+        group.add(new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:new THREE.Color(_cv('--terracotta')||'#7722CC'),side:THREE.DoubleSide})));}
+      const _nc=document.createElement('canvas');_nc.width=_nc.height=64;
       const _nctx=_nc.getContext('2d');
-      _nctx.font='bold 18px monospace';_nctx.fillStyle='#555';
-      _nctx.textAlign='center';_nctx.textBaseline='middle';_nctx.fillText('N',16,16);
-      const _nsp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(_nc),transparent:true}));
-      _nsp.position.set(_tx+_nnx*0.6,0.5,_tz+_nnz*0.6);
-      _nsp.scale.set(bspan*0.12,bspan*0.12,1);
+      _nctx.font='bold 40px "IBM Plex Mono",monospace';_nctx.fillStyle=_cv('--ink')||'#111';
+      _nctx.textAlign='center';_nctx.textBaseline='middle';_nctx.fillText('N',32,34);
+      const _nsp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(_nc),transparent:true,depthTest:false}));
+      const _ns=Math.max(0.9,bspan*0.07);
+      _nsp.position.set(pcx+_nnx*(_R+_ns*0.8),0.5,-pcy+_nnz*(_R+_ns*0.8));
+      _nsp.scale.set(_ns,_ns,1);
       group.add(_nsp);
-      for(let i=_n2dA;i<group.children.length;i++)group.children[i].userData.n2d=true;
+      /* the 2D plan has its own 'N ↑' marker: the ring is hidden there (no n2d tag) */
     }
     const _midZ=(bZ+eH)/2;
     /* v495 2D plan: orthographic from above, north up; drag pans, wheel zooms */
