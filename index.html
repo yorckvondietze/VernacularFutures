@@ -2690,7 +2690,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v503 alpha</span>
+    <span class="vf-version">v504 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2705,7 +2705,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v503 alpha</span>
+    <span class="vf-version">v504 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -14692,6 +14692,7 @@ function fsClimSim(pinZone,c){
   if(a[0]!==q[0])return 0.05;
   return a[1]&&a[1]===q[1]?0.6:0.3;
 }
+const FS_BPC_MIN=0.25;   /* v504: best practice cases below this overall fit are not shown */
 /* overall fit = geometric mean of strategy fit and climate similarity: neither can make up for the other */
 function fsTotalFit(sf,cs){
   if(sf==null)return null;
@@ -15732,8 +15733,11 @@ async function fsStart(mode){
         else pool=z?CASES.filter(c=>k0(c)===z):[];
         const meta=Object.assign({},clim,{zone:z,scn:s,r:FS.radius,analog:analog,zone0:zones[0]});
         const typ=fsTypicality(pool);
-        const bpcs=BPCS.map(c=>{const sf=fsFit(c,typ),cs=fsClimSim(z,c);return {c:c,sf:sf,cs:cs,pz:z,fit:fsTotalFit(sf,cs)};}).sort((a,b)=>(b.fit==null?-1:b.fit)-(a.fit==null?-1:a.fit)||a.c.id.localeCompare(b.c.id));
-        return {mode:mode,ll:ll,meta:meta,pool:pool,typ:typ,bpcs:bpcs,s:s};
+        const all=BPCS.map(c=>{const sf=fsFit(c,typ),cs=fsClimSim(z,c);return {c:c,sf:sf,cs:cs,pz:z,fit:fsTotalFit(sf,cs)};}).sort((a,b)=>(b.fit==null?-1:b.fit)-(a.fit==null?-1:a.fit)||a.c.id.localeCompare(b.c.id));
+        /* v504: only cases with a fit of at least FS_BPC_MIN are shown (a different Köppen main group caps the fit at
+           sqrt(0.05) = 22 %, so desert cases never show up for a polar pin) */
+        const bpcs=all.filter(o=>o.fit!=null&&o.fit>=FS_BPC_MIN);
+        return {mode:mode,ll:ll,meta:meta,pool:pool,typ:typ,bpcs:bpcs,bpcHidden:all.length-bpcs.length,s:s};
       });
       FS.res=FS.all[scn];
     }catch(e){err=e;console.error(e);}
@@ -15889,7 +15893,9 @@ function fsRender(){
   const noFit=!typ.n;
   document.getElementById('fsRightScroll').innerHTML=
     '<h2 class="fs-h">Best practice cases</h2><p class="fs-note info-only">'+(noFit?'The fit cannot be computed yet because the typical strategies above are empty. ':'Ranked by fit = √(strategy fit × climate similarity). Strategy fit: how well their strategies match the typical strategies of '+here+'. Climate similarity: Köppen zone of the pin in this scenario vs the case\'s present-day zone (same zone 100 %, same group and 2nd letter 60 %, same group 30 %, otherwise 5 %). ')+
-    'Click a case to open it. Drag the ones you like into the box below.</p><div class="fs-bpc-grid" id="fsBpcGrid"></div>';
+    'Click a case to open it. Drag the ones you like into the box below.</p>'+
+    (R.bpcHidden?'<p class="fs-note">'+(R.bpcs.length?'':'No best practice case fits this climate well enough yet. ')+R.bpcHidden+' best practice case'+(R.bpcHidden===1?'':'s')+' below '+Math.round(FS_BPC_MIN*100)+' % fit '+(R.bpcHidden===1?'is':'are')+' not shown'+(noFit?' (no typical strategies here, so no fit can be computed)':'')+'.</p>':'')+
+    '<div class="fs-bpc-grid" id="fsBpcGrid"></div>';
   const grid=document.getElementById('fsBpcGrid');
   R.bpcs.forEach(o=>{
     const c=o.c,m=fsStratMap(c);
