@@ -668,7 +668,7 @@ main{flex:1;overflow:hidden;min-height:0;display:flex;flex-direction:column;}
 .diagram-tab{font-family:var(--mono);font-size:10.5px;padding:5px 9px;border-radius:0;border:1px solid var(--line);background:var(--paper-dim);color:var(--ink-soft);cursor:pointer;}
 .diagram-tab:hover{border-color:var(--terracotta);color:var(--terracotta-deep);}
 .diagram-tab.active{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600;}
-.viewer3d-canvas-box{width:100%;height:340px;border-radius:0;border:1px solid var(--line);overflow:hidden;background:linear-gradient(to bottom,var(--paper),var(--paper-dim));position:relative;cursor:grab;touch-action:none;}
+.viewer3d-canvas-box{width:100%;height:340px;border-radius:0;border:1px solid var(--line);overflow:hidden;background:var(--paper);position:relative;cursor:grab;touch-action:none;}
 .viewer3d-canvas-box:active{cursor:grabbing;}
 .viewer3d-canvas-box canvas{display:block;}
 .viewer3d-fallback{display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--mono);font-size:11px;color:var(--ink-faint);text-align:center;padding:0 16px;}
@@ -2417,7 +2417,7 @@ body.atlas-active.cs-open:not(.mobile-mode) .vf-tl{left:var(--vf-fw,0px);min-wid
 .fs-used-ring{pointer-events:none;}
 
 /* v449 simulation tab: big sticky viewport with floating controls, 3 tabs, full table */
-.sim2-vp{position:sticky;top:-20px;z-index:6;height:clamp(300px,50vh,560px);margin:10px 0 0;border:1px solid var(--line);background:linear-gradient(to bottom,var(--paper),var(--paper-dim));}
+.sim2-vp{position:sticky;top:-20px;z-index:6;height:clamp(300px,50vh,560px);margin:10px 0 0;border:1px solid var(--line);background:var(--paper);}
 .bpcv-panel .sim2-vp{top:0;}
 .sim2-vp .sim2-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0;background:none;}
 .sim2 .sim-pie{margin-top:34px;}
@@ -2690,7 +2690,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v501 alpha</span>
+    <span class="vf-version">v502 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2705,7 +2705,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v501 alpha</span>
+    <span class="vf-version">v502 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -8179,7 +8179,7 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
     })();
     /* ground plane */
     const gd=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({color:dark?0x111113:0xe8e4de,transparent:true,opacity:bZ<-0.05?0.18:0.35,depthWrite:false}));
-    gd.rotation.x=-Math.PI/2;scene.add(gd);
+    gd.rotation.x=-Math.PI/2;   /* v502: no grey ground plate (plain white background); kept, not added */
     /* metric floor plane (replaced on metric/step change) */
     let floorMesh=null;let _cur2d=null;
     function _zoneLabel(txt,col,bold){
