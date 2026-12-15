@@ -2690,7 +2690,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v504 alpha</span>
+    <span class="vf-version">v505 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2705,7 +2705,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v504 alpha</span>
+    <span class="vf-version">v505 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -7550,7 +7550,17 @@ function simVPState(slot,step){
     st.val=simAt(slot,step,(s,z)=>z?z[k]:null);
     st.wind=sc&&sc.meta&&sc.meta.wind_night_warm;
   }
-  st.src=st.grid?`grid, ${st.grid.cells.length} sensors (Radiance + EnergyPlus)`:`zone ${sel.name||''} (EnergyPlus)`;
+  /* v505: the other grids on the same storey (same sensor height within 0.5 m), same metric */
+  st.extra=[];
+  if(SIM_ALLZ&&st.grid&&st.arr&&sc&&sc.grids){
+    const k=U.tab==='comfort'?simCK(U.met):simTKey();
+    Object.entries(sc.grids).forEach(([nm,g])=>{
+      if(g===st.grid||!g||!g.cells||Math.abs((+g.z||0)-(+st.grid.z||0))>0.5)return;
+      const arr=g.fields&&g.fields[k]?g.fields[k]:(U.tab==='comfort'&&k===U.met?g.cells.map(q=>q[U.met]):null);
+      if(arr)st.extra.push({name:nm,grid:g,arr:arr});
+    });
+  }
+  st.src=st.grid?`grid, ${st.grid.cells.length} sensors (Radiance + EnergyPlus)`+(st.extra.length?`<br>+ ${st.extra.length} more zone grid${st.extra.length>1?'s':''} on this storey (numbers: ${sel.name})`:''):`zone ${sel.name||''} (EnergyPlus)`;
   return st;
 }
 const _f=(v,d=1)=>v!=null&&isFinite(v)?(+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):null;
@@ -7577,7 +7587,9 @@ function simOverlays(slot,R,sel,st){
         return li>=0?`<button class="${li===sel.i?'on':''}" onclick="setSimZone('${slot}',${li})">${z.name}${g}</button>`
                     :`<button disabled title="not simulated as a living zone">${z.name}</button>`;
       }).join('');
-      zo.innerHTML=`<div class="sim2-ovlab">zones</div><div class="sim2-seg sim2-col">${items}</div>`;
+      const nG=sel.gridNames?sel.gridNames.size:0;
+      const allB=nG>1?`<div class="sim2-seg sim2-col" style="margin-top:6px"><button class="${SIM_ALLZ?'on':''}" onclick="simToggleAllZ()" title="show the grids of all zones on the storey of the selected zone (the numbers stay the selected zone)">all grids on this storey</button></div>`:'';
+      zo.innerHTML=`<div class="sim2-ovlab">zones</div><div class="sim2-seg sim2-col">${items}</div>${allB}`;
     }
   }
   const mo=document.getElementById('simMetOv-'+slot);
@@ -7844,6 +7856,9 @@ function _simMatCol(id,roof){
 }
 /* v495: 2D plan view (orthographic, from above, north up) for every viewer */
 let SIM_2D=false;
+/* v505: show the grids of all zones on the storey of the selected zone at once (values / pie stay the selected zone) */
+let SIM_ALLZ=false;
+function simToggleAllZ(){SIM_ALLZ=!SIM_ALLZ;['A','B'].forEach(sl=>{const v=VIEWERS[sl];if(v&&v._setStep)v._setStep(SIM_STEP[sl]||0);else if(SIM_CASE[sl])simRender(sl);});}
 function simToggle2D(){SIM_2D=!SIM_2D;
   document.querySelectorAll('.sim2-2dbtn').forEach(b=>b.classList.toggle('on',SIM_2D));
   Object.values(VIEWERS).forEach(V=>{if(V&&V._set2d)V._set2d();});}
@@ -8228,18 +8243,22 @@ function buildSimViewer(container,c,simDataOrVizCache,slot){
       const fz=(_zi?_zi.z0:bZ)+0.02;
       _cur2d={zi:_zi,fz};
       if(st.grid&&st.arr){
-        const g=st.grid,res=(g.res||0.5)*1.01;
-        const vals=st.arr.map(v=>v==null?null:+v),ok=vals.filter(v=>v!=null);
-        const mn=Math.min(...ok),mx=Math.max(...ok),rr=Math.max(mx-mn,1e-6);
+        /* selected grid plus (v505, "all grids on this storey") the other grids of the storey, one shared colour stretch */
+        const sets=[{grid:st.grid,arr:st.arr,fz:fz}].concat((st.extra||[]).map(e=>{const zz=_vZones.find(z=>z.name===e.name);return {grid:e.grid,arr:e.arr,fz:(zz?zz.z0:fz-0.02)+0.02};}));
+        const okAll=[];sets.forEach(S=>S.arr.forEach(v=>{if(v!=null)okAll.push(+v);}));
+        const mn=Math.min(...okAll),mx=Math.max(...okAll),rr=Math.max(mx-mn,1e-6);
         const cg=new THREE.Group();cg.isGroup=true;
-        g.cells.forEach((cell,k)=>{
-          const v=vals[k];if(v==null)return;
-          const t=Math.max(0,Math.min(1,st.norm(v)*0.6+((v-mn)/rr)*0.4));
-          const[r,gg,b]=simCmap(t,st.cmap);
-          const mesh=new THREE.Mesh(new THREE.PlaneGeometry(res,res),new THREE.MeshBasicMaterial({color:new THREE.Color(r,gg,b),transparent:true,opacity:0.88,side:THREE.DoubleSide}));
-          mesh.rotation.x=-Math.PI/2;mesh.position.set(cell.x,fz,-cell.y);
-          mesh.userData.k=k;mesh.userData.grid=g;mesh.userData.scn=st.near;mesh.userData.cellVal=t;
-          cg.add(mesh);
+        sets.forEach(S=>{
+          const g=S.grid,res=(g.res||0.5)*1.01;
+          g.cells.forEach((cell,k)=>{
+            const v=S.arr[k]==null?null:+S.arr[k];if(v==null)return;
+            const t=Math.max(0,Math.min(1,st.norm(v)*0.6+((v-mn)/rr)*0.4));
+            const[r,gg,b]=simCmap(t,st.cmap);
+            const mesh=new THREE.Mesh(new THREE.PlaneGeometry(res,res),new THREE.MeshBasicMaterial({color:new THREE.Color(r,gg,b),transparent:true,opacity:0.88,side:THREE.DoubleSide}));
+            mesh.rotation.x=-Math.PI/2;mesh.position.set(cell.x,S.fz,-cell.y);
+            mesh.userData.k=k;mesh.userData.grid=g;mesh.userData.scn=st.near;mesh.userData.cellVal=t;
+            cg.add(mesh);
+          });
         });
         floorMesh=cg;group.add(floorMesh);
       }else{
