@@ -4260,7 +4260,9 @@ function hideDataLoadFailure(){
    folder access uses the File System Access API where the browser supports
    it (Chrome/Edge: real, persistent reads/writes to a folder you pick);
    elsewhere it falls back to an in-memory, session-only file list. */
-const ADMIN_PASSWORD='pentice';
+const ADMIN_PASSWORD='Pentice';
+/* v506: password check ignores case and surrounding spaces (Pentice = pentice) */
+const vfPwOk=v=>String(v||'').trim().toLowerCase()===ADMIN_PASSWORD.toLowerCase();
 /* v491 clean_mode / info_mode. clean_mode is the default; info_mode (all explanations) is opened by a
    triple click on the dark mode icon and a password, and closed the same way (no password). The choice
    is remembered and sent to the shoebox frame. */
@@ -4277,7 +4279,7 @@ function vfToggleInfoMode(){
   if(vfInfoOn()){vfSetInfo(false);return;}
   const pw=window.prompt('info_mode: password');
   if(pw==null)return;
-  if(pw.trim().toLowerCase()===ADMIN_PASSWORD)vfSetInfo(true);else window.alert('Wrong password.');
+  if(vfPwOk(pw))vfSetInfo(true);else window.alert('Wrong password.');
 }
 /* triple click on a dark mode icon: the first click toggled the theme, so undo it, then switch the mode */
 function vfTripleWire(btn,undo){
@@ -4924,7 +4926,7 @@ function renderAdminView(){
 }
 function attemptUnlock(){
   const pw=document.getElementById('gatePw').value;
-  if(pw===ADMIN_PASSWORD){adminUnlocked=true;renderAdminView();}
+  if(vfPwOk(pw)){adminUnlocked=true;renderAdminView();}
   else{document.getElementById('gateError').textContent='Incorrect password.';}
 }
 function wireAdminInteractions(){
@@ -11057,6 +11059,7 @@ function blinkDynamicFindings(){
 const REV_GUY='<svg class="rev-guy" viewBox="0 0 83.1 84.63" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="currentColor"><path d="M19.96,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/><path d="M56.02,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z"/><path class="gy-arm" d="M76.54,34.74c-5.37,2.87-11.9,1.4-15.57-3.2-.74-.93-.44-2.33.62-2.89l18.18-9.73c1.05-.56,2.38-.05,2.75,1.09,1.79,5.6-.61,11.85-5.98,14.73Z"/><path d="M.51,38.19c1.72-5.84,7.36-9.46,13.21-8.84,1.19.13,1.96,1.32,1.62,2.47l-5.84,19.77c-.34,1.15-1.64,1.73-2.7,1.19-5.25-2.66-8.01-8.76-6.29-14.6Z"/><path d="M60.57,49.06l-8.07-36.61h-.02c-1.21-7.07-7.35-12.45-14.77-12.45s-13.55,5.38-14.77,12.45h-.01l-7.74,37.52c-.03.13-.05.27-.08.4l-.03.14h0c-.15.87-.23,1.75-.23,2.65,0,10.57,10.35,19.15,23.12,19.15s23.12-8.57,23.12-19.15c0-1.41-.19-2.78-.54-4.1ZM37.99,25.21c-5.8,0-10.5-4.7-10.5-10.5s4.7-10.5,10.5-10.5,10.5,4.7,10.5,10.5-4.7,10.5-10.5,10.5Z"/></g></svg>';
 function findingLocked(id){
   if(adminUnlocked)return false;
+  if(id==='disclaimer')return false; /* v506: naturalistic fallacy stays public */
   let lock=false;
   FINDINGS.forEach(g=>{if(/^[BC]\s/.test(g.group)&&g.items.some(x=>x.id===id))lock=true;});
   return lock;
@@ -11068,7 +11071,7 @@ function renderFindingLock(id){
     <button class="gate-btn rev-btn" id="revBtn" type="button">Unlock</button>
     <div class="gate-error" id="revErr"></div></div>`;
   const go=()=>{const v=document.getElementById('revPw').value;
-    if(v===ADMIN_PASSWORD){adminUnlocked=true;showFinding(id);}
+    if(vfPwOk(v)){adminUnlocked=true;showFinding(id);}
     else document.getElementById('revErr').textContent='Incorrect password.';};
   document.getElementById('revBtn').addEventListener('click',go);
   document.getElementById('revPw').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
