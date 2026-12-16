@@ -706,7 +706,6 @@ html[data-theme="dark"] .viewer3d-fs-btn:hover{background:rgba(11,10,22,0.95);co
   width:auto;
 }
 /* fullscreen: hide all but viewer, TCP/HSP buttons and slider */
-.sim-fs-wrap.sim-fullscreen .sim-ndp-wrap{display:none!important;}
 .sim-fs-wrap.sim-fullscreen .heat-legend{display:none!important;}
 .sim-fs-wrap.sim-fullscreen .diagram-caption{display:none!important;}
 .sim-fs-wrap.sim-fullscreen .sim-grid{display:none!important;}
@@ -2690,7 +2689,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v505 alpha</span>
+    <span class="vf-version">v506 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2705,7 +2704,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v505 alpha</span>
+    <span class="vf-version">v506 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -2947,7 +2946,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
         <h3>> Step 5: Simulation</h3>
         <p style="font-family:var(--mono);font-size:10px;color:var(--ink-faint);margin-bottom:8px;">scripts (Python): dxf_geometry.py, sim_corpus.py, hb_simulation.py, col_map_final.py, generate_viz_data.py, energyplus_cleanup.py</p>
         <p>A simplified building geometry is extracted from the building outline and morphological metrics of the spreadsheet (dxf_geometry.py). This is then passed to EnergyPlus (U.S. Department of Energy, 2023) via the Honeybee/Ladybug plugins (Roudsari &amp; Pak, 2013) for Grasshopper (hb_simulation.py). sim_corpus.py batches this process for the full corpus, running each case study once for present, 2050 and 2080 EPW files. Thermal comfort metrics are based on ASHRAE 55 (ASHRAE, 2020). The scripts produce two kinds of output:</p>
-        <ul style="margin:0 0 12px 18px;line-height:1.8;"><li>The summary metrics: TCP, HSP, NDP, which are written into the spreadsheet _cs.xlsx (col_map_final.py)</li><li>The full sensor point grid for TCP and HSP of the building interior. This is exported as JSONs for the 3D web viewer (generate_viz_data.py)</li></ul>
+        <ul style="margin:0 0 12px 18px;line-height:1.8;"><li>The summary metrics: TCP, HSP, CSP, which are written into the spreadsheet _cs.xlsx (col_map_final.py)</li><li>The full sensor point grid for TCP and HSP of the building interior. This is exported as JSONs for the 3D web viewer (generate_viz_data.py)</li></ul>
         <p style="font-family:var(--mono);font-size:10px;color:var(--ink-faint);font-style:italic;">Fun fact: before running energyplus_cleanup.py, the sim_output folder contained about 50GB of data for 44 case studies.</p>
         <h3>Output</h3>
         <p>After running the whole pipeline, the output contains: fully populated spreadsheet (all metrics, Köppen classification, simulation output, flags in "_cs.xlsx"), folder with extracted plans as .png ("plans"), weather data folder ("epw"), morphed weather data folder for 2050 and 2080 ("epw_morphed"), and the simulation output containing the data of each sensor point ("sim_output").</p>
@@ -2957,7 +2956,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
         <div class="sim-ashrae-warn" style="cursor:pointer;margin-bottom:10px;" onclick="(function(el){var b=el.querySelector('.saw-body'),open=el.classList.toggle('sim-ashrae-warn-open');b.style.display=open?'block':'none';el.querySelector('.lim-t').textContent=open?'x':'+'})(this)"><b>Corpus limitations</b> <span class="lim-t action-info-icon" style="margin-left:6px;font-size:11px;vertical-align:middle;">+</span><div class="saw-body" style="display:none;margin-top:8px;">The corpus works as a proof of concept but the number of drawn case studies is still too small to make statistically robust claims across the full range of Köppen classifications. Vernacular buildings are by their nature authorless, their documentation varies in precision, authorship and intent. The DXF drawings derived from that documentation inherit those inconsistencies, and human error in tracing, scaling and interpretation cannot be fully eliminated. Beyond precision, availability is a structural problem. Well-documented vernacular buildings are not evenly distributed across the globe, and the corpus reflects that. Coverage is patchy across climate zones and traditions, creating gaps that bias findings toward regions where documentation happens to exist.</div></div>
         <div class="sim-ashrae-warn" style="cursor:pointer;margin-bottom:10px;" onclick="(function(el){var b=el.querySelector('.saw-body'),open=el.classList.toggle('sim-ashrae-warn-open');b.style.display=open?'block':'none';el.querySelector('.lim-t').textContent=open?'x':'+'})(this)"><b>Methodological limitations</b> <span class="lim-t action-info-icon" style="margin-left:6px;font-size:11px;vertical-align:middle;">+</span><div class="saw-body" style="display:none;margin-top:8px;">Correlation findings cannot be read as prescriptive without simulation validation. Identifying a morphological pattern in the corpus is not the same as proving that the pattern drives thermal performance. The future climate files carry their own uncertainty: the FWG morphing tool embeds approximately 18 years of additional warming into the morphed EPWs, meaning the files labelled 2050 and 2080 represent conditions closer to 2068 and 2098. These are conservative approximations, not exact projections. Additionally, only the SSP5-8.5 high-end warming pathway is modelled. Without a comparison run against a moderate scenario such as SSP2-4.5, it is not possible to determine whether the performance failures and adaptation recommendations are specific to worst-case warming or hold across a range of climate trajectories.</div></div>
         <div class="sim-ashrae-warn" style="cursor:pointer;margin-bottom:10px;" onclick="(function(el){var b=el.querySelector('.saw-body'),open=el.classList.toggle('sim-ashrae-warn-open');b.style.display=open?'block':'none';el.querySelector('.lim-t').textContent=open?'x':'+'})(this)"><b>Simulation limitations</b> <span class="lim-t action-info-icon" style="margin-left:6px;font-size:11px;vertical-align:middle;">+</span><div class="saw-body" style="display:none;margin-top:8px;">The EnergyPlus models assume simplified geometry and uniform material properties. Real vernacular buildings are neither. Occupancy schedules, infiltration rates and internal heat gain assumptions are standardised across typologies that are culturally and climatically diverse, introducing systematic error that cannot be fully quantified. Simulations also treat each building as an isolated object, without accounting for urban context, neighbouring buildings, vegetation or heat island effects.</div></div>
-        <div class="sim-ashrae-warn" style="cursor:pointer;margin-bottom:10px;" onclick="(function(el){var b=el.querySelector('.saw-body'),open=el.classList.toggle('sim-ashrae-warn-open');b.style.display=open?'block':'none';el.querySelector('.lim-t').textContent=open?'x':'+'})(this)"><b>Metric limitations</b> <span class="lim-t action-info-icon" style="margin-left:6px;font-size:11px;vertical-align:middle;">+</span><div class="saw-body" style="display:none;margin-top:8px;">The Artmann NDP threshold of 1000 h/yr assumes a meaningful diurnal temperature differential that humid climates structurally cannot provide. The metric is inapplicable to a significant portion of the Köppen range, meaning that for humid-zone typologies the primary passive cooling metric used in this study is invalid, and performance in those climates is evaluated without an equivalent quantitative benchmark.</div></div>
+        <div class="sim-ashrae-warn" style="cursor:pointer;margin-bottom:10px;" onclick="(function(el){var b=el.querySelector('.saw-body'),open=el.classList.toggle('sim-ashrae-warn-open');b.style.display=open?'block':'none';el.querySelector('.lim-t').textContent=open?'x':'+'})(this)"><b>Metric limitations</b> <span class="lim-t action-info-icon" style="margin-left:6px;font-size:11px;vertical-align:middle;">+</span><div class="saw-body" style="display:none;margin-top:8px;">The ASHRAE 55 adaptive comfort model is defined for prevailing outdoor temperatures between 10 °C and 33.5 °C. Outside this range the comfort band is held flat (clamped), so TCP, HSP and CSP in very cold and very hot climates are an extrapolation. Humidity is not part of the model.</div></div>
         <div class="sim-ashrae-warn" style="cursor:pointer;margin-bottom:10px;" onclick="(function(el){var b=el.querySelector('.saw-body'),open=el.classList.toggle('sim-ashrae-warn-open');b.style.display=open?'block':'none';el.querySelector('.lim-t').textContent=open?'x':'+'})(this)"><b>Tool limitations</b> <span class="lim-t action-info-icon" style="margin-left:6px;font-size:11px;vertical-align:middle;">+</span><div class="saw-body" style="display:none;margin-top:8px;">vernacularBIGBROTHER currently matches analogues based on climate proximity. What has not yet been run is the cross-simulation that would verify whether the analogue building actually outperforms the selected building when both are tested under the same EPW. Until that runs, the analogue relationship is suggestive rather than proven.</div></div>
         <p style="color:var(--ink-faint);font-size:13px;margin-top:24px;">These limitations are not failures. They are the research agenda that a growing corpus, expanded simulation coverage across multiple climate scenarios and continued methodological refinement will address.</p>
       </div>
@@ -3285,7 +3284,7 @@ function processCases(rawArray){
     if(!c.sim.topMean)c.sim.topMean=[null,null,null];
     /* hasSim: Excel yellow columns not yet populated for most pipeline runs.
        EGG_SHAPES (DXF-processed cases) is the primary signal; actual Excel
-       sim values (TCP/NDP/HSP) take over once the yellow columns are filled. */
+       sim values (TCP/HSP) take over once the yellow columns are filled. */
     c.hasSim=!!(EGG_SHAPES&&EGG_SHAPES[c.id])||
              !!(c.sim&&(c.sim.comfort[0]!=null||c.sim.ndp[0]!=null||c.sim.oh[0]!=null));
     /* c.tags always computed from real (or null-safe) field values, was
@@ -5127,10 +5126,7 @@ function arMorph(c){
     } else if(lo&&h2>=3){
       chunks.push({t:'p',h:arNote(`Low thermal mass: fast response to outdoor swings, useful for winter warm-up, howver no summer peaks won't be bufferd. As summer heat rises in ${k2}, outdoor heat will influence indoor temperatures directly. `)+arRef('szokolay2008')});
     } else if(hi){
-      chunks.push({t:'p',h:arNote(`High thermal mass${tmpm2?` (≈${tmpm2} kJ/m²K)`:''}. In ${AR_KL[k0]||k0}, effectiveness depends on NDP. `)+arRef('szokolay2008')});
-    }
-    if(hi&&h2>=3){
-      chunks.push({t:'p',h:arNote(`Artmann et al. (2007) establish a critical threshold of 1,000 NDP hours per year (Jun-Aug) for thermal mass to remain effective. Below this threshold, the mass begins heating up across days rather than buffering it. Under 2080 SSP5-8.5 in ${k2}, this threshold is increasingly at risk. `)+arRef('artmann2007')});
+      chunks.push({t:'p',h:arNote(`High thermal mass${tmpm2?` (≈${tmpm2} kJ/m²K)`:''}. In ${AR_KL[k0]||k0}, it works best where summer nights are cool enough to release the stored heat. `)+arRef('szokolay2008')});
     }
   }
 
@@ -5289,26 +5285,6 @@ function arSim(c){
     chunks.push({t:'p',h:base+trend});
   }
 
-  /* ── NDP ─────────────────────────────────────────────────────────── */
-  if(ndp&&ndp[0]!=null){
-    const n0=+ndp[0],n1=ndp[1]!=null?+ndp[1]:null,n2=ndp[2]!=null?+ndp[2]:null;
-    let h;
-    if(n0===0||n0<50){
-      h=arNote(`NDP = ${Math.round(n0)} h/yr, basically zero. Nights in summer never get cool enough for the walls to discharge. Night ventilation won't help here focus on shading and cross-ventilation instead. `)+arRef('artmann2007');
-    } else if(n0<NT){
-      h=arWarn(`NDP = ${Math.round(n0)} h/yr, already below the 1,000 h/yr threshold. Summer nights are not cool enough for the walls to properly discharge. In a heavy building this means the mass stores up heat day after day instead of releasing it. `)+arRef('artmann2007');
-    } else if(n2!=null&&n2<NT&&(n1==null||n1>=NT)){
-      h=arWarn(`NDP = ${Math.round(n0)} h/yr now, but by 2080 it drops to ${Math.round(n2)} h/yr below the 1,000 h/yr threshold. Night cooling stays viable to mid-century but stops working by end of century. Plan ahead. `)+arRef('artmann2008')+arRef('artmann2007');
-    } else if(n1!=null&&n1<NT){
-      h=arWarn(`NDP drops below 1,000 h/yr by 2050: projected ${Math.round(n1)} h/yr. Within 25 years nights won't be cool enough for the thermal mass to work. `)+arRef('artmann2008')+arRef('artmann2007');
-    } else {
-      const drop=n2!=null?Math.round(n0-n2):0;
-      if(drop>800) h=arNote(`NDP = ${Math.round(n0)} h/yr now, falling to ${n2!=null?Math.round(n2):'-'} h/yr by 2080 (−${drop} h/yr). Still above threshold, but the gap is closing. `)+arRef('artmann2008')+arRef('artmann2007');
-      else if(drop>400) h=arNote(`NDP = ${Math.round(n0)} h/yr > ${n2!=null?Math.round(n2):'-'} h/yr in 2080. Steady decline but stays above 1,000 h/yr. Night ventilation stays effective. `)+arRef('artmann2008')+arRef('artmann2007');
-      else h=arOk(`NDP strong: ${Math.round(n0)} h/yr now${n2!=null?' > '+Math.round(n2)+' h/yr by 2080':''}. Well above 1,000 h/yr all century. Night ventilation keeps working. `)+arRef('artmann2007');
-    }
-    chunks.push({t:'p',h});
-  }
 
   /* ── HSP ─────────────────────────────────────────────────────────── */
   if(hsp&&hsp[0]!=null){
@@ -5353,34 +5329,15 @@ function arSim(c){
   /* ── Adaptation priorities (smart gating) ────────────────────────── */
   const tcpCrit=tcp&&tcp[2]!=null&&+tcp[2]<50;
   const tcpMod=tcp&&tcp[2]!=null&&+tcp[2]<65&&!tcpCrit;
-  const ndpBelow=ndp&&ndp[0]!=null&&+ndp[0]<NT;
-  const ndpCross2080=ndp&&ndp[2]!=null&&+ndp[2]<NT&&(ndp[0]==null||+ndp[0]>=NT);
-  const ndpCross2050=ndp&&ndp[1]!=null&&+ndp[1]<NT;
   const hspCrit=hsp&&hsp[2]!=null&&+hsp[2]>1500;
   const topHot=top&&top[2]!=null&&+top[2]>28;
   /* Night-flush only relevant if: climate allows night cooling (not always hot nights)
      AND thermal mass is meaningful (temperate/continental/arid, not deeply tropical) */
   const nightCoolClimate=['temperate','continental','mediterranean','steppe','desert'].includes(fam2);
   const hasMass=c.thermalMass!=null&&+c.thermalMass>2000;
-  const ndpWasUseful=ndp&&ndp[0]!=null&&+ndp[0]>300;
-  const ndpNightFlushRelevant=nightCoolClimate&&hasMass&&ndpWasUseful;
 
-  if(tcpCrit||ndpBelow||ndpCross2080||ndpCross2050||hspCrit||topHot||tcpMod){
+  if(tcpCrit||hspCrit||topHot||tcpMod){
     let li='';
-    if((ndpCross2080||ndpCross2050)&&ndpNightFlushRelevant){
-      li+=`<p class="ar-adapt-item">As NDP drops, look at whether you can get more out of night ventilation bigger openable windows, cross-ventilation or roof vents before switching to mechanical night cooling. ${arRef('artmann2007')}</p>`;
-    }
-    if(ndpBelow&&hasMass&&nightCoolClimate){
-      /* In arid/steppe climates thermal mass works through diurnal time-shifting
-         (peak delayed 8-12 h), not NDP discharge. Artmann threshold is temperate-only.
-         Show the correct framing instead of the "lighter construction" advice. */
-      const _isAridFam=['desert','steppe'].includes(fam2);
-      if(_isAridFam){
-        li+=`<p class="ar-adapt-item">NDP is low but in desert climates thermal mass works differently: the high diurnal swing means walls time-shift peak heat by 8-12 hours so midday heat only arrives at night when conditions are cooler. The Artmann 1,000 h/yr threshold is modeled for temperate climates and does not apply here. Keep the mass. ${arRef('artmann2007')}${arRef('givoni1976')}</p>`;
-      } else {
-        li+=`<p class="ar-adapt-item">NDP already below threshold: the walls can't cool down at night. It might be worth considering whether a lighter, better-insulated building with some mechanical cooling would do better than heavy construction here. ${arRef('szokolay2008')}</p>`;
-      }
-    }
     if(hspCrit){
       li+=`<p class="ar-adapt-item">Add shading on east and west windows they get low-angle morning and afternoon sun that overhangs can't block. Shutters or external louvres work well. A white reflective roof also helps. ${arRef('olgyay1963')}</p>`;
     }
@@ -9862,8 +9819,7 @@ function wireAllFcInfo(){}
 
 /* ─────────────────────────────────────────────────────────────────────────────
    THERMAL MASS FINDING, simulation-driven, per Köppen zone
-   Sources: Artmann et al. (2007) NDP threshold 1000 h/yr;
-            Givoni (1976, 1994) arid/tropical zone assessment;
+   Sources: Givoni (1976, 1994) arid/tropical zone assessment;
             Szokolay (2008) zone viability summary.
    ─────────────────────────────────────────────────────────────────────────── */
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -9871,7 +9827,7 @@ function wireAllFcInfo(){}
    ─────────────────────────────────────────────────────────────────────────── */
 /* ─── Best Strategies: data-driven recommendation engine ─────────────────────
    For each Köppen zone: derive ranked adaptive interventions from actual
-   simulation data (NDP, TCP, HSP trajectories). Short, actionable, numbered.
+   simulation data (TCP, HSP trajectories). Short, actionable, numbered.
    ─────────────────────────────────────────────────────────────────────────── */
 
 function stratRecs(zone,ndp,tcp,hsp,avgSwing){
@@ -9888,24 +9844,17 @@ function stratRecs(zone,ndp,tcp,hsp,avgSwing){
   /* 1 Thermal mass viability */
   if(isArid){
     if(swingOk){
-      recs.push({title:'Maximize wall thickness',body:`Diurnal swing ${avgSwing.toFixed(1)}\u00b0C (Givoni threshold >${gt}\u00b0C). Time-lag strategy is viable: thick earth or stone walls delay peak heat by 8\u201312 h. Maintain or increase wall mass. NDP metric not applicable here (22\u00b0C ceiling does not fit desert nights). ${arRef('givoni1976')}`,color:'var(--moss,#2d7a2d)'});
+      recs.push({title:'Maximize wall thickness',body:`Diurnal swing ${avgSwing.toFixed(1)}\u00b0C (Givoni threshold >${gt}\u00b0C). Time-lag strategy is viable: thick earth or stone walls delay peak heat by 8\u201312 h. Maintain or increase wall mass. ${arRef('givoni1976')}`,color:'var(--moss,#2d7a2d)'});
     }else{
       recs.push({title:'Monitor diurnal swing',body:`Swing ${avgSwing.toFixed(1)}\u00b0C is below the Givoni threshold of ${gt}\u00b0C for effective time-lag. Mass benefit is marginal; nights are not cool enough to fully discharge stored heat. ${arRef('givoni1976')}`,color:'var(--ochre)'});
     }
   }else if(isTropical){
-    recs.push({title:'Avoid high thermal mass',body:`NDP ${f(ndp[0])} h/yr at present. Nights are too warm for effective discharge. High mass accumulates heat rather than buffering it. Low-mass lightweight construction is the vernacularly confirmed response in this zone. ${arRef('artmann2007')}${arRef('rapoport1969')}`,color:'var(--rust)'});
+    recs.push({title:'Avoid high thermal mass',body:`Nights stay too warm for stored heat to discharge. High mass accumulates heat rather than buffering it. Low-mass lightweight construction is the vernacularly confirmed response in this zone. ${arRef('artmann2007')}${arRef('rapoport1969')}`,color:'var(--rust)'});
   }else{
-    const ndpNow=ndp[0];const ndpEnd=ndp[2];const margin=ndpNow!=null?ndpNow-1000:null;
-    if(ndpNow!=null&&ndpNow<1000){
-      if(['desert','steppe'].includes(family)){
-        recs.push({title:'Thermal mass: time-shift mode',body:`NDP ${f(ndpNow)} h/yr in a desert/steppe climate. The Artmann 1,000 h/yr threshold is modeled for temperate climates. Here thermal mass works by time-shifting peak heat 8-12 hours, not by discharging to cool night air. High diurnal swing makes mass effective even with low NDP. ${arRef('artmann2007')}${arRef('givoni1976')}`,color:'var(--ochre)'});
-      } else {
-        recs.push({title:'Reassess thermal mass strategy',body:`NDP ${f(ndpNow)} h/yr already below the Artmann threshold of 1,000 h/yr. Mass is accumulating heat across successive days. Consider reducing mass and introducing mechanical night cooling or prioritising cross-ventilation over storage. ${arRef('artmann2007')}`,color:'var(--rust)'});
-      }
-    }else if(ndpEnd!=null&&ndpEnd<1000){
-      recs.push({title:'Reinforce night ventilation now',body:`NDP ${f(ndpNow)} h/yr at present but projected to reach ${f(ndpEnd)} h/yr by 2080, crossing the Artmann threshold. Thermal mass remains viable through 2050 but future-proofing requires larger operable openings and clear cross-ventilation paths to maintain discharge capacity. ${arRef('artmann2008')}${arRef('artmann2007')}`,color:'var(--ochre)'});
+    if(swingOk){
+      recs.push({title:'Thermal mass: maintain',body:`Diurnal swing ${avgSwing.toFixed(1)}\u00b0C (Givoni threshold >${gt}\u00b0C). Walls can store daytime heat and release it on cool nights. Keep operable openings large enough for night ventilation. ${arRef('givoni1976')}`,color:'var(--moss,#2d7a2d)'});
     }else{
-      recs.push({title:'Thermal mass: maintain',body:`NDP ${f(ndpNow)} > ${f(ndpEnd)} h/yr. Above the Artmann threshold (1,000 h/yr) across all scenarios. Night discharge strategy remains viable. Ensure operable openings are large enough to fully exploit available cool hours. ${arRef('artmann2007')}`,color:'var(--moss,#2d7a2d)'});
+      recs.push({title:'Thermal mass: limited benefit',body:`Diurnal swing ${avgSwing.toFixed(1)}\u00b0C is below the Givoni threshold of ${gt}\u00b0C. Nights are not cool enough to fully discharge stored heat; prioritise shading and cross-ventilation. ${arRef('givoni1976')}`,color:'var(--ochre)'});
     }
   }
 
@@ -9944,7 +9893,7 @@ function stratRecs(zone,ndp,tcp,hsp,avgSwing){
 function stratZoneHTML(zone){
   const cases=CASES.filter(c=>{
     const k=(Array.isArray(c.koppen)?c.koppen[0]:c.koppen)||'';
-    return k===zone&&c.sim&&(c.sim.ndp||c.sim.comfort);
+    return k===zone&&c.sim&&(c.sim.comfort||c.sim.oh);
   });
   const n=cases.length;
   if(!n)return`<p style="font-size:11px;color:var(--ink-faint);padding:12px 0;">No simulation data for ${zone} yet.</p>`;
@@ -9958,7 +9907,6 @@ function stratZoneHTML(zone){
   const rows=['Present','2050','2080'].map((scn,i)=>`<tr>
     <td style="padding:4px 8px 4px 0;font-weight:600;white-space:nowrap;">${scn}</td>
     <td style="padding:4px 6px;">${tcp[i]!=null?fi(tcp[i])+'%':'\u2014'}</td>
-    <td style="padding:4px 6px;color:${ndp[i]!=null&&ndp[i]<1000?'var(--rust)':'inherit'}">${fi(ndp[i])} h/yr</td>
     <td style="padding:4px 6px;">${fi(hsp[i])} h/yr</td>
   </tr>`).join('');
   const recs=stratRecs(zone,ndp,tcp,hsp,avgSwing);
@@ -9973,7 +9921,6 @@ function stratZoneHTML(zone){
       <thead><tr style="border-bottom:1px solid var(--line);">
         <th style="text-align:left;padding:4px 0;font-size:9px;color:var(--ink-faint);">SCENARIO</th>
         <th style="text-align:left;padding:4px 6px;font-size:9px;color:var(--ink-faint);">TCP</th>
-        <th style="text-align:left;padding:4px 6px;font-size:9px;color:var(--ink-faint);">NDP</th>
         <th style="text-align:left;padding:4px 6px;font-size:9px;color:var(--ink-faint);">HSP</th>
       </tr></thead>
       <tbody>${rows}</tbody>
@@ -9981,7 +9928,7 @@ function stratZoneHTML(zone){
     <div class="fc-tmrow" style="margin-bottom:12px;"><span class="tm-label">Diurnal swing${swingEst?' (zone typical*)':' (EPW mean)'}</span><span>${f1(avgSwing)}\u00b0C${swingEst?'<span style="font-size:9px;color:var(--ink-faint);"> \u2014 Givoni 1976</span>':''}</span></div>
     <p style="font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin:0 0 8px;">ADAPTIVE RECOMMENDATIONS &nbsp;||&nbsp; ${n} case stud${n===1?'y':'ies'} in zone</p>
     ${recHtml}
-    <div class="fc-datatag">NDP: Artmann (2007) | Solar shading: Olgyay (1963) | Ventilation: Givoni (1994) | n=${n} simulated</div>`;
+    <div class="fc-datatag">Thermal mass: Givoni (1976) | Solar shading: Olgyay (1963) | Ventilation: Givoni (1994) | n=${n} simulated</div>`;
 }
 
 function wwrBlock(){
@@ -10151,7 +10098,7 @@ const ZONE_TM_LIT={
   'BSk':'Cold semi-arid: mass effective; continental nights provide discharge. Szokolay (2008).',
   'Csa':'Mediterranean hot-summer: mass effective at present; threatened under SSP5-8.5 warming. Artmann et al. (2007).',
   'Csb':'Mediterranean warm-summer: mass effective; discharge increasingly constrained by 2080. Artmann et al. (2007).',
-  'Cfa':'Humid subtropical: borderline \u2014 warm nights limit discharge. Monitor NDP closely. Artmann et al. (2007).',
+  'Cfa':'Humid subtropical: borderline \u2014 warm nights limit discharge. Artmann et al. (2007).',
   'Cfb':'Temperate oceanic: primary calibration zone for Artmann et al. (2007). Robust at present; declining.',
   'Cfc':'Subpolar oceanic: mass robustly effective. Artmann et al. (2007).',
   'Dfa':'Hot-summer continental: mass highly effective; cold nights guarantee full discharge. Artmann et al. (2007).',
@@ -10159,7 +10106,7 @@ const ZONE_TM_LIT={
   'Dfc':'Subarctic: mass effective; extreme night temperatures ensure complete discharge. Artmann et al. (2007).',
   'Dwa':'Monsoon continental: mass effective in dry season. Artmann et al. (2007).',
   'Dwb':'Monsoon warm-summer continental: mass effective. Artmann et al. (2007).',
-  'Af':'Tropical rainforest: nights remain warm year-round; NDP typically <200 h/yr. Mass counterproductive. Givoni (1994).',
+  'Af':'Tropical rainforest: nights remain warm year-round. Mass counterproductive. Givoni (1994).',
   'Am':'Tropical monsoon: limited night cooling; mass accumulates heat rather than discharging it. Givoni (1994).',
   'Aw':'Tropical savanna: dry-season nights provide some discharge; wet season problematic. Givoni (1994).',
 };
@@ -10211,8 +10158,6 @@ function tmSimStats(zone){
   };
 }
 
-function tmNdpColor(v){return v==null?'var(--ink-faint)':v>=1000?'var(--moss,#2d7a2d)':'var(--rust)';}
-function tmNdpTag(v){if(v==null)return'\u2014';return Math.round(v)+' h/yr';}
 
 function tmZoneFamily(zone){
   const z=zone||'';
@@ -10235,8 +10180,7 @@ function tmZoneInterpretation(zone,family,avgSwing){
     return `<p style="font-size:10px;color:var(--ink-soft);margin-top:10px;line-height:1.55;">
       <b>Arid zone \u2014 primary viability indicator: diurnal swing.</b>
       Thermal mass here operates through time-lag (phase shift of 8\u201312 h), not nightly discharge.
-      Desert nights commonly sit at 25\u201332\u00b0C and never cross the Artmann 22\u00b0C ceiling, so the NDP metric
-      is <em>not applicable</em> here.
+      Desert nights commonly stay at 25\u201332\u00b0C, so the walls rely on the large day/night swing.
       Givoni (1976) threshold for effective mass: daily swing &gt;${gt}\u00b0C.
       This zone\u2019s mean swing: ${avgSwing!=null?avgSwing.toFixed(1)+'°C':'\u2014'} \u2014
       <b style="color:${swingOk?'var(--moss,#2d7a2d)':'var(--rust)'}">${swingOk?'above threshold ':'below threshold '}</b>.
@@ -10246,8 +10190,7 @@ function tmZoneInterpretation(zone,family,avgSwing){
   if(family==='tropical'){
     return `<p style="font-size:10px;color:var(--ink-soft);margin-top:10px;line-height:1.55;">
       <b>Tropical zone \u2014 mass strategy not applicable.</b>
-      The Artmann NDP metric gives near-zero values by construction: the 22\u00b0C ceiling is never
-      reached in warm-humid summers. Vernacular selection in this zone moved toward lightweight
+      Nights stay warm in warm-humid summers, so stored heat cannot discharge. Vernacular selection in this zone moved toward lightweight
       construction and cross-ventilation \u2014 precisely the correct response to warm nights and
       high humidity. Low thermal mass here is evidence of correct climate adaption.
       TCP/HSP trajectory is the most informative output.
@@ -10256,20 +10199,20 @@ function tmZoneInterpretation(zone,family,avgSwing){
   }
   if(family==='mediterranean'){
     return `<p style="font-size:10px;color:var(--ink-soft);margin-top:10px;line-height:1.55;">
-      <b>Mediterranean zone \u2014 both NDP and diurnal swing informative.</b>
+      <b>Mediterranean zone \u2014 indicator: diurnal swing.</b>
       Hot dry summers with still-cool nights make this zone well-suited for thermal mass at present.
-      As nights warm under SSP5-8.5, NDP approaches the Artmann threshold faster than in oceanic
-      or continental zones. Diurnal swing (Givoni threshold &gt;${gt}\u00b0C; mean here:
-      ${avgSwing!=null?avgSwing.toFixed(1)+'°C':'\u2014'}) is a secondary confirmatory indicator.
+      As nights warm under SSP5-8.5, the cool-night window narrows faster than in oceanic
+      or continental zones. Givoni threshold &gt;${gt}\u00b0C; mean swing here:
+      ${avgSwing!=null?avgSwing.toFixed(1)+'°C':'\u2014'}.
       <br>Artmann et al. (2007); Givoni (1976).
     </p>`;
   }
   /* temperate / continental */
   return `<p style="font-size:10px;color:var(--ink-soft);margin-top:10px;line-height:1.55;">
-    <b>Temperate / continental zone \u2014 primary indicator: NDP (Artmann 2007).</b>
-    Diurnal swing contextual: it drives NDP variance within the zone.
+    <b>Temperate / continental zone \u2014 indicator: diurnal swing.</b>
+    Cool summer nights let the walls release stored heat.
     Givoni general threshold &gt;${gt}\u00b0C; mean here: ${avgSwing!=null?avgSwing.toFixed(1)+'°C':'\u2014'}.
-    <br>Artmann, N., Manz, H., &amp; Heiselberg, P. (2007). <em>Applied Energy</em>, 84(2), 187\u2013201.
+    <br>Givoni, B. (1976). <em>Man, Climate and Architecture</em> (2nd ed.).
   </p>`;
 }
 
@@ -10288,27 +10231,13 @@ function thermalMassZoneRows(zone){
   const gt=tmGivoniThreshold(zone);
   const swingOk=avgSwing!=null&&avgSwing>=gt;
 
-  /* threshold crossing */
-  const crossesByScn=s.ndp.map(v=>v!=null&&v<1000);
   let alert='';
-  if(isArid){
-    alert=`<p class="ar-note" style="margin:6px 0 8px;font-size:11px;">Arid zone: NDP not the primary viability metric. See diurnal swing below. ${arRef('givoni1976')}</p>`;
-  }else if(isTropical){
-    alert=`<p class="ar-note" style="margin:6px 0 8px;font-size:11px;">Tropical/humid zone: NDP near zero by construction (22\u00b0C ceiling). Low mass in corpus likely reflects correct vernacular selection for ventilation in a tropical climate. ${arRef('artmann2007')}${arRef('rapoport1969')}</p>`;
-  }else if(crossesByScn[0]){
-    alert=`<p class="ar-warn" style="margin:6px 0 8px;">Thermal mass is not functioning as a passive cooling strategy in this zone. ${arRef('artmann2007')}</p>`;
-  }else if(!crossesByScn[0]&&crossesByScn[1]){
-    alert=`<p class="ar-note" style="margin:6px 0 8px;">NDP crosses the Artmann threshold by 2050. Strategy viable at present; compromised mid-century. ${arRef('artmann2007')}</p>`;
-  }else if(!crossesByScn[0]&&!crossesByScn[1]&&crossesByScn[2]){
-    alert=`<p class="ar-note" style="margin:6px 0 8px;">NDP crosses the Artmann threshold by 2080. Strategy viable through 2050. ${arRef('artmann2007')}</p>`;
+  if(isTropical){
+    alert=`<p class="ar-note" style="margin:6px 0 8px;font-size:11px;">Tropical/humid zone: low mass in corpus likely reflects correct vernacular selection for ventilation in a tropical climate. ${arRef('givoni1994')}</p>`;
   }
-
-  /* NDP primary or secondary label */
-  const ndpLabel=isArid?'NDP (not primary \u2014 see below)':isTropical?'NDP (not applicable \u2014 see below)':'NDP (Artmann 1000h)';
 
   const rows=['Present','2050','2080'].map((scn,i)=>`<tr>
       <td style="font-weight:600;white-space:nowrap;padding:4px 8px 4px 0;">${scn}</td>
-      <td style="color:${isArid||isTropical?'var(--ink-faint)':tmNdpColor(s.ndp[i])};font-weight:${isArid||isTropical?'400':'700'};padding:4px 6px;">${dynV(isArid||isTropical?fi(s.ndp[i])+' h/yr':tmNdpTag(s.ndp[i]))}</td>
       <td style="padding:4px 6px;">${dynV(f1(s.tcp[i])+'%')}</td>
       <td style="padding:4px 6px;">${dynV(fi(s.hsp[i])+' h/yr')}</td>
     </tr>`).join('');
@@ -10317,7 +10246,6 @@ function thermalMassZoneRows(zone){
     <table style="width:100%;border-collapse:collapse;font-size:11px;margin:6px 0 10px;">
       <thead><tr style="border-bottom:1px solid var(--line);">
         <th style="text-align:left;padding:4px 0;font-size:9px;color:var(--ink-faint);">SCENARIO</th>
-        <th style="text-align:left;padding:4px 6px;font-size:9px;color:var(--ink-faint);">${ndpLabel}</th>
         <th style="text-align:left;padding:4px 6px;font-size:9px;color:var(--ink-faint);">TCP</th>
         <th style="text-align:left;padding:4px 6px;font-size:9px;color:var(--ink-faint);">HSP</th>
       </tr></thead>
@@ -10334,7 +10262,7 @@ function thermalMassZoneRows(zone){
     ${s.tmpm2!=null?`<div class="fc-tmrow"><span class="tm-label">Mean thermal mass / floor area</span><span>${dynV(Math.round(s.tmpm2)+' kJ/m\u00b2K')}</span></div>`:''}
     <div class="fc-tmrow"><span class="tm-label">Simulated cases in zone</span><span>${dynV(s.n)}</span></div>
     ${tmZoneInterpretation(zone,family,avgSwing)}
-    <div class="fc-datatag">NDP: Jun\u2013Aug, T_outdoor &lt; T_indoor AND &lt; 22\u00b0C | Artmann (2007) | Givoni (1976) swing thresholds</div>`;
+    <div class="fc-datatag">Givoni (1976) swing thresholds</div>`;
 }
 
 function thermalMassZonePanel(zone,counts){
@@ -10975,14 +10903,14 @@ const FINDINGS=[
   {id:'thermalmass',title:'2. The thermal mass problem',eyebrow:'Recommendation strategy viability',
    body:()=>{
      return ''
-      +`<p style="line-height:1.65;margin-bottom:12px;">Thermal mass stores daytime heat in the building structure, like walls, and releases it during the night. This is only effective if the outdoor air cools enough at night to flush the stored heat before the next day. The critical metric in this context is Night Discharge Potential (NDP), defined by Artmann et al. (2007). NDP describes the number of summer hours (June-August) in which outdoor temperature is at the same time below indoor operative temperature and below 22°C.</p>`
-      +`<p style="line-height:1.65;margin-bottom:12px;">As the nights get warmer under the shifting climate, NDP declines. Artmann defines a threshold of 1000 hours per year (Artmann, 2007). Below this threshold, the mass can no longer discharge fully at night. This leads to an accumulation of heat over several days, essentially reversing the intended effect: the thermal mass turns into a heat source that keeps building up day after day. Thermal mass becomes a problem.</p>`
+      +`<p style="line-height:1.65;margin-bottom:12px;">Thermal mass stores daytime heat in the building structure, like walls, and releases it during the night. This is only effective if the outdoor air cools enough at night to flush the stored heat before the next day.</p>`
+      +`<p style="line-height:1.65;margin-bottom:12px;">As the nights get warmer under the shifting climate, the mass can no longer discharge fully at night. This leads to an accumulation of heat over several days, essentially reversing the intended effect: the thermal mass turns into a heat source that keeps building up day after day. Thermal mass becomes a problem.</p>`
       +`<p style="line-height:1.65;margin-bottom:12px;">Cool nights depend on the diurnal swing, which is the difference between daily maximum and minimum temperatures. A higher diurnal swing allows the thermal mass to release the stored heat at night before the next day. Givoni (1976) suggests a minimum diurnal swing of 8°C in temperate climates (Cfb, Dfb, Cfa) and 15°C in hotter and more arid climates (BWh, BSh) (Givoni, 1976).</p>`
-      +`<p style="line-height:1.65;margin-bottom:12px;">The Artmann NDP metric is limited in hot and arid climates, because the 22°C is based on a Central European climate. However, desert nights often remain above that temperature. Artmann's NDP will show as extremely low even when thermal mass is effective. In these climates the cooling relies on time-lag: the high thermal mass delays daytime heat by several hours (Givoni, 1976), so it only reaches the indoor environment when outdoor temperatures have dropped. Therefore, for hot and arid climate zones, diurnal swing, not NDP, is used to evaluate thermal mass viability.</p>`
+      +`<p style="line-height:1.65;margin-bottom:12px;">In hot and arid climates, desert nights often remain warm. There the cooling relies on time-lag: the high thermal mass delays daytime heat by several hours (Givoni, 1976), so it only reaches the indoor environment when outdoor temperatures have dropped. Therefore, for hot and arid climate zones, diurnal swing is used to evaluate thermal mass viability.</p>`
       +`<p style="line-height:1.65;margin-bottom:12px;">Another layer which isn't accounted for yet is supporting passive strategies such as windcatchers, courtyards and evaporative cooling pools that help the thermal mass to stay viable: the additional airflow and cooling effects which are helping with the discharge of stored heat (Fathy, 1986).</p>`
       +`<p style="line-height:1.65;margin-bottom:12px;">The availability of cool nights is driven by <em>diurnal swing</em>: the daily difference between maximum and minimum temperature. High swing means nights drop far below daytime peaks, giving mass sufficient time to discharge before the next heat cycle. Low swing means nights remain warm and discharge is partial or absent. Givoni (1976) identifies a minimum swing of approximately 8°C for thermal mass to deliver meaningful cooling in temperate and continental climates and above 15°C in hot arid climates where the mechanism differs fundamentally.</p>`
-      +`<p style="line-height:1.65;margin-bottom:12px;">The Artmann NDP metric has a significant limitation: its 22°C ceiling is calibrated for Central European summers. In hot arid climates (BW, BS), summer nights commonly sit at 25-32°C and never cross the 22°C threshold, so NDP appears near zero even where thermal mass is performing well. In desert climates, mass operates through a different mechanism: <em>time-lag</em>. A thick earth or stone wall shifts the indoor temperature peak by 8-12 hours, so midday heat only penetrates the interior at night when outdoor air is cooler. The strategy works not by discharging heat through night ventilation but by delaying its arrival. For arid zones the primary viability indicator is diurnal swing, not NDP. The zone selector below flags this distinction explicitly.</p>`
-      +`<p style="margin:16px 0 6px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);">NDP TCP HSP BY KÖPPEN ZONE</p>`
+      +`<p style="line-height:1.65;margin-bottom:12px;">In hot arid climates (BW, BS), summer nights commonly sit at 25-32°C. There mass operates through a different mechanism: <em>time-lag</em>. A thick earth or stone wall shifts the indoor temperature peak by 8-12 hours, so midday heat only penetrates the interior at night when outdoor air is cooler. The strategy works not by discharging heat through night ventilation but by delaying its arrival. For arid zones the primary viability indicator is diurnal swing. The zone selector below flags this distinction explicitly.</p>`
+      +`<p style="margin:16px 0 6px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);">TCP HSP BY KÖPPEN ZONE</p>`
       +thermalMassBlock()
       +`<p style="font-size:10px;color:var(--ink-faint);margin-top:14px;line-height:1.5;">Grouping: cases assigned to present-day Köppen zone. Each case contributes its present/2050/2080 simulation output to the zone’s rows. One case study contributes to exactly one zone.</p>`
       +`<p style="line-height:1.7;margin-bottom:12px;">Right now this tab only answers the question of thermal mass in a binary way. However, expanding into giving thermal mass recommendations, for example relating to wall thickness and material and therefore making the tab more differentiated could prove as valuable.</p>`;
@@ -10991,7 +10919,7 @@ const FINDINGS=[
   {id:'wwr',title:'3. Low WWR and Ventilation',eyebrow:'Recommendation openings',
    body:()=>{
      return ''
-      +`<p style="line-height:1.7;margin-bottom:12px;">Windows allow daylight to enter the building. In vernacular architecture they are also the primary source of ventilation/airflow through cross ventilation (Givoni, 1994). However, windows are the biggest contributor to solar heat gain (Duffie &amp; Beckman, 2013). Under warming, problems emerge: the solar heat gain increases while the cooling from ventilation decreases as nights stay warm (Artmann, Gyalistras, Manz &amp; Heiselberg, 2008; Intergovernmental Panel on Climate Change, 2021). Therefore, ventilation viability is also highly dependent on NDP (Artmann, 2007).</p>`
+      +`<p style="line-height:1.7;margin-bottom:12px;">Windows allow daylight to enter the building. In vernacular architecture they are also the primary source of ventilation/airflow through cross ventilation (Givoni, 1994). However, windows are the biggest contributor to solar heat gain (Duffie &amp; Beckman, 2013). Under warming, problems emerge: the solar heat gain increases while the cooling from ventilation decreases as nights stay warm (Artmann, Gyalistras, Manz &amp; Heiselberg, 2008; Intergovernmental Panel on Climate Change, 2021).</p>`
       +`<p style="line-height:1.7;margin-bottom:12px;">To draw further conclusions on how WWR and ventilation influence overheating (HSP) in different climate zones, more simulated case studies are required. At this point, there is only a slight trend of the overall corpus that suggests that with a higher WWR, HSP increases as well.</p>`
       +`<p style="line-height:1.7;margin-bottom:6px;">Of course, this represents only a correlation. As the corpus size increases, future analysis should investigate these trends within the individual Köppen zones as the influence of WWR on overheating may differ significantly between climates.</p>`
       +`<p style="margin:16px 0 6px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);">WWR VS. HSP CORPUS VIEW</p>`
@@ -11025,9 +10953,6 @@ const FINDINGS=[
         +fcInfo('Givoni wet-bulb threshold for evaporative cooling','Givoni (1994) charts the psychrometric limits of direct evaporative cooling and passive downdraught evaporative cooling (PDEC), finding that indoor temperatures achievable through direct evaporation converge on wet-bulb temperature. At Tw > 21°C, the maximum achievable indoor temperature (approximately Tw + 2°C) already exceeds ASHRAE 55 upper comfort limits for most occupancy conditions. This makes wet-bulb temperature the binding constraint, not dry-bulb. The threshold is widely cited as 21-22°C Tw for direct evaporation and somewhat higher (up to 24°C) for indirect or multi-stage systems.','Givoni, B. (1994). Passive and Low Energy Cooling of Buildings. Van Nostrand Reinhold. | Givoni, B. (1991). Performance and applicability of passive and low-energy cooling systems. Energy and Buildings, 17(3), 177-199.')
       +` Above roughly 21°C wet-bulb, the air already carries too much moisture to absorb more evaporation and the strategy fails regardless of system design.</p>`
       +`<p style="line-height:1.7;margin-bottom:12px;">This has direct consequences for warming projections. Wet-bulb temperature rises with both temperature and humidity. Under SSP5-8.5, the number of hours per year where wet-bulb exceeds 21°C increases significantly across the corpus's hot and warm climate zones Csa, BSh, BWh which are precisely the zones where vernacular evaporative strategies (windcatchers, malqafs, courtyard fountains) have historically been most important. The viability window is shrinking at the same time the need for cooling is growing.</p>`
-      +`<p style="line-height:1.7;margin-bottom:12px;">The corpus also reveals a paradox with NDP in desert climates. The Artmann NDP threshold is defined using a 22°C outdoor temperature ceiling. In BWh climates, summer nights regularly stay above 28°C, so NDP counts near zero even in buildings where the windcatcher strategy is functionally working. The windcatcher does not need outdoor air below 22°C it needs outdoor air cooler than the room. This is a different and more permissive condition. Low NDP in a desert case does not signal thermal mass failure; it signals that the Artmann threshold was not calibrated for that climate. `
-        +fcInfo('NDP limit in desert climates','The NDP definition (Artmann et al. 2007) counts Jun-Aug hours where outdoor dry-bulb is simultaneously below indoor temperature AND below 22°C. The 22°C ceiling was derived for Central European summer conditions (Cfb). In hot desert (BWh) and steppe (BSh) climates, this threshold makes NDP structurally near-zero, misleadingly suggesting that passive cooling is unavailable. In reality, windcatcher and courtyard strategies operate on a different mechanism convective air movement driven by temperature gradients between shaded interior and sunny exterior that does not require the 22°C floor condition. NDP is not a valid viability metric for these climates.','Artmann, N., Manz, H., & Heiselberg, P. (2007). Applied Energy, 84(2), 187-201.')
-      +`</p>`
       +`<p style="margin:16px 0 6px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);">CORPUS: WET-BULB HOURS > 21°C BY ZONE</p>`
       +wetBulbBlock()
       +`<p style="font-size:10px;color:var(--ink-faint);margin-top:10px;line-height:1.5;">Hours per year where wet-bulb temperature exceeds 21°C, counted from assigned EPW. Above this threshold, direct evaporative cooling is thermally ineffective (Givoni, 1994). Grouped by present Köppen zone. Bars show present / 2050 / 2080 estimates.</p>`;
@@ -11092,11 +11017,9 @@ const FINDINGS=[
   {id:'methodfindings',title:'C Methodological Findings',eyebrow:'Methodological finding model limits',
    body:()=>{
      return ''
-      +`<p style="line-height:1.7;margin-bottom:16px;">While working with the established models like ASHRAE 55 (ASHRAE, 2020) and the Night Discharge Potential threshold (Artmann, 2007), we found that they are more limited than previously assumed. They are not designed to apply to the whole bandwidth of different climates that are found on the planet. Applying them without adjustments may lead to false conclusions.</p>`
+      +`<p style="line-height:1.7;margin-bottom:16px;">While working with the established model ASHRAE 55 (ASHRAE, 2020), we found that it is more limited than previously assumed. It is not designed to apply to the whole bandwidth of different climates that are found on the planet. Applying it without adjustments may lead to false conclusions.</p>`
       +`<h3 style="font-family:var(--mono);font-size:13px;font-weight:600;margin:20px 0 8px;">1. ASHRAE 55 in Extreme Climates</h3>`
-      +`<p style="line-height:1.7;margin-bottom:16px;">The ASHRAE adaptive comfort model is designed for climates in which the outdoor mean temperature lies between 10°C and 33.5°C (ASHRAE, 2020; de Dear &amp; Brager, 2002). In hot climates, as the climate shifts, more hours per year pass this threshold and are not accounted for. This could lead to false TCP results, making this metric less reliable in extreme climates. However, HSP will stay unaffected.</p>`
-      +`<h3 style="font-family:var(--mono);font-size:13px;font-weight:600;margin:20px 0 8px;">2. NDP in Non-Western Climates</h3>`
-      +`<p style="line-height:1.7;margin-bottom:12px;">The NDP threshold, defined by Artmann et al. (2007), is based on a Central European climate and uses an upper limit of 22°C outdoor temperature. In hot desert climates, many nights do not fall below that temperature in summer (Lawrie &amp; Crawley, 2022).</p>`;
+      +`<p style="line-height:1.7;margin-bottom:16px;">The ASHRAE adaptive comfort model is designed for climates in which the outdoor mean temperature lies between 10°C and 33.5°C (ASHRAE, 2020; de Dear &amp; Brager, 2002). In hot climates, as the climate shifts, more hours per year pass this threshold and are not accounted for. This could lead to false TCP results, making this metric less reliable in extreme climates. However, HSP will stay unaffected.</p>`;
    }},
 
  ]}
@@ -13804,7 +13727,6 @@ async function renderAvgTypWin(){
       '<table class="avgt-metric-table">'+
         row('Thermal comfort %',z.avgTcp.map((v)=>v!=null?f(v)+'%':'-').join(' / '))+
         row('Heat stress h/yr',z.avgHsp.map((v)=>v!=null?Math.round(v)+' h':'-').join(' / '))+
-        row('NDP h/yr',z.avgNdp.map((v)=>v!=null?Math.round(v)+' h':'-').join(' / '))+
         row('Country',z.domCountry||'-')+
       '</table>';
   }
