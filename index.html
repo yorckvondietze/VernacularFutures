@@ -61,8 +61,8 @@ html[data-theme="dark"]{--sc-harv:#9DC5D7;--sc-pres:#A3A8D2;--sc-prev:#E08A70;--
 /* chrome-stripe intentionally has no dark-mode override, it uses
    var(--terracotta) which applyScenarioPalette() already updates
    correctly per-theme; a static override here was blocking that. */
-html[data-theme="dark"] .scenario-slider{background:linear-gradient(90deg,#9876C1,#C37136,#C07062);border-radius:0;}
-html[data-theme="dark"] .scenario-slider::-moz-range-track{background:linear-gradient(90deg,#9876C1,#C37136,#C07062);height:12px;border-radius:0;}
+html[data-theme="dark"] .scenario-slider{background:linear-gradient(90deg,#9876C1 0%,#B173B3 10%,#C5729F 20%,#D27586 30%,#D97C6D 40%,#D68A50 52%,#D28355 64%,#CD7C5A 76%,#C7765E 88%,#C07062 100%);border-radius:0;}
+html[data-theme="dark"] .scenario-slider::-moz-range-track{background:linear-gradient(90deg,#9876C1 0%,#B173B3 10%,#C5729F 20%,#D27586 30%,#D97C6D 40%,#D68A50 52%,#D28355 64%,#CD7C5A 76%,#C7765E 88%,#C07062 100%);height:12px;border-radius:0;}
 html[data-theme="dark"] body{background:radial-gradient(ellipse at top,#15123080,transparent 60%) var(--paper);}
 html[data-theme="dark"] .map-legend{background:rgba(11,10,22,0.9);color:var(--ink);}
 html[data-theme="dark"] .leaflet-control-attribution{background:rgba(11,10,22,0.85)!important;color:var(--ink-faint)!important;}
@@ -138,10 +138,10 @@ body:not(.map-fullscreen) .scenario-control{transform:scale(0.9);transform-origi
 .scenario-label{font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);}
 body:not(.map-fullscreen) .scenario-label{transform:translateY(5px);}
 .scenario-slider-wrap{width:420px;padding:0 5px;box-sizing:border-box;}
-.scenario-slider{-webkit-appearance:none;appearance:none;width:100%;height:12px;background:linear-gradient(90deg,#8D68BB,#AB632F,#984B3D);cursor:pointer;margin:23px 0 5px;border-radius:0;}
+.scenario-slider{-webkit-appearance:none;appearance:none;width:100%;height:12px;background:linear-gradient(90deg,#8D68BB 0%,#A665AA 10%,#B96493 20%,#C56879 30%,#C9705F 40%,#C47E45 52%,#BA7143 64%,#B06441 76%,#A4573F 88%,#984B3D 100%);cursor:pointer;margin:23px 0 5px;border-radius:0;}
 .scenario-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:var(--terracotta);border:none;cursor:pointer;outline:none;box-shadow:0 2px 12px rgba(0,0,0,0.25);}
 .scenario-slider::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--terracotta);border:none;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,0.25);}
-.scenario-slider::-moz-range-track{height:12px;background:linear-gradient(90deg,#8D68BB,#AB632F,#984B3D);border-radius:0;}
+.scenario-slider::-moz-range-track{height:12px;background:linear-gradient(90deg,#8D68BB 0%,#A665AA 10%,#B96493 20%,#C56879 30%,#C9705F 40%,#C47E45 52%,#BA7143 64%,#B06441 76%,#A4573F 88%,#984B3D 100%);border-radius:0;}
 /* ── animated UFO slider thumb (reuses the boot-loader frames) ──────── */
 .scenario-slider-wrap{position:relative;}
 .scenario-slider::-webkit-slider-thumb{background:transparent!important;box-shadow:none!important;}
@@ -2280,9 +2280,9 @@ body.atlas-active:not(.mobile-mode):not(.map-fullscreen) .vf-sbox{display:flex;}
 .vf-sbox{position:fixed;top:12px;left:calc(var(--vf-fw,0px) + var(--vf-cw,0px) + (100vw - var(--vf-fw,0px) - var(--vf-cw,0px)) / 2);transform:translateX(-50%);transition:left .22s cubic-bezier(.4,0,.2,1);z-index:560;flex-direction:column;align-items:center;
   padding:9px 18px 6px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   border:1px solid var(--line-strong);box-shadow:0 2px 14px rgba(0,0,0,.16);}
-.vf-sbox::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;background:linear-gradient(90deg,#8D68BB,#AB632F,#984B3D);}
+.vf-sbox::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;background:linear-gradient(90deg,#8D68BB 0%,#A665AA 10%,#B96493 20%,#C56879 30%,#C9705F 40%,#C47E45 52%,#BA7143 64%,#B06441 76%,#A4573F 88%,#984B3D 100%);}
 .vf-sh1{font-family:var(--mono);font-weight:600;font-size:17px;letter-spacing:.16em;line-height:1.1;text-transform:uppercase;white-space:nowrap;
-  background:linear-gradient(90deg,#8D68BB,#AB632F 50%,#984B3D);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+  background:linear-gradient(90deg,#8D68BB 0%,#A665AA 10%,#B96493 20%,#C56879 30%,#C9705F 40%,#C47E45 52%,#BA7143 64%,#B06441 76%,#A4573F 88%,#984B3D 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
 .vf-sbox .scenario-control{transform:none!important;align-items:center;width:100%;}
 .vf-sbox .scenario-label{transform:none!important;text-transform:lowercase;letter-spacing:.04em;font-size:10px;margin:3px 0 0;}
 .vf-sbox .scenario-slider-wrap{width:290px;padding:0 4px;}
