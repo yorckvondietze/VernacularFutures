@@ -309,6 +309,8 @@ main{padding:6px 28px 50px;max-width:1500px;margin:0 auto;}
 .map-card{background:var(--paper);border:1px solid var(--line);border-radius:0;overflow:hidden;position:relative;}
 .map-card .card-titlebar{overflow:visible;position:relative;z-index:1001;}
 #map{height:560px;width:100%;background:var(--paper-dim);}
+.vf-seadot-tile{background-image:radial-gradient(circle,rgba(120,120,120,1) 0.75px,transparent 1.15px);background-size:6px 6px;}
+html[data-theme="dark"] .leaflet-seaDots-pane{display:none;}
 /* v507: light mode = plain greyscale map (sea very light grey, no tint); dark mode unchanged */
 html[data-theme="dark"] #map .leaflet-tile-pane{filter:hue-rotate(82deg) saturate(150%);}
 html:not([data-theme="dark"]) #map .leaflet-tile-pane,html:not([data-theme="dark"]) #mapB .leaflet-tile-pane{filter:grayscale(1) brightness(1.1);}
@@ -3398,10 +3400,21 @@ function scheduleKoppenOverlay(){
 function clearKoppenOverlay(){
   if(koppenOverlayLayer){map.removeLayer(koppenOverlayLayer);koppenOverlayLayer=null;}
 }
+/* v507: very light dot hatching on the sea (light mode). A dot grid in its own pane just above the tiles,
+   blended with color-burn: on the pure-white land it stays invisible, on the light-grey sea the dots show. */
+function vfSeaDots(m){
+  try{
+    if(!m||m.getPane('seaDots'))return;
+    const p=m.createPane('seaDots');p.style.zIndex=250;p.style.pointerEvents='none';p.style.mixBlendMode='color-burn';
+    const G=L.GridLayer.extend({createTile:function(){const d=document.createElement('div');d.className='vf-seadot-tile';return d;}});
+    new G({pane:'seaDots',tileSize:256,keepBuffer:2}).addTo(m);
+  }catch(e){}
+}
 function initMap(){
   map=L.map('map',{scrollWheelZoom:true,zoomControl:false}).setView([40,20],2);
   const isDark=document.documentElement.getAttribute('data-theme')==='dark';
   tileLayer=L.tileLayer(isDark?DARK_TILE_URL:LIGHT_TILE_URL,{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:18}).addTo(map);
+  vfSeaDots(map);
   rebuildMarkers();
   /* Köppen overlay: re-render on pan/zoom */
   map.on('moveend zoomend',scheduleKoppenOverlay);
@@ -3832,6 +3845,7 @@ function initBpcView(){
     mapB=L.map('mapB',{minZoom:2,worldCopyJump:true});
     const dark=document.documentElement.getAttribute('data-theme')==='dark';
     tileLayerB=L.tileLayer(dark?DARK_TILE_URL:LIGHT_TILE_URL,{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:18}).addTo(mapB);
+    vfSeaDots(mapB);
     const pts=BPCS.filter(c=>c.hasCoord).map(c=>[c.lat,c.lon]);
     if(pts.length)mapB.fitBounds(pts,{padding:[30,30],maxZoom:4});else mapB.setView([30,10],2);
     rebuildBpcMarkers();
