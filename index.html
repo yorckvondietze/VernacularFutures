@@ -310,9 +310,10 @@ main{padding:6px 28px 50px;max-width:1500px;margin:0 auto;}
 .map-card .card-titlebar{overflow:visible;position:relative;z-index:1001;}
 #map{height:560px;width:100%;background:var(--paper-dim);}
 .vf-seadot-tile{background-image:radial-gradient(circle,rgba(120,120,120,1) 0.75px,transparent 1.15px);background-size:6px 6px;}
-html[data-theme="dark"] .leaflet-seaDots-pane{display:none;}
-/* v507: light mode = plain greyscale map (sea very light grey, no tint); dark mode unchanged */
-html[data-theme="dark"] #map .leaflet-tile-pane{filter:hue-rotate(82deg) saturate(150%);}
+html[data-theme="dark"] .leaflet-seaDots-pane{mix-blend-mode:color-dodge!important;}
+html[data-theme="dark"] .vf-seadot-tile{background-image:radial-gradient(circle,rgba(80,80,80,1) 0.75px,transparent 1.15px);}
+/* v507: light mode = plain greyscale map (sea very light grey, no tint) */
+html[data-theme="dark"] #map .leaflet-tile-pane,html[data-theme="dark"] #mapB .leaflet-tile-pane{filter:grayscale(1) brightness(1.15) contrast(1.15);} /* v507: dark mode = plain grey, land pushed to black so the sea dots only show on the (lighter) sea */
 html:not([data-theme="dark"]) #map .leaflet-tile-pane,html:not([data-theme="dark"]) #mapB .leaflet-tile-pane{filter:grayscale(1) brightness(1.1);}
 .map-legend{position:absolute;bottom:12px;left:12px;background:rgba(255,255,255,0.94);border:1px solid var(--line);border-radius:0;padding:9px 11px;font-family:var(--mono);font-size:10.5px;z-index:500;line-height:1.7;}
 .legend-chevron{display:none;font-size:9px;}
