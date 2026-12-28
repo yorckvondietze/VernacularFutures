@@ -2176,6 +2176,8 @@ body.fs-resizing iframe{pointer-events:none;}
 .fs-sd-cat{display:flex;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;}
 .fs-sd-cat i{width:10px;height:10px;border-radius:50%;display:inline-block;}
 .fs-sd-pic{height:240px;border:1px dashed var(--ink);display:flex;align-items:center;justify-content:center;font-size:11px;opacity:.6;margin-bottom:16px;}
+.fs-sd-pic.has{border:0;opacity:1;height:auto;max-height:520px;}.fs-sd-pic.has img{display:block;max-width:100%;max-height:520px;object-fit:contain;margin:0 auto;}
+html[data-theme="dark"] .fs-sd-pic.has img{filter:invert(1) hue-rotate(180deg);}
 .fs-sd-txt{font-size:12.5px;line-height:1.55;max-width:640px;}
 .fs-sd-uses{margin-top:22px;border-top:1px solid var(--line-strong);padding-top:14px;}
 .fs-sd-uses h3{font:600 12px var(--mono);margin:12px 0 8px;}.fs-sd-uses h3 span{font-weight:400;color:var(--ink-faint);margin-left:6px;}
@@ -14588,6 +14590,14 @@ function fsAllStrategies(){
   document.getElementById('fsModal').classList.remove('fs-hidden');
 }
 
+/* v507: strategy drawings live in data/photos/_strategies/, file name = strategy key (e.g. windcatcher.png) */
+const STRAT_DRAW_CACHE={};let _fsSdKey=null;
+async function stratDrawing(k){
+  if(k in STRAT_DRAW_CACHE)return STRAT_DRAW_CACHE[k];
+  let hit=null;
+  for(const ext of PHOTO_EXTS){const u=`${DATA_BASE}/photos/_strategies/${k}.${ext}`;try{if(await safeHead(u)){hit=u;break;}}catch(e){}}
+  return STRAT_DRAW_CACHE[k]=hit;
+}
 /* detail view of one strategy (text and picture still to come) */
 function fsStratDetail(k){
   const it=STRAT_LIST.find(s=>s.key===k)||{cat:'',key:k};
@@ -14595,8 +14605,11 @@ function fsStratDetail(k){
   let h='<div class="fs-sd"><button class="fs-sd-back" onclick="fsAllStrategies()">&larr; All strategies</button>'+
     '<div class="fs-sd-top">'+stratIconHTML(k,140)+'<div><div class="fs-sd-cat">'+aqEsc(it.cat)+'</div>'+
     '<h2 class="fs-h">'+aqEsc(stratLabel(k))+'</h2></div></div>'+
-    '<div class="fs-sd-pic">picture coming soon</div>'+
+    '<div class="fs-sd-pic" id="fsSdPic">picture coming soon</div>'+
     '<p class="fs-sd-txt">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p></div>';
+  /* v507: hand drawing of the strategy from data/photos/_strategies/<strategy key>.png|jpg|... (loaded after render) */
+  setTimeout(()=>stratDrawing(k).then(u=>{const el=document.getElementById('fsSdPic');if(u&&el&&_fsSdKey===k){el.classList.add('has');el.innerHTML='<img alt="'+aqEsc(stratLabel(k))+'" src="'+aqEsc(u)+'">';}}),0);
+  _fsSdKey=k;
   /* v507: case studies and best practice cases that use this strategy, as cards with photo (like findSTRATEGIES) */
   const w=x=>{const m=fsStratMap(x);return m.has(k)?m.get(k):0;};
   const ord=arr=>arr.filter(x=>w(x)>0).sort((a,b)=>(w(b)-w(a))||String(a.name||a.id).localeCompare(String(b.name||b.id)));
