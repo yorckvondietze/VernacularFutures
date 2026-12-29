@@ -266,7 +266,7 @@ function getHigh(){try{return +(localStorage.getItem(hiKey())||0);}catch(e){retu
 function setHigh(v){try{localStorage.setItem(hiKey(),String(v));}catch(e){}}
 
 /* ---------- elevation pool: traced from PNGs, DXF outlines as fallback ---------- */
-const N_PROF=48;
+const N_PROF=64;
 const ELEV={list:[],tried:new Set(),cors:true,busy:false};
 let fallbackPool=null;
 function profileFromEnv(env){
@@ -284,38 +284,64 @@ function profileFromEnv(env){
 function getFallback(){
   if(fallbackPool)return fallbackPool;
   const S=(typeof EGG_SHAPES==='object'&&EGG_SHAPES)?EGG_SHAPES:{};
-  fallbackPool=Object.keys(S).map(id=>({id,prof:profileFromEnv(S[id].env),ar:1/(S[id].aspect||0.78)}));   /* EGG_SHAPES aspect = h/w */
+  fallbackPool=Object.keys(S).map(id=>({id,prof:profileFromEnv(S[id].env),ar:1/(S[id].aspect||0.78),groups:S[id].groups}));   /* EGG_SHAPES aspect = h/w */
   if(!fallbackPool.length)fallbackPool=[{id:'CS_?',prof:profileFromEnv(EGG_FALLBACK_SHAPE.env),ar:1/0.78}];
   return fallbackPool;
 }
 function pool(){return ELEV.list.length>=4?ELEV.list:ELEV.list.concat(getFallback());}
 function tryImg(url){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=url;});}
 function traceElevation(im,id){
-  const TH=150,sc=TH/im.naturalHeight;
-  const W=Math.max(8,Math.min(900,Math.round(im.naturalWidth*sc))),H=TH;
+  /* elevation PNGs = thin coloured lines on a transparent background. Read them at (near) full
+     resolution so 1-2 px lines are not lost, and take the top-most ink pixel per column. */
+  const sc=Math.min(1,1600/im.naturalWidth),W=Math.max(8,Math.round(im.naturalWidth*sc)),H=Math.max(8,Math.round(im.naturalHeight*sc));
   const c=document.createElement('canvas');c.width=W;c.height=H;
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);
+  const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
   let d;try{d=x.getImageData(0,0,W,H).data;}catch(e){ELEV.cors=false;return null;}
-  const top=new Array(W).fill(-1);let bottom=-1;
+  const ink=k=>d[k+3]>60&&(d[k]+d[k+1]+d[k+2])<720;   /* opaque and not white */
+  const top=new Int32Array(W).fill(-1);let bottom=-1;
   for(let col=0;col<W;col++){
-    for(let row=0;row<H;row++){
-      const k=(row*W+col)*4,lum=0.299*d[k]+0.587*d[k+1]+0.114*d[k+2];
-      if(lum<170){if(top[col]<0)top[col]=row;if(row>bottom)bottom=row;}
+    for(let row=0;row<H;row++){if(ink((row*W+col)*4)){top[col]=row;break;}}
+  }
+  for(let row=H-1;row>=0&&bottom<0;row--){for(let col=0;col<W;col+=2){if(ink((row*W+col)*4)){bottom=row;break;}}}
+  if(bottom<0)return null;
+  const hts=Array.from(top,t=>t<0?0:Math.max(0,bottom-t));
+  const maxH=Math.max(...hts);if(maxH<20)return null;
+  /* trim the ground line (and a sloping terrain line) that runs past the building */
+  let l=0,r=W-1;const thr=maxH*0.12;
+  while(l<r&&hts[l]<thr)l++;while(r>l&&hts[r]<thr)r--;
+  if(r-l<10)return null;
+  /* resample with max-pooling so thin vertical walls survive */
+  const prof=[],span=(r-l+1)/N_PROF;
+  for(let i=0;i<N_PROF;i++){
+    const a=Math.floor(l+i*span),b=Math.max(a+1,Math.floor(l+(i+1)*span));let m=0;
+    for(let k=a;k<b&&k<=r;k++)if(hts[k]>m)m=hts[k];
+    prof.push(m/maxH);
+  }
+  /* v507b: keep the original coloured line drawing for display. Crop to the building and shrink to
+     ~90 px height with max-alpha pooling, so 1-2 px lines stay crisp instead of fading out. */
+  let t0=bottom;for(let k=l;k<=r;k++)if(top[k]>=0&&top[k]<t0)t0=top[k];
+  const pl=Math.max(0,l-3),pr=Math.min(W-1,r+3);t0=Math.max(0,t0-3);
+  const sh=bottom-t0+1,sw=pr-pl+1,TH=90,f=Math.max(1,sh/TH),TW=Math.max(4,Math.round(sw/f)),th=Math.max(4,Math.round(sh/f));
+  const oc=document.createElement('canvas');oc.width=TW;oc.height=th;
+  const ox=oc.getContext('2d'),od=ox.createImageData(TW,th);
+  for(let ty=0;ty<th;ty++){
+    const y0=t0+Math.floor(ty*f),y1=ty===th-1?bottom+1:Math.min(bottom+1,t0+Math.floor((ty+1)*f));
+    for(let tx=0;tx<TW;tx++){
+      const x0=pl+Math.floor(tx*f),x1=tx===TW-1?pr+1:Math.min(pr+1,pl+Math.floor((tx+1)*f));
+      let best=-1,ba=0;
+      for(let yy=y0;yy<Math.max(y1,y0+1);yy++)for(let xx=x0;xx<Math.max(x1,x0+1);xx++){const k=(yy*W+xx)*4;if(d[k+3]>ba){ba=d[k+3];best=k;}}
+      if(best>=0&&ba>40){const o=(ty*TW+tx)*4;od.data[o]=d[best];od.data[o+1]=d[best+1];od.data[o+2]=d[best+2];od.data[o+3]=255;}
     }
   }
-  if(bottom<0)return null;
-  const hts=top.map(t=>t<0?0:Math.max(0,bottom-t));
-  const maxH=Math.max(...hts);if(maxH<10)return null;
-  /* trim the ground line / hatching that runs past the building */
-  let l=0,r=W-1;const thr=maxH*0.08;
-  while(l<r&&hts[l]<thr)l++;while(r>l&&hts[r]<thr)r--;
-  if(r-l<6)return null;
-  const prof=[];
-  for(let i=0;i<N_PROF;i++){
-    const a=l+(r-l)*i/(N_PROF-1),i0=Math.floor(a),i1=Math.min(r,i0+1),t=a-i0;
-    prof.push(Math.min(1,(hts[i0]*(1-t)+hts[i1]*t)/maxH));
+  /* thicken by one pixel so the 1px lines read at game scale */
+  const src=new Uint8ClampedArray(od.data);
+  for(let ty=0;ty<th;ty++)for(let tx=0;tx<TW;tx++){
+    const o=(ty*TW+tx)*4;if(src[o+3])continue;
+    for(const [dx,dy] of [[-1,0],[0,-1],[1,0],[0,1]]){const nx=tx+dx,ny=ty+dy;if(nx<0||ny<0||nx>=TW||ny>=th)continue;const n=(ny*TW+nx)*4;
+      if(src[n+3]){od.data[o]=src[n];od.data[o+1]=src[n+1];od.data[o+2]=src[n+2];od.data[o+3]=255;break;}}
   }
-  return {id,prof,ar:(r-l)/maxH,real:true};   /* ar = width / height */
+  ox.putImageData(od,0,0);
+  return {id,prof,ar:sw/sh,img:oc,real:true};   /* ar = width / height */
 }
 async function loadCase(c){
   const base=typeof casePhotoBasename==='function'?casePhotoBasename(c.id):c.id;
@@ -396,14 +422,14 @@ function spawnGround(){
   const pk=pickElev();
   const h=EGG_OBST_H_MIN+Math.random()*(EGG_OBST_H_MAX-EGG_OBST_H_MIN);
   const w=Math.max(EGG_OBST_W_MIN,Math.min(EGG_OBST_W_MAX,h*(pk.ar||1.28)));
-  eggObstacles.push({kind:'elev',x:EGG_W+10,w,h,prof:pk.prof,id:pk.id});
+  eggObstacles.push({kind:'elev',x:EGG_W+10,w,h,prof:pk.prof,img:pk.img,groups:pk.groups,id:pk.id});
 }
 function spawnUfo(){eggObstacles.push({kind:'ufo',x:EGG_W+10,w:46,h:14,y:EGG_GROUND_Y-EGG_FLOAT-27-14});}
 function spawnHanging(){
   const pk=pickElev();
   const h=40+Math.random()*(EGG_GROUND_Y-78-40);
   const w=Math.max(16,Math.min(110,h*(pk.ar||1.28)));
-  eggObstacles.push({kind:'hang',x:EGG_W+10,w,h,prof:pk.prof,id:pk.id});
+  eggObstacles.push({kind:'hang',x:EGG_W+10,w,h,prof:pk.prof,img:pk.img,groups:pk.groups,id:pk.id});
 }
 
 /* ---------- tick ---------- */
@@ -429,6 +455,7 @@ function tickRunner(dt){
   eggPlayerVY+=EGG_GRAVITY*dt;eggPlayerY+=eggPlayerVY*dt;
   if(eggPlayerY>=0){eggPlayerY=0;eggPlayerVY=0;}
   eggSpeed=Math.min(11,4.6+eggDistance*0.0009);eggDistance+=eggSpeed*dt;
+  runPh+=0.075*eggSpeed*dt;
   eggFramesSinceSpawn+=dt;
   if(eggFramesSinceSpawn>=eggNextSpawnFrames){
     if(eggDistance>2600&&Math.random()<0.3)spawnUfo();else spawnGround();
@@ -482,6 +509,25 @@ function tickFlappy(dt){
 }
 
 /* ---------- drawing ---------- */
+/* v507b: obstacles show the original coloured elevation drawing (the silhouette is only used for collisions).
+   Hanging ones (flappy) are mirrored vertically. Fallback outlines draw their DXF line groups. */
+function drawElev(ctx,o,col,hang){
+  ctx.save();
+  if(hang){ctx.translate(0,o.h);ctx.scale(1,-1);}
+  const base=hang?0:EGG_GROUND_Y;   /* in the flipped frame the 'ground' sits at y=0 > draw building from 0 down to -h... */
+  const y0=hang?0:EGG_GROUND_Y-o.h;
+  if(o.img){
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(o.img,o.x,hang?0:y0,o.w,o.h);
+  }else if(o.groups){
+    const toX=px=>o.x+px*o.w,toY=py=>hang?o.h-py*o.h:EGG_GROUND_Y-py*o.h;
+    Object.keys(o.groups).forEach(cat=>{
+      const g=o.groups[cat];ctx.strokeStyle=g.color||col;ctx.lineWidth=cat==='opening'?1.1:1.4;
+      g.lines.forEach(line=>{if(line.length<2)return;ctx.beginPath();line.forEach((p,i)=>{const X=toX(p[0]),Y=toY(p[1]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});ctx.stroke();});
+    });
+  }else{ctx.restore();drawSil(ctx,o,col,hang);return;}
+  ctx.restore();
+}
 function drawSil(ctx,o,col,hang){
   ctx.fillStyle=col;ctx.beginPath();
   const base=hang?0:EGG_GROUND_Y;
@@ -492,10 +538,14 @@ function drawSil(ctx,o,col,hang){
   }
   ctx.lineTo(o.x+o.w,base);ctx.closePath();ctx.fill();
 }
-function drawGuy(ctx,cx,bottom,s,squash){
+/* run cycle used by the runner player and the running guys in flappy: hop + slight sway */
+let runPh=0;
+function drawGuy(ctx,cx,bottom,s,squash,ph){
   if(!(eggLogoReady&&eggLogoImg))return;
   const w=s*(squash?1.15:1),h=s*(squash?0.55:1);
-  ctx.drawImage(eggLogoImg,cx-w/2,bottom-h,w,h);
+  if(ph==null||squash){ctx.drawImage(eggLogoImg,cx-w/2,bottom-h,w,h);return;}
+  const hop=Math.abs(Math.sin(ph))*s*0.07,tilt=Math.sin(ph)*0.09;
+  ctx.save();ctx.translate(cx,bottom-hop);ctx.rotate(tilt);ctx.drawImage(eggLogoImg,-w/2,-h,w,h);ctx.restore();
 }
 function drawUfo(ctx,cx,cy,w){
   if(eggUfoReady&&eggUfoImg){const h=w*(116.65/377.96);ctx.drawImage(eggUfoImg,cx-w/2,cy-h/2,w,h);}
@@ -513,14 +563,14 @@ function eggDraw(){
   eggObstacles.forEach(o=>{
     if(o.kind==='ufo'){drawUfo(ctx,o.x+o.w/2,o.y+o.h/2,o.w);return;}
     const hang=o.kind==='hang';
-    drawSil(ctx,o,lineColor,hang);
+    drawElev(ctx,o,lineColor,hang);
     ctx.fillStyle=inkFaint;
     ctx.fillText(o.id,o.x+o.w/2,hang?o.h+11:EGG_GROUND_Y-o.h-4);
   });
   if(isFlappy()){
     fGuys.forEach(g=>{
       const lift=g.lift||0,bottom=EGG_GROUND_Y-EGG_FLOAT/2-lift*(EGG_GROUND_Y-fY-F_H/2-4);
-      drawGuy(ctx,g.x,bottom+(lift?0:Math.abs(Math.sin(g.ph))*-2),18-lift*8,false);
+      drawGuy(ctx,g.x,bottom,18-lift*8,false,lift?null:g.ph);
     });
     if(fBeam){
       const g=fBeam.g;ctx.save();ctx.globalAlpha=0.28;ctx.fillStyle=purple;
@@ -532,7 +582,7 @@ function eggDraw(){
     drawUfo(ctx,F_X,fY,F_W);
   }else{
     const P=runnerBox();
-    if(eggCharacter==='logo'&&eggLogoReady&&eggLogoImg)drawGuy(ctx,EGG_PLAYER_X,P.b+4,EGG_PLAYER_R*5,P.ducking);
+    if(eggCharacter==='logo'&&eggLogoReady&&eggLogoImg)drawGuy(ctx,EGG_PLAYER_X,P.b+4,EGG_PLAYER_R*5,P.ducking,(eggPlayerY>=0&&eggStarted&&!eggGameOver)?runPh:null);
     else{ctx.fillStyle=purple;ctx.beginPath();ctx.arc(EGG_PLAYER_X,P.b-9,EGG_PLAYER_R,0,Math.PI*2);ctx.fill();}
   }
   ctx.textAlign='center';
@@ -586,6 +636,14 @@ document.getElementById('eggCanvas').addEventListener('pointerdown',e=>{
   }
   action();
 });
+document.getElementById('eggCanvas').addEventListener('pointermove',e=>{
+  if(!eggSelecting)return;
+  const canvas=e.currentTarget,rect=canvas.getBoundingClientRect();
+  const cx=(e.clientX-rect.left)*(EGG_W/rect.width),cy=(e.clientY-rect.top)*(EGG_H/rect.height);
+  let over=false;
+  for(const b of canvas._eggSelBoxes||[])if(cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h){eggCharacter=b.key;over=true;break;}
+  canvas.style.cursor=over?'pointer':'default';
+});
 document.addEventListener('keydown',e=>{
   if(!eggOpen)return;
   if(e.key==='Escape'){closeGame();return;}
@@ -596,6 +654,6 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{if(e.key==='ArrowDown')duckKey=false;});
 
-window.CR={open:openGame,close:closeGame,rebuildSprites:()=>{eggSpriteTheme=null;eggBuildSprites();},state:()=>({mode:isFlappy()?'flappy':'runner',elev:ELEV.list.length,cors:ELEV.cors,stack:fStack,obst:eggObstacles.length,over:eggGameOver,y:Math.round(fY),guys:fGuys.map(g=>Math.round(g.x))})};
+window.CR={pool:()=>ELEV.list.map(e=>({id:e.id,ar:e.ar,prof:e.prof})),open:openGame,close:closeGame,rebuildSprites:()=>{eggSpriteTheme=null;eggBuildSprites();},state:()=>({mode:isFlappy()?'flappy':'runner',elev:ELEV.list.length,cors:ELEV.cors,stack:fStack,obst:eggObstacles.length,over:eggGameOver,y:Math.round(fY),guys:fGuys.map(g=>Math.round(g.x))})};
 
 })();
