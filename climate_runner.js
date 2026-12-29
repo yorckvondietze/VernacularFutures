@@ -194,7 +194,7 @@ function eggScoreDisplay(){
   return `${Math.floor(yr)} / +${anom}°C`;
 }
 
-const EGG_W=560,EGG_H=200,EGG_GROUND_Y=160,EGG_PLAYER_X=58,EGG_PLAYER_R=9;
+const EGG_W=560;let EGG_H=200,EGG_GROUND_Y=160;const EGG_PLAYER_X=58,EGG_PLAYER_R=9;
 const EGG_FLOAT=7; /* resting hover height above the ground line (px) */
 const EGG_GRAVITY=0.55,EGG_JUMP_V=-10.6;
 const EGG_OBST_H_MIN=42,EGG_OBST_H_MAX=74,EGG_OBST_W_MIN=12,EGG_OBST_W_MAX=92;
@@ -288,7 +288,7 @@ function getFallback(){
   if(!fallbackPool.length)fallbackPool=[{id:'CS_?',prof:profileFromEnv(EGG_FALLBACK_SHAPE.env),ar:1/0.78}];
   return fallbackPool;
 }
-function pool(){return ELEV.list.length>=4?ELEV.list:ELEV.list.concat(getFallback());}
+function pool(){return ELEV.list.length>=6?ELEV.list:ELEV.list.concat(getFallback());}
 function tryImg(url){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=url;});}
 function traceElevation(im,id){
   /* elevation PNGs = thin coloured lines on a transparent background. Read them at (near) full
@@ -343,6 +343,17 @@ function traceElevation(im,id){
   ox.putImageData(od,0,0);
   return {id,prof,ar:sw/sh,img:oc,real:true};   /* ar = width / height */
 }
+/* v507c: the plans folder contains generic placeholder elevations (the baseline box) for cases
+   without a drawing. The same drawing under two or more different case ids = placeholder: drop it. */
+const ELEV_SIG=new Map(),ELEV_BAD=new Set();
+function elevSig(t){return Math.round(t.ar*10)+':'+t.prof.map(v=>Math.round(v*20)).join('');}
+function addElev(t){
+  const sg=elevSig(t);t.sig=sg;
+  if(ELEV_BAD.has(sg))return;
+  const ids=ELEV_SIG.get(sg)||new Set();ids.add(t.id);ELEV_SIG.set(sg,ids);
+  if(ids.size>=2){ELEV_BAD.add(sg);ELEV.list=ELEV.list.filter(e=>e.sig!==sg);return;}
+  ELEV.list.push(t);
+}
 async function loadCase(c){
   const base=typeof casePhotoBasename==='function'?casePhotoBasename(c.id):c.id;
   const exts=(typeof PHOTO_EXTS!=='undefined'&&PHOTO_EXTS)||['png','jpg'];
@@ -354,7 +365,7 @@ async function loadCase(c){
     misses=0;
     const t=traceElevation(im,c.id);
     if(!ELEV.cors)return;
-    if(t)ELEV.list.push(t);
+    if(t)addElev(t);
   }
 }
 async function loadSome(n){
@@ -383,7 +394,7 @@ function eggReset(){
   eggPlayerY=0;eggPlayerVY=0;duckKey=false;
   eggObstacles=[];eggFramesSinceSpawn=0;eggNextSpawnFrames=isFlappy()?40:70;
   eggSpeed=isFlappy()?3.4:4.6;eggDistance=0;eggScore=0;
-  fY=80;fVY=0;fGuys=[];fStack=0;fBeam=null;fGuyTimer=200;
+  fY=EGG_GROUND_Y*0.45;fVY=0;fGuys=[];fStack=0;fBeam=null;fGuyTimer=200;
   eggShownMilestones=new Set();eggMilestoneQueue=[];eggActiveMilestone=null;
   eggStarted=false;eggGameOver=false;
   eggHigh=getHigh();
@@ -391,7 +402,7 @@ function eggReset(){
 }
 function openGame(){
   if(eggOpen)return;
-  eggOpen=true;eggSelecting=true;
+  eggOpen=true;eggSelecting=true;setDims();
   eggSpriteTheme=null;eggBuildSprites();
   eggSetStartYearFromScenario();
   eggReset();
@@ -404,7 +415,12 @@ function closeGame(){
   document.getElementById('eggOverlay').style.display='none';
   if(eggRaf)cancelAnimationFrame(eggRaf);
 }
-function startGame(){eggSelecting=false;eggReset();eggStarted=true;}
+/* v507c: flappy gets a taller window */
+function setDims(){
+  const f=!eggSelecting&&isFlappy();EGG_H=f?330:200;EGG_GROUND_Y=f?290:160;
+  const c=document.getElementById('eggCanvas');if(c&&c.height!==EGG_H)c.height=EGG_H;
+}
+function startGame(){eggSelecting=false;setDims();eggReset();eggStarted=true;}
 function action(){
   if(!eggOpen)return;
   if(eggSelecting){startGame();return;}
@@ -417,19 +433,32 @@ function beamUp(){
   const g=fGuys.find(g=>Math.abs(g.x-F_X)<20);
   if(g)fBeam={g,t:0,y0:EGG_GROUND_Y};
 }
-function pickElev(){const P=pool();return P[Math.floor(Math.random()*P.length)];}
+let lastPick=[];
+function pickElev(){
+  const P=pool();let pk=null;
+  for(let i=0;i<6;i++){pk=P[Math.floor(Math.random()*P.length)];if(!lastPick.includes(pk.id))break;}
+  lastPick.push(pk.id);if(lastPick.length>Math.min(4,P.length-1))lastPick.shift();
+  return pk;
+}
+/* keep the drawing's proportions: scale height, derive width, cap width */
+function sizeFor(pk,h,wMax){const ar=pk.ar||1.28;let w=h*ar;if(w>wMax){w=wMax;h=w/ar;}return {w:Math.max(10,w),h};}
+function obst(kind,pk,w,h){return {kind,x:EGG_W+10,w,h,prof:pk.prof,img:pk.img,groups:pk.groups,id:pk.id};}
 function spawnGround(){
   const pk=pickElev();
-  const h=EGG_OBST_H_MIN+Math.random()*(EGG_OBST_H_MAX-EGG_OBST_H_MIN);
-  const w=Math.max(EGG_OBST_W_MIN,Math.min(EGG_OBST_W_MAX,h*(pk.ar||1.28)));
-  eggObstacles.push({kind:'elev',x:EGG_W+10,w,h,prof:pk.prof,img:pk.img,groups:pk.groups,id:pk.id});
+  const z=sizeFor(pk,EGG_OBST_H_MIN+Math.random()*(EGG_OBST_H_MAX-EGG_OBST_H_MIN),EGG_OBST_W_MAX+20);
+  eggObstacles.push(obst('elev',pk,z.w,z.h));
 }
 function spawnUfo(){eggObstacles.push({kind:'ufo',x:EGG_W+10,w:46,h:14,y:EGG_GROUND_Y-EGG_FLOAT-27-14});}
+/* flappy: a pair like the pipes - one building hanging from the sky (mirrored), one standing on the
+   ground, with a gap between them. Sometimes only one of the two. */
 function spawnHanging(){
-  const pk=pickElev();
-  const h=40+Math.random()*(EGG_GROUND_Y-78-40);
-  const w=Math.max(16,Math.min(110,h*(pk.ar||1.28)));
-  eggObstacles.push({kind:'hang',x:EGG_W+10,w,h,prof:pk.prof,img:pk.img,groups:pk.groups,id:pk.id});
+  const G=EGG_GROUND_Y,gap=Math.max(92,124-eggDistance*0.0015);
+  const gc=gap/2+34+Math.random()*(G-gap-68);   /* gap centre */
+  const topH=gc-gap/2,botH=G-(gc+gap/2);
+  const r=Math.random(),both=r<0.7,onlyTop=!both&&r<0.85;
+  const x0=EGG_W+10;
+  if((both||onlyTop)&&topH>=22){const pk=pickElev(),z=sizeFor(pk,topH,150),o=obst('hang',pk,z.w,z.h);eggObstacles.push(o);}
+  if((both||!onlyTop)&&botH>=22){const pk=pickElev(),z=sizeFor(pk,botH,150),o=obst('elev',pk,z.w,z.h);o.x=x0+(Math.random()*30-15);eggObstacles.push(o);}
 }
 
 /* ---------- tick ---------- */
@@ -504,7 +533,10 @@ function tickFlappy(dt){
   for(let i=eggObstacles.length-1;i>=0;i--){
     const o=eggObstacles[i];o.x-=eggSpeed*dt;
     if(o.x+o.w<-20){eggObstacles.splice(i,1);continue;}
-    for(const cx of [l,F_X,r]){if(top<profAt(o,cx)*o.h-1){eggGameOver=true;break;}}
+    const bot=fY+F_H/2;
+    for(const cx of [l,F_X,r]){
+      if(o.kind==='hang'?top<profAt(o,cx)*o.h-1:bot>EGG_GROUND_Y-profAt(o,cx)*o.h+1){eggGameOver=true;break;}
+    }
   }
 }
 
@@ -654,6 +686,6 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{if(e.key==='ArrowDown')duckKey=false;});
 
-window.CR={pool:()=>ELEV.list.map(e=>({id:e.id,ar:e.ar,prof:e.prof})),open:openGame,close:closeGame,rebuildSprites:()=>{eggSpriteTheme=null;eggBuildSprites();},state:()=>({mode:isFlappy()?'flappy':'runner',elev:ELEV.list.length,cors:ELEV.cors,stack:fStack,obst:eggObstacles.length,over:eggGameOver,y:Math.round(fY),guys:fGuys.map(g=>Math.round(g.x))})};
+window.CR={pool:()=>ELEV.list.map(e=>({id:e.id,ar:e.ar,prof:e.prof})),bad:()=>[...ELEV_BAD].length,open:openGame,close:closeGame,rebuildSprites:()=>{eggSpriteTheme=null;eggBuildSprites();},state:()=>({mode:isFlappy()?'flappy':'runner',elev:ELEV.list.length,cors:ELEV.cors,stack:fStack,obst:eggObstacles.length,over:eggGameOver,y:Math.round(fY),guys:fGuys.map(g=>Math.round(g.x))})};
 
 })();
