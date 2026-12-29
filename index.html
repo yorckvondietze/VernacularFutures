@@ -2041,6 +2041,12 @@ html[data-theme="dark"] .fs-ufo .bs{stop-color:#e6e6e6;}
 .fs-pop-c{font-size:10px;color:var(--ink-faint);margin-bottom:10px;}
 .fs-opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:8px 12px;white-space:normal;line-height:1.35;}
 .fs-opt em{font-style:normal;}
+/* v508: climate = recommended, around here toned down */
+.fs-opt{position:relative;}
+.fs-opt.fs-dim{border-color:var(--ink-faint);color:var(--ink-faint);font-weight:500;}
+.fs-opt.fs-dim:hover{border-color:var(--terracotta);background:transparent;color:var(--terracotta);}
+.fs-opt[data-fs="climate"]{margin-top:18px;}
+.fs-rec{position:absolute;top:-8px;right:8px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:lowercase;padding:1px 6px;background:var(--terracotta);color:var(--paper);pointer-events:none;}
 .fs-radius{border:1px solid var(--line);padding:8px 10px;margin:-2px 0 8px;font-size:10px;color:var(--ink-soft);}
 .fs-radius input[type=range]{width:100%;accent-color:var(--terracotta);margin:6px 0;}
 .fs-radius .fs-rv{font-weight:600;color:var(--ink);}
@@ -2294,6 +2300,23 @@ body.atlas-active:not(.mobile-mode):not(.map-fullscreen) .vf-sbox{display:flex;}
   padding:9px 18px 6px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   border:1px solid var(--line-strong);box-shadow:0 2px 14px rgba(0,0,0,.16);}
 .vf-sbox::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;background:linear-gradient(90deg,#8D68BB 0%,#A665AA 10%,#B96493 20%,#C56879 30%,#C9705F 40%,#C47E45 52%,#BA7143 64%,#B06441 76%,#A4573F 88%,#984B3D 100%);}
+.vf-sbbtn{position:absolute;left:calc(100% + 10px);top:-1px;bottom:-1px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 20px;cursor:pointer;
+  font-family:var(--mono);font-weight:600;font-size:17px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;color:var(--ink);
+  background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid var(--line-strong);box-shadow:0 2px 14px rgba(0,0,0,.16);transition:border-color .15s,color .15s;}
+.vf-sbbtn svg{flex:none;}
+.vf-sbbtn:hover{border-color:var(--terracotta);color:var(--terracotta);}
+.vf-sbbtn.busy{opacity:.55;cursor:progress;}
+body.vf-m .vf-sbbtn{display:none;}
+/* v508: little guy flying to the shoebox button */
+.vf-guyfly{position:fixed;z-index:620;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;will-change:transform;}
+.vf-guyfly .rev-guy{width:46px;height:auto;color:var(--ink-soft);display:block;}
+.vf-guyfly .gy-arm{transform-origin:62px 31px;}
+.vf-guyfly.talk .gy-arm{animation:vfGuyWave 4s ease-in-out infinite;}
+.vf-guyfly-txt{font-family:var(--mono);font-size:11px;font-weight:600;line-height:1.35;color:var(--ink);text-align:center;width:170px;padding:6px 9px;
+  background:var(--paper);border:1px solid var(--line-strong);box-shadow:0 2px 10px rgba(0,0,0,.14);opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;}
+.vf-guyfly.talk .vf-guyfly-txt{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){.vf-guyfly.talk .gy-arm{animation:none;}}
 .vf-sh1{font-family:var(--mono);font-weight:600;font-size:17px;letter-spacing:.16em;line-height:1.1;text-transform:uppercase;white-space:nowrap;
   background:linear-gradient(90deg,#8D68BB 0%,#A665AA 10%,#B96493 20%,#C56879 30%,#C9705F 40%,#C47E45 52%,#BA7143 64%,#B06441 76%,#A4573F 88%,#984B3D 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
 .vf-sbox .scenario-control{transform:none!important;align-items:center;width:100%;}
@@ -2711,7 +2734,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v507 alpha</span>
+    <span class="vf-version">v508 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2726,7 +2749,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v507 alpha</span>
+    <span class="vf-version">v508 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -13057,7 +13080,7 @@ let eggClickCount=0,eggLastClickTime=0,_crLoading=null;
 function cssVar(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim();}
 function openEggGame(){
   if(window.CR&&window.CR.open){window.CR.open();return;}
-  if(!_crLoading)_crLoading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='climate_runner.js?v=507';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+  if(!_crLoading)_crLoading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='climate_runner.js?v=508';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
   _crLoading.then(()=>{if(window.CR)window.CR.open();}).catch(()=>{_crLoading=null;console.warn('climate_runner.js could not be loaded');});
 }
 function eggBuildUfoSprite(){if(window.CR&&window.CR.rebuildSprites)window.CR.rebuildSprites();}
@@ -15148,11 +15171,11 @@ function fsPopupHTML(ll){
   return '<div class="fs-pop-in">'+
     '<div class="fs-pop-h">_find<span style="color:var(--terracotta)">STRATEGIES</span></div>'+
     '<div class="fs-pop-c">'+ll.lat.toFixed(3)+'°, '+ll.lng.toFixed(3)+'°</div>'+
-    '<button class="avgt-launch-btn fs-opt" data-fs="around">&gt;find<em>STRATEGIES</em> around here</button>'+
+    '<button class="avgt-launch-btn fs-opt fs-dim" data-fs="around">&gt;find<em>STRATEGIES</em> around here</button>'+
     '<div class="fs-radius" id="fsRadiusBox" hidden><label for="fsRadius">radius <span class="fs-rv" id="fsRv">'+FS.radius+' km</span></label>'+
       '<input type="range" id="fsRadius" min="50" max="3000" step="50" value="'+FS.radius+'">'+
       '<button class="avgt-launch-btn" id="fsGoAround">analyse</button></div>'+
-    '<button class="avgt-launch-btn fs-opt" data-fs="climate">&gt;find<em>STRATEGIES</em> for this or similar climate</button>'+
+    '<button class="avgt-launch-btn fs-opt" data-fs="climate"><span class="fs-rec">recommended</span>&gt;find<em>STRATEGIES</em> for this or similar climate</button>'+
     '<span class="fs-rm" id="fsRm">remove pin</span> <span class="fs-rm" data-fs-all>view all strategies</span></div>';
 }
 function fsDrawCircle(){
@@ -15194,7 +15217,9 @@ function fsBindPopup(){
 }
 function fsLand(p){
   FS.anim=true;
-  p.then(()=>{FS.anim=false;if(FS.pin&&!FS.busy){FS.pin.openPopup();setTimeout(fsBindPopup,0);}});
+  p.then(()=>{FS.anim=false;if(FS.pin&&!FS.busy){
+    if(FS.wantSb){FS.wantSb=false;if(window.vfGuyAway)window.vfGuyAway();FS.jump=2;fsStart('climate');return;}   /* v508: shoebox button was pressed before the pin */
+    FS.pin.openPopup();setTimeout(fsBindPopup,0);}});
 }
 /* v474: crosshair on the exact spot the UFO is aiming at (the UFO itself hovers above it) */
 function fsTarget(ll){
@@ -15274,8 +15299,8 @@ async function fsStart(mode){
   if(err){
     document.getElementById('fsLeft').innerHTML='<div class="fs-info warn">The analysis failed: '+aqEsc(err&&err.message||err)+'</div>';
     document.getElementById('fsRightScroll').innerHTML='';
-  }else{FS.sel=[];FS.step=1;fsRender();}
-  FS.busy=false;
+  }else{FS.sel=[];FS.step=1;fsRender();if(FS.jump){fsGoStep(FS.jump);}}
+  FS.jump=0;FS.busy=false;
 }
 
 /* ---------- window ---------- */
@@ -15621,6 +15646,60 @@ initFindStrategies();
   '</div>');
   const sbox=mk('<div class="vf-ui vf-sbox" id="vfSbox"><div class="vf-sh1">climate time maschine</div><div id="vfSslot" style="width:100%"></div></div>');
   B.appendChild(tl);B.appendChild(tr);B.appendChild(sbox);
+  /* v508: big shoebox button next to the climate time maschine: straight to the shoebox (findSTRATEGIES step 2,
+     always "this or similar climate"). No pin yet: the little guy flies over and asks for a place first. */
+  const sbb=mk('<button class="vf-sbbtn" id="vfSbBtn" title="shoebox: simulate a building at the place of the UFO" aria-label="shoebox">'+
+    '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7z"/><path d="M3 7l9 4.5L21 7M12 11.5v10"/></svg></button>');
+  sbox.appendChild(sbb);
+  sbb.addEventListener('click',e=>{e.stopPropagation();vfShoeboxGo();});
+  function vfShoeboxGo(){
+    if(typeof FS==='undefined')return;
+    const w=$('fsWin');
+    if(w&&!w.classList.contains('fs-hidden')&&FS.res&&!FS.busy){fsGoStep(2);return;}   /* findSTRATEGIES already open */
+    if(FS.busy)return;
+    if(FS.pin&&!FS.anim){vfGuyAway();if(typeof fsClearCircle==='function')fsClearCircle();FS.jump=2;fsStart('climate');return;}
+    FS.wantSb=true;   /* the next pin goes straight on to the shoebox */
+    vfGuySay('please choose a place first: click anywhere on the map');
+  }
+  window.vfShoeboxGo=vfShoeboxGo;
+  let gf=null,gfT=0;
+  function vfGuyAway(){
+    clearTimeout(gfT);if(!gf)return;const g=gf;gf=null;
+    g.classList.remove('talk');
+    try{g.animate([{opacity:1,transform:'translate(0,0)'},{opacity:0,transform:'translate(0,-30px) rotate(8deg)'}],{duration:380,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove();}catch(e){g.remove();}
+  }
+  window.vfGuyAway=vfGuyAway;
+  function vfGuySay(txt){
+    if(window._vfHintStop){try{window._vfHintStop();}catch(e){}window._vfHintDone=true;}
+    const btn=$('vfSbBtn');if(!btn)return;
+    const fresh=!gf;
+    if(fresh){
+      gf=document.createElement('div');gf.className='vf-guyfly';
+      gf.innerHTML=REV_GUY+'<div class="vf-guyfly-txt"></div>';
+      gf.title='ok';
+      gf.addEventListener('click',()=>{if(typeof FS!=='undefined')FS.wantSb=false;vfGuyAway();});
+      B.appendChild(gf);
+    }
+    gf.querySelector('.vf-guyfly-txt').textContent=txt;
+    const r=btn.getBoundingClientRect(),gw=170;
+    const x=Math.round(Math.min(window.innerWidth-gw-8,Math.max(8,r.left+r.width/2-gw/2))),y=Math.round(r.bottom+12);
+    gf.style.width=gw+'px';gf.style.left=x+'px';gf.style.top=y+'px';
+    if(fresh){
+      /* start where he greets you at the beginning: under the house icon, top left */
+      const h=$('vfHouse'),hr=h?h.getBoundingClientRect():{left:20,bottom:60,width:30};
+      const dx=Math.round(hr.left+hr.width/2-(x+gw/2)),dy=Math.round(hr.bottom+14-y);
+      const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(reduce){gf.classList.add('talk');}
+      else{
+        const k=[];for(let i=0;i<=10;i++){const t=i/10,arc=-Math.sin(Math.PI*t)*90,wob=Math.sin(t*Math.PI*6)*10*(1-t);
+          k.push({transform:'translate('+(dx*(1-t)).toFixed(1)+'px,'+(dy*(1-t)+arc).toFixed(1)+'px) rotate('+wob.toFixed(1)+'deg)',offset:t});}
+        const a=gf.animate(k,{duration:1300,easing:'cubic-bezier(.45,.05,.35,1)'});
+        const me=gf;a.onfinish=()=>{if(me===gf)me.classList.add('talk');};
+      }
+    }else{gf.classList.add('talk');}
+    clearTimeout(gfT);gfT=setTimeout(()=>{if(typeof FS!=='undefined'&&!FS.pin)FS.wantSb=false;vfGuyAway();},25000);
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gf){if(typeof FS!=='undefined')FS.wantSb=false;vfGuyAway();}});
 
   /* ---- ufo hint ---- */
   let hint=null;
@@ -15799,10 +15878,12 @@ initFindStrategies();
     });
     const trL=tr.getBoundingClientRect().left;
     const tlR=tl?tl.getBoundingClientRect().right:0;
-    const w=sb.offsetWidth+16;
+    /* v508: the shoebox button hangs on the right of the box; centre box + button together */
+    const sbb=document.getElementById('vfSbBtn'),bw=(sbb&&sbb.offsetWidth)?sbb.offsetWidth+10:0;
+    const w=sb.offsetWidth+bw+16;
     const l=Math.max(tlR,fw+cw)+12,r=trL-12;
-    if(r-l>=w){sb.style.top='12px';sb.style.left=((l+r)/2)+'px';}
-    else{sb.style.top='66px';const l2=fw+cw,r2=vw;sb.style.left=((l2+r2)/2)+'px';}
+    if(r-l>=w){sb.style.top='12px';sb.style.left=((l+r)/2-bw/2)+'px';}
+    else{sb.style.top='66px';const l2=fw+cw,r2=vw;sb.style.left=((l2+r2)/2-bw/2)+'px';}
   }
   window.vfPlaceSbox=place;
   window.addEventListener('resize',place);
