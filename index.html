@@ -861,6 +861,18 @@ html[data-theme="dark"] .viewer3d-fs-btn:hover{background:rgba(11,10,22,0.95);co
 .ktable td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line-soft);vertical-align:top;line-height:1.5;}
 .ktable .ktd-zone{font-weight:600;color:var(--ink);}
 .ktable .ktd-n{color:var(--ink-soft);}
+
+/* v507: info icons = the little standing guy (light grey), replaces the ⓘ glyph everywhere.
+   On hover he raises his arm and waves like the "explore our vernacular case studies" guy (same arm path and pivot). */
+.vf-guy{display:inline-block;position:relative;width:1.04em;height:1.06em;vertical-align:-0.12em;--guy:#BDBDBD;}
+.vf-guy::before,.vf-guy::after{content:"";position:absolute;inset:0;background-color:var(--guy);transition:background-color .15s;}
+.vf-guy::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 83.1 84.63%22%3E%3Cpath d=%22M19.96,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z%22/%3E%3Cpath d=%22M56.02,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z%22/%3E%3Cpath d=%22M.51,38.19c1.72-5.84,7.36-9.46,13.21-8.84,1.19.13,1.96,1.32,1.62,2.47l-5.84,19.77c-.34,1.15-1.64,1.73-2.7,1.19-5.25-2.66-8.01-8.76-6.29-14.6Z%22/%3E%3Cpath d=%22M60.57,49.06l-8.07-36.61h-.02c-1.21-7.07-7.35-12.45-14.77-12.45s-13.55,5.38-14.77,12.45h-.01l-7.74,37.52c-.03.13-.05.27-.08.4l-.03.14h0c-.15.87-.23,1.75-.23,2.65,0,10.57,10.35,19.15,23.12,19.15s23.12-8.57,23.12-19.15c0-1.41-.19-2.78-.54-4.1ZM37.99,25.21c-5.8,0-10.5-4.7-10.5-10.5s4.7-10.5,10.5-10.5,10.5,4.7,10.5,10.5-4.7,10.5-10.5,10.5Z%22/%3E%3C/svg%3E") left center/auto 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 83.1 84.63%22%3E%3Cpath d=%22M19.96,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z%22/%3E%3Cpath d=%22M56.02,72.21c-6.09,0-11.16,4.38-12.22,10.16-.22,1.18.71,2.26,1.91,2.26h20.61c1.2,0,2.12-1.08,1.91-2.26-1.06-5.78-6.13-10.16-12.22-10.16Z%22/%3E%3Cpath d=%22M.51,38.19c1.72-5.84,7.36-9.46,13.21-8.84,1.19.13,1.96,1.32,1.62,2.47l-5.84,19.77c-.34,1.15-1.64,1.73-2.7,1.19-5.25-2.66-8.01-8.76-6.29-14.6Z%22/%3E%3Cpath d=%22M60.57,49.06l-8.07-36.61h-.02c-1.21-7.07-7.35-12.45-14.77-12.45s-13.55,5.38-14.77,12.45h-.01l-7.74,37.52c-.03.13-.05.27-.08.4l-.03.14h0c-.15.87-.23,1.75-.23,2.65,0,10.57,10.35,19.15,23.12,19.15s23.12-8.57,23.12-19.15c0-1.41-.19-2.78-.54-4.1ZM37.99,25.21c-5.8,0-10.5-4.7-10.5-10.5s4.7-10.5,10.5-10.5,10.5,4.7,10.5,10.5-4.7,10.5-10.5,10.5Z%22/%3E%3C/svg%3E") left center/auto 100% no-repeat;}
+.vf-guy::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 83.1 84.63%22%3E%3Cpath d=%22M75.47,38.19c-1.72-5.84-7.36-9.46-13.21-8.84-1.19.13-1.96,1.32-1.62,2.47l5.84,19.77c.34,1.15,1.64,1.73,2.7,1.19,5.25-2.66,8.01-8.76,6.29-14.6Z%22/%3E%3C/svg%3E") left center/auto 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 83.1 84.63%22%3E%3Cpath d=%22M75.47,38.19c-1.72-5.84-7.36-9.46-13.21-8.84-1.19.13-1.96,1.32-1.62,2.47l5.84,19.77c.34,1.15,1.64,1.73,2.7,1.19,5.25-2.66,8.01-8.76,6.29-14.6Z%22/%3E%3C/svg%3E") left center/auto 100% no-repeat;transform-origin:74.6% 36.6%;}
+*:hover>.vf-guy,.vf-guy:hover{--guy:#8C8C8C;}
+*:hover>.vf-guy::after,.vf-guy:hover::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 83.1 84.63%22%3E%3Cpath d=%22M76.54,34.74c-5.37,2.87-11.9,1.4-15.57-3.2-.74-.93-.44-2.33.62-2.89l18.18-9.73c1.05-.56,2.38-.05,2.75,1.09,1.79,5.6-.61,11.85-5.98,14.73Z%22/%3E%3C/svg%3E") left center/auto 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 83.1 84.63%22%3E%3Cpath d=%22M76.54,34.74c-5.37,2.87-11.9,1.4-15.57-3.2-.74-.93-.44-2.33.62-2.89l18.18-9.73c1.05-.56,2.38-.05,2.75,1.09,1.79,5.6-.61,11.85-5.98,14.73Z%22/%3E%3C/svg%3E") left center/auto 100% no-repeat;animation:vfInfoWave 1s ease-in-out infinite;}
+@keyframes vfInfoWave{0%,100%{transform:rotate(0)}20%{transform:rotate(-20deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-20deg)}80%{transform:rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){*:hover>.vf-guy::after,.vf-guy:hover::after{animation:none;}}
+html[data-theme="dark"] .vf-guy{--guy:#6E6E78;}html[data-theme="dark"] *:hover>.vf-guy,html[data-theme="dark"] .vf-guy:hover{--guy:#A0A0AA;}
 /* inline info icon (ⓘ) used next to derived numbers/sections */
 .fc-info{display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-faint);cursor:help;position:relative;margin-left:4px;vertical-align:middle;}
 .fc-info:hover{color:var(--terracotta-deep);}
@@ -2071,6 +2083,7 @@ body.fs-resizing iframe{pointer-events:none;}
 .fs-donut svg{flex:none;}
 .fs-donut span{font-size:9.5px;color:var(--ink-faint);line-height:1.3;}
 .si{display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.si[data-sk]{cursor:pointer;}.vf-ms-icon .si[data-sk]{cursor:inherit;}
 .si svg{width:92%;height:92%;color:inherit;display:block;}
 .si{background:none!important;}
 .fs-more{font-size:10.5px;color:var(--ink-soft);margin-top:10px;line-height:1.7;}
@@ -2736,7 +2749,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
   
   <div class="scenario-control">
     <div class="scenario-label"><span class="vf-lbl-a">Climate scenario  SSP5-8.5</span><span class="vf-lbl-b info-only">based on climate scenario ssp-8.5</span>
-      <span class="info-btn" id="scenarioInfoBtn" title="About these scenarios">ⓘ</span>
+      <span class="info-btn" id="scenarioInfoBtn" title="About these scenarios"><span class="vf-guy" aria-label="info"></span></span>
       <div class="info-popover" id="scenarioInfoPop" style="display:none;">
         <div class="info-pop-head">About the climate scenarios</div>
         <div class="info-pop-body">
@@ -2843,7 +2856,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
       <div class="filter-group"><span class="fl">Overheating Δ >2080</span><select id="fOhDelta"><option value="">All</option><option value="high">High ≥ median</option><option value="low">Low &lt; median</option></select></div>
       <div class="filter-group"><span class="fl">Comfort decline Δ >2080</span><select id="fComfortDelta"><option value="">All</option><option value="high">High ≥ median</option></select></div>
       <div class="filter-group"><span class="fl">Köppen shift >2080</span><select id="fKoppenDelta"><option value="">All</option><option value="yes">Shifts by 2080</option></select></div>
-      <div class="filter-group"><span class="fl">Diurnal swing<span class="action-info-icon" id="fDiurnalInfoIcon" style="font-size:10px;margin-left:4px;">ⓘ<div class="action-info-pop" id="fDiurnalInfoPop" style="width:290px;"><div class="ai-head">_diurnal swing threshold</div><div class="ai-body">Annual mean of daily (T<sub>max</sub> − T<sub>min</sub>). High-mass construction is desirable above roughly <b>10°C</b>; below <b>6°C</b>, low-mass construction generally performs best and high mass can cause overheating in humid climates with limited night-time cooling. This filter uses 10°C as the high/low split.</div><div class="ai-cite">Reardon, C., McGee, C. &amp; Milne, G. (2020). Thermal mass. <em>YourHome: Australia's guide to environmentally sustainable homes</em>, Australian Government.</div></div></span></span><select id="fDiurnal"><option value="">All</option><option value="high">High ≥10°C</option><option value="low">Low &lt;10°C</option></select></div>
+      <div class="filter-group"><span class="fl">Diurnal swing<span class="action-info-icon" id="fDiurnalInfoIcon" style="font-size:10px;margin-left:4px;"><span class="vf-guy" aria-label="info"></span><div class="action-info-pop" id="fDiurnalInfoPop" style="width:290px;"><div class="ai-head">_diurnal swing threshold</div><div class="ai-body">Annual mean of daily (T<sub>max</sub> − T<sub>min</sub>). High-mass construction is desirable above roughly <b>10°C</b>; below <b>6°C</b>, low-mass construction generally performs best and high mass can cause overheating in humid climates with limited night-time cooling. This filter uses 10°C as the high/low split.</div><div class="ai-cite">Reardon, C., McGee, C. &amp; Milne, G. (2020). Thermal mass. <em>YourHome: Australia's guide to environmentally sustainable homes</em>, Australian Government.</div></div></span></span><select id="fDiurnal"><option value="">All</option><option value="high">High ≥10°C</option><option value="low">Low &lt;10°C</option></select></div>
       <span class="filter-count" id="filterCount"></span>
       <button class="filter-reset" id="filterReset">Reset</button>
     </div>
@@ -2869,7 +2882,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
       </div>
       <div class="map-col">
         <div class="map-card">
-          <div class="card-titlebar"><span class="win-title">_map<span class="env-tabs" role="tablist" aria-label="Environment layers"><button type="button" class="env-tab active" role="tab" aria-selected="true" data-env="climate">climate</button><button type="button" class="env-tab" role="tab" aria-selected="false" data-env="water" title="WRI Aqueduct 4.0 water risk">water risk</button></span><button type="button" class="bpc-toggle" id="bpcToggle" aria-pressed="false"><svg width="16" height="16" viewBox="-9 -9 18 18" aria-hidden="true"><polygon points="8,0 4,6.93 -4,6.93 -8,0 -4,-6.93 4,-6.93" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="bpc-toggle-txt">show best practice examples</span></button></span><span class="win-controls"><span class="c-fetch" id="mapFullscreenBtn" title="Toggle fullscreen map" style="display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1 L1 1 L1 4 M7 1 L10 1 L10 4 M1 7 L1 10 L4 10 M10 7 L10 10 L7 10"/></svg></span><span class="c-fetch" id="koppenOverlayBtn" title="Toggle Köppen zone overlay" style="display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0.5;"><svg width="17" height="16" viewBox="0 0 17 16" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="discoBallClip"><circle cx="8.5" cy="9.7" r="5.3"/></clipPath></defs><path d="M2.4 2.6 L3.7 3 L2.4 3.4 L2 4.7 L1.6 3.4 L0.3 3 L1.6 2.6 L2 1.3 Z" fill="currentColor"/><path d="M14.6 2 L15.35 2.25 L14.6 2.5 L14.35 3.25 L14.1 2.5 L13.35 2.25 L14.1 2 L14.35 1.25 Z" fill="currentColor"/><line x1="8.5" y1="1.7" x2="8.5" y2="3.5" stroke="currentColor" stroke-width="0.8"/><rect x="7.4" y="3.2" width="2.2" height="1.2" rx="0.2" fill="none" stroke="currentColor" stroke-width="0.7"/><circle cx="8.5" cy="9.7" r="5.3" fill="none" stroke="currentColor" stroke-width="1"/><g clip-path="url(#discoBallClip)"><path d="M3.2 9.7 H13.8 M4.1 7 H12.9 M4.1 12.4 H12.9 M4.9 5.5 Q8.5 9.7 12.1 14 M12.1 5.5 Q8.5 9.7 4.9 14 M8.5 4.5 Q5.9 9.7 8.5 15 M8.5 4.5 Q11.1 9.7 8.5 15" stroke="currentColor" stroke-width="0.5" fill="none" stroke-linecap="round"/></g></svg></span><span class="action-info-icon" id="koppenOverlayInfo" style="font-size:14px;position:relative;display:flex;align-items:center;">ⓘ<div class="action-info-pop" id="koppenOverlayInfoPop" style="top:calc(100% + 4px);bottom:auto;right:0;width:320px;"><div class="ai-head">_Köppen overlay</div><div class="ai-body">Colour field interpolated from Köppen-Geiger classifications at case study station locations using inverse distance weighting (IDW, power 2). Each pixel is a weighted blend of the nearest stations' zone colours.</div><div class="ai-warn"><b>NOTE: This is not a validated climate map.</b> Boundaries are interpolation artefacts, not climatological zone boundaries. The overlay reflects only the stations in this corpus, gaps between stations are extrapolated. Do not interpret as a gridded climate product. For reference gridded data see Kottek et al. (2006), <em>Meteorologische Zeitschrift</em> or Beck et al. (2018), <em>Scientific Data</em>.</div><div class="ai-cite">Classification per scenario derived from EPW-station Köppen assignment (Kottek et al. 2006 thresholds). Future zones: FWG morphed EPW (Rodrigues et al. 2023), SSP5-8.5.</div></div></span><span class="c-fetch" id="fetchMap" title="Re-fetch EPW &amp; coordinates"><svg width="14" height="14" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2 L2 9 M2 5 L2 9 L6 9"/></svg></span><span class="c-close" id="mapCloseBtn"></span></span></div>
+          <div class="card-titlebar"><span class="win-title">_map<span class="env-tabs" role="tablist" aria-label="Environment layers"><button type="button" class="env-tab active" role="tab" aria-selected="true" data-env="climate">climate</button><button type="button" class="env-tab" role="tab" aria-selected="false" data-env="water" title="WRI Aqueduct 4.0 water risk">water risk</button></span><button type="button" class="bpc-toggle" id="bpcToggle" aria-pressed="false"><svg width="16" height="16" viewBox="-9 -9 18 18" aria-hidden="true"><polygon points="8,0 4,6.93 -4,6.93 -8,0 -4,-6.93 4,-6.93" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="bpc-toggle-txt">show best practice examples</span></button></span><span class="win-controls"><span class="c-fetch" id="mapFullscreenBtn" title="Toggle fullscreen map" style="display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1 L1 1 L1 4 M7 1 L10 1 L10 4 M1 7 L1 10 L4 10 M10 7 L10 10 L7 10"/></svg></span><span class="c-fetch" id="koppenOverlayBtn" title="Toggle Köppen zone overlay" style="display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0.5;"><svg width="17" height="16" viewBox="0 0 17 16" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="discoBallClip"><circle cx="8.5" cy="9.7" r="5.3"/></clipPath></defs><path d="M2.4 2.6 L3.7 3 L2.4 3.4 L2 4.7 L1.6 3.4 L0.3 3 L1.6 2.6 L2 1.3 Z" fill="currentColor"/><path d="M14.6 2 L15.35 2.25 L14.6 2.5 L14.35 3.25 L14.1 2.5 L13.35 2.25 L14.1 2 L14.35 1.25 Z" fill="currentColor"/><line x1="8.5" y1="1.7" x2="8.5" y2="3.5" stroke="currentColor" stroke-width="0.8"/><rect x="7.4" y="3.2" width="2.2" height="1.2" rx="0.2" fill="none" stroke="currentColor" stroke-width="0.7"/><circle cx="8.5" cy="9.7" r="5.3" fill="none" stroke="currentColor" stroke-width="1"/><g clip-path="url(#discoBallClip)"><path d="M3.2 9.7 H13.8 M4.1 7 H12.9 M4.1 12.4 H12.9 M4.9 5.5 Q8.5 9.7 12.1 14 M12.1 5.5 Q8.5 9.7 4.9 14 M8.5 4.5 Q5.9 9.7 8.5 15 M8.5 4.5 Q11.1 9.7 8.5 15" stroke="currentColor" stroke-width="0.5" fill="none" stroke-linecap="round"/></g></svg></span><span class="action-info-icon" id="koppenOverlayInfo" style="font-size:14px;position:relative;display:flex;align-items:center;"><span class="vf-guy" aria-label="info"></span><div class="action-info-pop" id="koppenOverlayInfoPop" style="top:calc(100% + 4px);bottom:auto;right:0;width:320px;"><div class="ai-head">_Köppen overlay</div><div class="ai-body">Colour field interpolated from Köppen-Geiger classifications at case study station locations using inverse distance weighting (IDW, power 2). Each pixel is a weighted blend of the nearest stations' zone colours.</div><div class="ai-warn"><b>NOTE: This is not a validated climate map.</b> Boundaries are interpolation artefacts, not climatological zone boundaries. The overlay reflects only the stations in this corpus, gaps between stations are extrapolated. Do not interpret as a gridded climate product. For reference gridded data see Kottek et al. (2006), <em>Meteorologische Zeitschrift</em> or Beck et al. (2018), <em>Scientific Data</em>.</div><div class="ai-cite">Classification per scenario derived from EPW-station Köppen assignment (Kottek et al. 2006 thresholds). Future zones: FWG morphed EPW (Rodrigues et al. 2023), SSP5-8.5.</div></div></span><span class="c-fetch" id="fetchMap" title="Re-fetch EPW &amp; coordinates"><svg width="14" height="14" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2 L2 9 M2 5 L2 9 L6 9"/></svg></span><span class="c-close" id="mapCloseBtn"></span></span></div>
           <div id="map"></div>
           <div class="map-safe-msg" id="mapSafeMsg"></div>
           <div class="map-legend" id="mapLegend"></div>
@@ -3082,7 +3095,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
       </div>
       <div class="egg-footer">
         <span id="eggScoreLine">score 0  high 0</span>
-        <span class="info-btn" id="eggInfoBtn" title="Data source">ⓘ
+        <span class="info-btn" id="eggInfoBtn" title="Data source"><span class="vf-guy" aria-label="info"></span>
           <div class="info-popover egg-info-pop" id="eggInfoPop" style="display:none;bottom:calc(100% + 6px);top:auto;right:0;width:280px;">
             <div class="info-pop-head">Data sources</div>
             <div class="info-pop-body" style="max-height:220px;overflow-y:auto;">
@@ -5026,7 +5039,7 @@ function arShowCite(btn,key){
   setTimeout(()=>document.addEventListener('click',()=>{if(_arPop){_arPop.remove();_arPop=null;}},{once:true}),0);
 }
 
-function arRef(k){return `<button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'${k}')">ⓘ</button>`;}
+function arRef(k){return `<button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'${k}')"><span class="vf-guy" aria-label="info"></span></button>`;}
 function arWarn(t){return `<span class="ar-warn">⚠ ${t}</span>`;}
 function arOk(t){return `<span class="ar-ok">${t}</span>`;}
 function arNote(t){return `<span class="ar-note">${t}</span>`;}
@@ -6715,7 +6728,7 @@ function psychroTabHTML(c,epwData,slot){
     <canvas id="psychro-canvas-${sid}" style="width:100%;display:block;" height="260"></canvas>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px 0;">
       <div style="font-family:var(--mono);font-size:8px;color:var(--ink-faint);">DIN 1946-2  outdoor conditions  1 dot = 1 h</div>
-      <span class="action-info-icon" style="font-size:11px;position:relative;" id="psychroInfoIcon-${sid}">ⓘ
+      <span class="action-info-icon" style="font-size:11px;position:relative;" id="psychroInfoIcon-${sid}"><span class="vf-guy" aria-label="info"></span>
         <div class="action-info-pop" id="psychroInfoPop-${sid}" style="bottom:calc(100% + 6px);top:auto;right:0;width:320px;">
           <div class="ai-head">_psychrometric chart</div>
           <div class="ai-body">
@@ -6872,7 +6885,7 @@ function extremesTabHTML(c,epwData){
       <div class="cstat" style="position:relative;">
         <div class="v">${heatwaveDays}</div>
         <div class="k">HEATWAVE DAYS (HWN)
-          <span class="action-info-icon" id="hwInfoIcon" style="font-size:10px;vertical-align:middle;">ⓘ<div class="action-info-pop" id="hwInfoPop" style="bottom:calc(100% + 4px);top:auto;left:0;right:auto;width:300px;">
+          <span class="action-info-icon" id="hwInfoIcon" style="font-size:10px;vertical-align:middle;"><span class="vf-guy" aria-label="info"></span><div class="action-info-pop" id="hwInfoPop" style="bottom:calc(100% + 4px);top:auto;left:0;right:auto;width:300px;">
             <div class="ai-head">_heatwave days  HWN metric</div>
             <div class="ai-body">Days contributing to heatwave events, defined as periods of <b>≥3 consecutive days</b> with daily T<sub>max</sub> &gt; 30°C. Absolute threshold (not percentile-based) to enable cross-site comparison across climate zones. A relative threshold would normalise away the climate differences that drive morphological variation.</div>
             <div class="ai-cite">Perkins, S.E. &amp; Alexander, L.V. (2013). On the measurement of heat waves. <em>Journal of Climate</em> 26(13), 4500-4517. Threshold: WHO Euro Regional Office heat-health action threshold (30°C Tmax).</div>
@@ -6885,7 +6898,7 @@ function extremesTabHTML(c,epwData){
       <div class="cstat" style="position:relative;">
         <div class="v">${tropicalDays}</div>
         <div class="k">TROPICAL NIGHTS ≥20°C
-          <span class="action-info-icon" style="font-size:10px;vertical-align:middle;">ⓘ<div class="action-info-pop" style="bottom:calc(100% + 4px);top:auto;left:0;right:auto;width:280px;">
+          <span class="action-info-icon" style="font-size:10px;vertical-align:middle;"><span class="vf-guy" aria-label="info"></span><div class="action-info-pop" style="bottom:calc(100% + 4px);top:auto;left:0;right:auto;width:280px;">
             <div class="ai-head">_tropical nights</div>
             <div class="ai-body">Nights per year in which the temperature does not drop below 20°C (minimum of 18:00-06:00 ≥ 20°C, DWD definition). Warm nights limit night ventilation and recovery from daytime heat.</div>
           </div></span>
@@ -6906,7 +6919,7 @@ function extremesTabHTML(c,epwData){
       <div class="cstat" style="position:relative;">
         <div class="v">${diurnalSwing!=null?diurnalSwing+'<span style="font-size:12px;"> °C</span>':nd}</div>
         <div class="k">MEAN DIURNAL SWING
-          <span class="action-info-icon" id="diurnalInfoIcon" style="font-size:10px;vertical-align:middle;">ⓘ<div class="action-info-pop" id="diurnalInfoPop" style="bottom:calc(100% + 4px);top:auto;left:0;right:auto;width:310px;">
+          <span class="action-info-icon" id="diurnalInfoIcon" style="font-size:10px;vertical-align:middle;"><span class="vf-guy" aria-label="info"></span><div class="action-info-pop" id="diurnalInfoPop" style="bottom:calc(100% + 4px);top:auto;left:0;right:auto;width:310px;">
             <div class="ai-head">_mean diurnal swing</div>
             <div class="ai-body">Annual mean of daily (T<sub>max</sub> − T<sub>min</sub>). High-mass construction is desirable above roughly <b>10°C</b>; below <b>6°C</b>, low-mass construction generally performs best and high mass can cause overheating in humid climates with limited night-time cooling.</div>
             <div class="ai-cite">Reardon, C., McGee, C. &amp; Milne, G. (2020). Thermal mass. <em>YourHome: Australia's guide to environmentally sustainable homes</em>, Australian Government.</div>
@@ -6920,7 +6933,7 @@ function extremesTabHTML(c,epwData){
     </div>
     <div style="font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin-top:10px;line-height:1.6;display:flex;align-items:flex-start;gap:6px;">
       <span>${SCENARIOS_LONG[scn]}  ${src}${MOCK?', mock values':''}<br>Wet-bulb: Stull, R. (2011). <em>J. Atmos. Sci.</em> 68(10), 2267-2269. ${wbNote}</span>
-      <span class="action-info-icon" style="font-size:11px;position:relative;flex-shrink:0;" id="extremesInfoIcon">ⓘ
+      <span class="action-info-icon" style="font-size:11px;position:relative;flex-shrink:0;" id="extremesInfoIcon"><span class="vf-guy" aria-label="info"></span>
         <div class="action-info-pop" id="extremesInfoPop" style="bottom:calc(100% + 6px);top:auto;right:0;width:330px;">
           <div class="ai-head">_health risk thresholds</div>
           <div class="ai-body">
@@ -7695,7 +7708,7 @@ function simRender(slot){
     const vk=per?'validity_warm':'validity';
     const vb=simAt(slot,step,s=>s.meta&&s.meta[vk]?s.meta[vk].below_10:null),va=simAt(slot,step,s=>s.meta&&s.meta[vk]?s.meta[vk].above_33p5:null);
     html+=`<div class="sim2-head"><div class="c"><div class="sim2-k">ASHRAE 55 adaptive</div>${simSegHTML('ash',[[80,'80 %'],[90,'90 %']],U.ash)}${srcSeg(false)}</div>
-      <div class="c r"><div class="sim2-k">adaptive model range, ${perTxt} ${typeof arShowCite==='function'?`<button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'ashrae55')" style="font-size:8px">ⓘ</button>`:''}</div>
+      <div class="c r"><div class="sim2-k">adaptive model range, ${perTxt} ${typeof arShowCite==='function'?`<button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'ashrae55')" style="font-size:8px"><span class="vf-guy" aria-label="info"></span></button>`:''}</div>
       <div class="sim2-kv"><b>${vb!=null?Math.round(vb):'–'}</b> h below 10 °C | <b>${va!=null?Math.round(va):'–'}</b> h above 33.5 °C</div>
       <div class="sim2-note" style="margin:0">prevailing outdoor temperature outside 10-33.5 °C (clamped to the range)</div></div></div>`;
     if(v.tcp==null&&v.hsp==null)html+=miss();
@@ -9060,13 +9073,13 @@ const METRIC_PAGES=[
    ['Wall thickness',fmt(c.wallThk,' m',3)],
    ['Wall thickness N-S',fmt(c.wallThkNS,' m',3)],
    ['Wall thickness E-W',fmt(c.wallThkEW,' m',3)],
-   ['U-value wall <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_UWALL_TIP)">ⓘ</button>',fmt(c.uWall,' W/m²K',2)],
+   ['U-value wall <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_UWALL_TIP)"><span class="vf-guy" aria-label="info"></span></button>',fmt(c.uWall,' W/m²K',2)],
    ['Volume',fmt(c.volume,' m³',0)],
    ['V/A ratio',fmt(c.va,'',2)],
    ['Compactness ψ',fmt(c.psi,'',3)],
-   ['DXF_Analyse thermal mass, walls (total) <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_TM_DXF_TIP)">ⓘ</button>',fmt(c.thermalMass,' kJ/K',0)],
-   ['DXF_Analyse thermal mass, walls (specific) <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_TM_DXF_TIP)">ⓘ</button>',(c.thermalMass!=null&&c.area>0)?((c.thermalMass/c.area).toFixed(1)+' kJ/m²K'):noData],
-   ['HONEYBEE thermal mass approx., envelope (specific) <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_TM_HB_TIP)">ⓘ</button>',fmt(c.thermalMassHB,' kJ/m²K',1)],
+   ['DXF_Analyse thermal mass, walls (total) <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_TM_DXF_TIP)"><span class="vf-guy" aria-label="info"></span></button>',fmt(c.thermalMass,' kJ/K',0)],
+   ['DXF_Analyse thermal mass, walls (specific) <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_TM_DXF_TIP)"><span class="vf-guy" aria-label="info"></span></button>',(c.thermalMass!=null&&c.area>0)?((c.thermalMass/c.area).toFixed(1)+' kJ/m²K'):noData],
+   ['HONEYBEE thermal mass approx., envelope (specific) <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_TM_HB_TIP)"><span class="vf-guy" aria-label="info"></span></button>',fmt(c.thermalMassHB,' kJ/m²K',1)],
  ]},
  {label:'Windows & openings',rows:c=>[
    ['WWR',fmt(c.wwr,'%',1)],
@@ -9079,7 +9092,7 @@ const METRIC_PAGES=[
    ['Roof form',mv(c.roofForm)],
    ['Roof material',mv(c.roofMat)],
    ['Roof pitch',c.roofPitch!=null?c.roofPitch+'°':noData],
-   ['U-value roof <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_UROOF_TIP)">ⓘ</button>',fmt(c.uRoof,' W/m²K',2)],
+   ['U-value roof <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,_UROOF_TIP)"><span class="vf-guy" aria-label="info"></span></button>',fmt(c.uRoof,' W/m²K',2)],
    ['Attic height',fmt(c.atticH,' m',2)],
    ['Eave height',fmt(c.eaveH,' m',2)],
    ['Eave depth',fmt(c.eaveDepth,' m',3)],
@@ -9200,7 +9213,7 @@ function rdIcon(c){
 }
 function rdMat(c){const m=c.structure;return m?String(m).replace(/_/g,' '):'no structure data';}
 function rdLists(c){
-  const U=(t,tip)=>`${t} <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,${tip})">ⓘ</button>`;
+  const U=(t,tip)=>`${t} <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,${tip})"><span class="vf-guy" aria-label="info"></span></button>`;
   return {
    height:[['Height',fmt(c.height,' m',1)],['Floors',fmt(c.floors,'',0)],['Plinth height',fmt(c.plinth,' m',2)],['Eave height',fmt(c.eaveH,' m',2)],['Attic / gable height',fmt(c.atticH,' m',2)],['Roof form',mv(c.roofForm)],['Roof pitch',c.roofPitch!=null?c.roofPitch+'°':noData],['Elevated ground floor',mv(c.elevGF)],['Jettying',mv(c.jettying)]],
    psi:[['Compactness ψ',fmt(c.psi,'',3)],['V/A ratio',fmt(c.va,'',2)],['Floor area',fmt(c.area,' m²',0)]],
@@ -9283,7 +9296,7 @@ function morphologyHTML(c,slot){
   const nFlags=c.flags?String(c.flags).split(';').filter(x=>x.trim()).length:0;
   return `<div class="block rd-block" id="rd-${slot}">
     <details class="rd-basic"><summary>BASIC INFO</summary>${rdTable(basic)}</details>
-    <div class="rd-head" style="margin-top:18px;">MORPHOLOGY RADAR <button type="button" class="rd-reset" id="rdreset-${slot}">reset</button> <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Same scale for all case studies: the outer and inner ring are the 5th and 95th percentile of all case studies, so single outliers do not squash the rest. Volume is on a log scale. Eave depth is relative to building height. Triangles mark values beyond the scale, drawn at the edge. Dashed grey: no data, drawn at the middle of the scale. Use the buttons in the lists below to swap a main metric for one of its sub metrics, reset puts all main metrics back.')">ⓘ</button></div>
+    <div class="rd-head" style="margin-top:18px;">MORPHOLOGY RADAR <button type="button" class="rd-reset" id="rdreset-${slot}">reset</button> <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Same scale for all case studies: the outer and inner ring are the 5th and 95th percentile of all case studies, so single outliers do not squash the rest. Volume is on a log scale. Eave depth is relative to building height. Triangles mark values beyond the scale, drawn at the edge. Dashed grey: no data, drawn at the middle of the scale. Use the buttons in the lists below to swap a main metric for one of its sub metrics, reset puts all main metrics back.')"><span class="vf-guy" aria-label="info"></span></button></div>
     <div class="rd-wrap" id="rdwrap-${slot}">${radarSVG(c,slot)}<div class="rd-tip" id="rdtip-${slot}"></div></div>
     <div class="rd-groups">${RD_AXES.map(ax=>{
       const p=ax.val(c);return `<div class="rd-group" id="rdg-${slot}-${ax.k}" data-axis="${ax.k}">
@@ -9403,7 +9416,7 @@ function caseDetailHTML(c,slot){
         ${bigBrotherActive&&slot==='B'?`<div style="background:var(--terracotta);color:#fff;font-family:var(--mono);font-size:10px;padding:6px 9px;margin:8px 0 0;display:flex;align-items:flex-start;gap:7px;line-height:1.4;"><span style="font-size:12px;flex:none;">◉</span><span><b>PRESENT-DAY CLIMATE SHOWN</b> for this side, regardless of the slider. Compare it against ${c.id===selectedId?'':(byId(selectedId)?byId(selectedId).name||byId(selectedId).id:'the selected case')}'s projected ${SCENARIOS_LONG[scn]} climate on the left.</span></div>`:''}
         <div class="koppen-strip">
           ${c.koppen.map((k,i)=>{
-  const _iBtn=i>0?`<button class="ar-cite" style="margin-left:2px;font-style:normal;" onclick="event.stopPropagation();arShowCite(this,['','≈ 2068 effective conditions. FWG applies CMIP6 deltas from a 1985-2014 baseline (centre ≈ 2000) onto TMYx 2011-2025 (centre ≈ 2018). This +18yr offset means the morphed 2050 file represents roughly 2068 climate. Conservative labelling, actual warming exceeds the nominal year. Rodrigues et al. (2023), Building and Environment 246.','≈ 2098 effective conditions. FWG 2066-2095 delta applied to TMYx 2018 base > roughly 2098 conditions. The 2080 label is conservative, results represent near-end-of-century warming. Rodrigues et al. (2023), Building and Environment 246.'][${i}])">ⓘ</button>`:'';
+  const _iBtn=i>0?`<button class="ar-cite" style="margin-left:2px;font-style:normal;" onclick="event.stopPropagation();arShowCite(this,['','≈ 2068 effective conditions. FWG applies CMIP6 deltas from a 1985-2014 baseline (centre ≈ 2000) onto TMYx 2011-2025 (centre ≈ 2018). This +18yr offset means the morphed 2050 file represents roughly 2068 climate. Conservative labelling, actual warming exceeds the nominal year. Rodrigues et al. (2023), Building and Environment 246.','≈ 2098 effective conditions. FWG 2066-2095 delta applied to TMYx 2018 base > roughly 2098 conditions. The 2080 label is conservative, results represent near-end-of-century warming. Rodrigues et al. (2023), Building and Environment 246.'][${i}])"><span class="vf-guy" aria-label="info"></span></button>`:'';
   return `<div class="koppen-box ${i===displayScn?'current':''}" style="cursor:pointer;" onclick="const t=document.querySelectorAll('.scenario-tick')[${i}];if(t)t.click();"><div class="scn">${SCENARIOS[i]}${_iBtn}</div><div class="code">${k||'<span class="nodata" style="font-size:10px"> </span>'}</div></div>`;
 }).join('')}
         </div>
@@ -9447,7 +9460,7 @@ function simPanelHTML(c,slot){
             <input type="range" id="simSlider-${slot}" min="0" max="8" step="1" value="${SIM_STEP[slot]||0}">
             <span id="simYear-${slot}" class="sim2-year">${SIM_YEAR_LABELS[SIM_STEP[slot]||0]||'TMYx'}</span>
             <span>2080</span>
-            <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Intermediate slider positions (2030-2075) are linearly interpolated between the three simulated snapshots: Present TMYx, 2050 SSP5-8.5 and 2080 SSP5-8.5. Only those three EPWs were morphed and simulated. Positions between them are estimates, not separate EnergyPlus runs. Sensor grid colours and the arrows show the nearest simulated snapshot. The slider moves together with the main climate slider.')" style="font-size:8px;flex-shrink:0;">ⓘ</button>
+            <button class="ar-cite" onclick="event.stopPropagation();arShowCite(this,'Intermediate slider positions (2030-2075) are linearly interpolated between the three simulated snapshots: Present TMYx, 2050 SSP5-8.5 and 2080 SSP5-8.5. Only those three EPWs were morphed and simulated. Positions between them are estimates, not separate EnergyPlus runs. Sensor grid colours and the arrows show the nearest simulated snapshot. The slider moves together with the main climate slider.')" style="font-size:8px;flex-shrink:0;"><span class="vf-guy" aria-label="info"></span></button>
           </div>
         </div>
         <div class="block sim2-body">
@@ -9481,7 +9494,7 @@ function wireCaseDetail(c,slot){
       const w=document.createElement('div');
       w.className='sim-ashrae-warn sim-orient-warn';
       w.style.cssText='grid-column:1/-1;margin:0 0 8px;';
-      w.innerHTML='<b>No building orientation recorded.</b> <button onclick="var d=this.nextElementSibling;d.style.display=d.style.display===\'none\'?\'block\':\'none\'" style="background:none;border:none;font-family:var(--mono);font-size:10px;cursor:pointer;color:var(--rust);padding:0 3px;vertical-align:middle;">ⓘ</button><div style="display:none;margin-top:7px;line-height:1.6;">The DXF drawings for this case study do not include a north arrow or orientation marker. The 3D viewer is showing the building in an assumed orientation (0° plan north = true north). Window positions and solar exposure in the simulation may be rotated relative to reality. Thermal performance under warming can be significantly affected by orientation, especially for glazing and eave shading. Treat the simulation output with caution until orientation is confirmed and the DXF is re-analysed.</div>';
+      w.innerHTML='<b>No building orientation recorded.</b> <button onclick="var d=this.nextElementSibling;d.style.display=d.style.display===\'none\'?\'block\':\'none\'" style="background:none;border:none;font-family:var(--mono);font-size:10px;cursor:pointer;color:var(--rust);padding:0 3px;vertical-align:middle;"><span class="vf-guy" aria-label="info"></span></button><div style="display:none;margin-top:7px;line-height:1.6;">The DXF drawings for this case study do not include a north arrow or orientation marker. The 3D viewer is showing the building in an assumed orientation (0° plan north = true north). Window positions and solar exposure in the simulation may be rotated relative to reality. Thermal performance under warming can be significantly affected by orientation, especially for glazing and eave shading. Treat the simulation output with caution until orientation is confirmed and the DXF is re-analysed.</div>';
       const block=wrap.querySelector('.block');
       if(block)block.insertBefore(w,block.firstChild);
     }
@@ -9639,9 +9652,9 @@ function renderPanel(){
   const isCompare=!!c2;
   if(grid)grid.classList.toggle('compare-active',isCompare);
   if(map&&isCompare!==wasCompare)setTimeout(()=>map.invalidateSize(),0);
-  const bbInfoHTML=`<span class="action-info-icon" id="bbInfoIcon">ⓘ<div class="action-info-pop" id="bbInfoPop"><div class="ai-head">_vernacularBIGBROTHER</div><div class="ai-body">Identifies the present-day case study whose EPW climate profile most closely matches the future climate of the selected case under the active scenario. Proximity is measured by a weighted, normalised root-mean-square distance across nine morphologically relevant metrics: HDD&#x2081;&#x2085;, CDD&#x2082;&#x2082;, peak summer temperature, winter minimum temperature, annual thermal amplitude, annual GHI, summer and winter wet-bulb temperature (Stull, 2011) and annual precipitation. Wet-bulb temperature is weighted most heavily, since hot-humid and hot-dry climates can share similar dry-bulb profiles while calling for opposite vernacular strategies. A match is only shown if the distance falls within a similarity threshold; beyond it the tool reports no analogue found and offers the nearest station anyway as an explicitly labelled &quot;closest cousin&quot; rather than presenting a mismatched pairing as a genuine twin.</div><div class="ai-warn"><b>&#x26A0; Baseline bias:</b> TMYx 2011&#x2013;2025 present-day EPW files already incorporate approximately 1.2&#x202F;°C of anthropogenic warming above the pre-industrial mean (IPCC AR6 WGI 2.3, 2021). Many buildings in this corpus were constructed during the Little Ice Age (c.&#x202F;1300&#x2013;1850&#x202F;CE), a period of documented cold anomalies in Central Europe driven by reduced solar irradiance (Maunder Minimum, 1645&#x2013;1715; Spörer Minimum, 1460&#x2013;1550) and elevated volcanic forcing (Luterbacher et&#x202F;al., 2004, <em>Science</em> 303:1499&#x2013;1503; Mann et&#x202F;al., 1999, <em>Geophys.&#x202F;Res.&#x202F;Lett.</em>). Vernacular morphologies may encode adaptive responses to climates cooler than the present TMYx baseline, introducing a systematic bias in apparent climate sensitivity that is not corrected for in this analysis.</div></div></span>`;
+  const bbInfoHTML=`<span class="action-info-icon" id="bbInfoIcon"><span class="vf-guy" aria-label="info"></span><div class="action-info-pop" id="bbInfoPop"><div class="ai-head">_vernacularBIGBROTHER</div><div class="ai-body">Identifies the present-day case study whose EPW climate profile most closely matches the future climate of the selected case under the active scenario. Proximity is measured by a weighted, normalised root-mean-square distance across nine morphologically relevant metrics: HDD&#x2081;&#x2085;, CDD&#x2082;&#x2082;, peak summer temperature, winter minimum temperature, annual thermal amplitude, annual GHI, summer and winter wet-bulb temperature (Stull, 2011) and annual precipitation. Wet-bulb temperature is weighted most heavily, since hot-humid and hot-dry climates can share similar dry-bulb profiles while calling for opposite vernacular strategies. A match is only shown if the distance falls within a similarity threshold; beyond it the tool reports no analogue found and offers the nearest station anyway as an explicitly labelled &quot;closest cousin&quot; rather than presenting a mismatched pairing as a genuine twin.</div><div class="ai-warn"><b>&#x26A0; Baseline bias:</b> TMYx 2011&#x2013;2025 present-day EPW files already incorporate approximately 1.2&#x202F;°C of anthropogenic warming above the pre-industrial mean (IPCC AR6 WGI 2.3, 2021). Many buildings in this corpus were constructed during the Little Ice Age (c.&#x202F;1300&#x2013;1850&#x202F;CE), a period of documented cold anomalies in Central Europe driven by reduced solar irradiance (Maunder Minimum, 1645&#x2013;1715; Spörer Minimum, 1460&#x2013;1550) and elevated volcanic forcing (Luterbacher et&#x202F;al., 2004, <em>Science</em> 303:1499&#x2013;1503; Mann et&#x202F;al., 1999, <em>Geophys.&#x202F;Res.&#x202F;Lett.</em>). Vernacular morphologies may encode adaptive responses to climates cooler than the present TMYx baseline, introducing a systematic bias in apparent climate sensitivity that is not corrected for in this analysis.</div></div></span>`;
   const bbBtnHTML=`<button class="bb-btn${scn===0?' bb-disabled':''}" id="bigBrotherBtn"${scn===0?' disabled':''}>&gt;vernacular<em>BIGBROTHER</em></button>`;
-  const bbCousinInfoHTML=`<span class="action-info-icon" id="bbCousinInfoIcon" style="font-size:11px;">ⓘ<div class="action-info-pop" id="bbCousinInfoPop" style="width:290px;"><div class="ai-head">_closest cousin</div><div class="ai-body">No station in the present-day dataset falls within the similarity threshold (d ≤ ${BB_MAX_DISTANCE}) for a defensible climate analogue under this scenario. "Closest cousin" shows the single nearest match anyway. It is simply the most similar station available in the corpus, not a validated analogue. Treat any morphological inference from it with caution.</div></div></span>`;
+  const bbCousinInfoHTML=`<span class="action-info-icon" id="bbCousinInfoIcon" style="font-size:11px;"><span class="vf-guy" aria-label="info"></span><div class="action-info-pop" id="bbCousinInfoPop" style="width:290px;"><div class="ai-head">_closest cousin</div><div class="ai-body">No station in the present-day dataset falls within the similarity threshold (d ≤ ${BB_MAX_DISTANCE}) for a defensible climate analogue under this scenario. "Closest cousin" shows the single nearest match anyway. It is simply the most similar station available in the corpus, not a validated analogue. Treat any morphological inference from it with caution.</div></div></span>`;
   const toolbar=bbNoMatch
     ? `<div class="panel-toolbar"><span class="compare-hint bb-hint" style="margin-right:auto;color:#B94040;">No vernacular<em>BIGBROTHER</em> found :(</span><button class="compare-toggle-btn" id="bbCousinBtn">Show closest cousin</button>${bbCousinInfoHTML}${bbBtnHTML}</div>`
     : bigBrotherActive&&c2
@@ -9831,7 +9844,7 @@ function dynSev(sev){
   return '<span class="dyn-val" style="background:transparent;border:1px solid '+col+';color:'+col+'">'+sev+'</span>';}
 /* inline ⓘ explaining how a number is derived (+ optional academic cite) */
 function fcInfo(head,body,cite){
-  return '<span class="fc-info" tabindex="0">ⓘ<span class="fc-info-pop">'
+  return '<span class="fc-info" tabindex="0"><span class="vf-guy" aria-label="info"></span><span class="fc-info-pop">'
     +'<span class="fcp-head">'+head+'</span>'+body
     +(cite?'<span class="fcp-cite">'+cite+'</span>':'')
     +'</span></span>';
@@ -11109,7 +11122,7 @@ function showFinding(id){
   /* action bar: >dynamicFINDINGS button + ⓘ (user will write the copy) */
   const actionBar=`<div class="findings-actionbar">
     <button class="dynfind-btn" id="dynFindBtn">&gt;dynamic<em>FINDINGS</em></button>
-    <span class="action-info-icon" id="dynFindInfoIcon" style="font-size:12px;position:relative;">ⓘ<div class="action-info-pop" id="dynFindInfoPop" style="width:320px;">
+    <span class="action-info-icon" id="dynFindInfoIcon" style="font-size:12px;position:relative;"><span class="vf-guy" aria-label="info"></span><div class="action-info-pop" id="dynFindInfoPop" style="width:320px;">
       <div class="ai-head">dynamicFindings</div>
       <div class="ai-body">dynamicFINDINGS generates live findings, that are always based on the current corpus. Click to refetch data.</div>
     </div></span>
@@ -14558,7 +14571,7 @@ function stratLabel(k){const t=String(k).replace(/_/g,' ').replace('absorbtion',
 function stratCatLabel(k){const i=stratInfo(k);return i?i.cat.charAt(0).toUpperCase()+i.cat.slice(1):'';}
 function lumaOf(hex){const h=String(hex||'').replace('#','');if(h.length<6)return 0.5;const c=[0,2,4].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
 function stratColor(k){const i=stratInfo(k);return i?(STRAT_CAT_COL[i.cat]||'#C7C7C7'):'#C7C7C7';}
-function stratIconHTML(k,px,extra,col){return '<span class="si" data-tip="'+aqEsc(stratLabel(k)+(stratCatLabel(k)?'|'+stratCatLabel(k)+(extra?', '+extra:''):(extra?'|'+extra:'')))+'" style="width:'+px+'px;height:'+px+'px;color:'+(col||stratLine(k))+'">'+(STRAT_ICONS[k]||'')+'</span>';}
+function stratIconHTML(k,px,extra,col){return '<span class="si" data-sk="'+aqEsc(k)+'" data-tip="'+aqEsc(stratLabel(k)+(stratCatLabel(k)?'|'+stratCatLabel(k)+(extra?', '+extra:''):(extra?'|'+extra:'')))+'" style="width:'+px+'px;height:'+px+'px;color:'+(col||stratLine(k))+'">'+(STRAT_ICONS[k]||'')+'</span>';}
 /* hover label: the strategy word is only shown while hovering an icon */
 function initFsTip(){
   if(window.__fsTip)return;
@@ -14593,6 +14606,17 @@ function fsAllStrategies(){
   document.getElementById('fsModal').classList.remove('fs-hidden');
 }
 
+
+/* v507: clicking a strategy icon anywhere opens that strategy's page (capture phase, so it wins over card / panel clicks).
+   Map markers (.vf-ms-icon, pointer-events off) and the "All strategies" grid (own handler) are left alone. */
+document.addEventListener('click',e=>{
+  const si=e.target.closest&&e.target.closest('.si[data-sk]');
+  if(!si||si.closest('.vf-ms-icon')||si.closest('.fs-all-i'))return;
+  const k=si.dataset.sk;if(!k||typeof fsStratDetail!=='function')return;
+  if(si.closest('.fs-sd-top'))return; /* the big icon on the strategy page itself */
+  e.preventDefault();e.stopPropagation();
+  fsStratDetail(k);
+},true);
 /* v507: strategy drawings live in data/photos/_strategies/, file name = strategy key (e.g. windcatcher.png) */
 const STRAT_DRAW_CACHE={};let _fsSdKey=null;
 async function stratDrawing(k){
