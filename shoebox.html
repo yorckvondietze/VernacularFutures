@@ -607,7 +607,7 @@ const STRAT_REF={
 };
 const NA='not in the shoebox';
 const STRAT_TIPS={
-  albedo_high_absorbtion:{t:[['dark outer surfaces','–',NA+' (absorptance fixed)'],['wall and roof thickness','↑','keeps the absorbed heat']],s:['givoni92','szokolay']},
+  albedo_high_absorption:{t:[['dark outer surfaces','–',NA+' (absorptance fixed)'],['wall and roof thickness','↑','keeps the absorbed heat']],s:['givoni92','szokolay']},
   solar_gains:{t:[['window % on the equator-facing wall','↑'],['window % on the other walls','↓'],['north angle','turn the long side to the equator'],['glazing','double']],s:['balcomb','olgyay']},
   greenhouse_effect:{t:[['window % on the equator-facing wall','↑'],['glazing','double'],['sunspace / glazed buffer','–',NA]],s:['balcomb']},
   insulation:{t:[['wall thickness','↑'],['roof thickness','↑'],['glazing','double'],['infiltration','modern']],s:['szokolay']},
@@ -736,7 +736,7 @@ const IMP={
   context:{l:'neighbours',el:'ctxSeg',g:'context'},nb_gap:{l:'neighbour distance',el:'row_nb_gap',g:'context'},north_angle:{l:'north angle',el:'row_north_angle',g:'context'},
 };
 const STRAT_PARAMS={
-  albedo_high_absorbtion:['wall_thick','roof_thick'],solar_gains:['wwr','north_angle','glazing'],greenhouse_effect:['wwr','glazing'],
+  albedo_high_absorption:['wall_thick','roof_thick'],solar_gains:['wwr','north_angle','glazing'],greenhouse_effect:['wwr','glazing'],
   insulation:['wall_mat','wall_thick','roof_mat','roof_thick','glazing','infil'],compactness_heat_preservation:['shape','storeys'],
   internal_gains:['storey_h','infil'],openings_heat_preservation:['wwr','shutters','glazing'],shelter_from_wind:['context','nb_gap','infil'],
   shading:['ovh','shutters'],albedo_high_reflection:['buffer_h'],floorplan_section_layout:['north_angle','shape','storeys'],
