@@ -2767,7 +2767,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v510 alpha</span>
+    <span class="vf-version">v512 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2782,7 +2782,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v510 alpha</span>
+    <span class="vf-version">v512 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -2958,7 +2958,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
     <div class="bpcv-grid" id="bpcvGrid">
       <div class="bpcv-card bpcv-listcard">
         <div class="card-titlebar"><span class="win-title">_best_practice_cases</span></div>
-        <div class="bpcv-search"><input type="text" id="bpcvSearch" placeholder="Search by name, ID or country" autocomplete="off" aria-label="Search best practice cases"></div>
+        <div class="bpcv-search"><input type="text" id="bpcvSearch" placeholder="Search by name, author, ID or country" autocomplete="off" aria-label="Search best practice cases"></div>
         <div class="bpcv-list" id="bpcvList"></div>
       </div>
       <div class="bpcv-card bpcv-mapcard">
@@ -3834,6 +3834,7 @@ function parseBpcSheet(wb){
   const idx={};Object.keys(COLMAP_DEF).forEach(k=>idx[k]=findCol(headers,COLMAP_DEF[k]));
   const lc=headers.map(h=>h.toLowerCase().trim());
   const col=f=>lc.findIndex(f);
+  const auI=col(h=>h.includes('author')&&!/^text|written/.test(h));   /* v511: authors for bpc too */
   const nameI=col(h=>h.startsWith('case study')||h.startsWith('case_study')),spI=col(h=>h==='strategy_primary'),ssI=col(h=>h==='strategy_secondary'),tyI=col(h=>h==='type'),deI=col(h=>h==='description');
   const numOf=v=>{if(v==null||v==='')return null;const n=parseFloat(v);return Number.isFinite(n)?n:null;};
   const out=[];
@@ -3846,6 +3847,7 @@ function parseBpcSheet(wb){
       year:get('year')!=null&&String(get('year')).trim()!=='-'?String(get('year')).trim():null,
       coordRaw:get('coordinates')||null,lat,lon,hasCoord:lat!=null,elev:numOf(get('elevation')),epw:get('epw')||null,
       koppen:[get('koppenPresent')||null,get('koppen2050')||null,get('koppen2080')||null],
+      authors:auI>=0&&row[auI]!=null&&String(row[auI]).trim()!==''&&String(row[auI]).trim()!=='-'?String(row[auI]).trim():null,
       source:get('source')||null,type:tyI>=0?(row[tyI]||null):null,desc:deI>=0?(row[deI]||null):null,
       stratP:bpcSplitList(spI>=0?row[spI]:null),stratS:bpcSplitList(ssI>=0?row[ssI]:null),
       region:'',flags:null,notes:null,hasSim:false,tags:{},sim:{oh:[null,null,null],comfort:[null,null,null],ndp:[null,null,null],topMean:[null,null,null]}});
@@ -3949,7 +3951,7 @@ function bpcDetailHTML(c,slot){
   return `
     <div class="panel-eyebrow">${aqEsc(c.id)}</div>
     <div class="cs-title">${aqEsc(c.name||c.id)}</div>
-    ${vp?`<div class="vfp-author">by ${aqEsc(c.authors||'unknown')}</div>`:''}
+    ${vp||c.authors?`<div class="vfp-author">by ${aqEsc(c.authors||'unknown')}</div>`:''}
     <div class="cs-sub">${c.hasCoord?c.lat.toFixed(3)+'°, '+c.lon.toFixed(3)+'°':'<span class="nodata">no coordinates</span>'} &nbsp;&nbsp; ${['Δ00','Δ50','Δ80'][scn]||''}</div>
     <div class="cs-main-tabs">${T('bpc',1,vp?'Project':'Best practice case')}${T('climate',2,'Climate')}${T('strategies',3,'Strategies')}${vp?T('sim',4,'Simulation'):''}</div>
     <div class="cs-panel ${tab==='bpc'?'active':''}" data-bpcpanel="bpc" data-slot="${slot}">
@@ -4017,8 +4019,8 @@ function closeBpcPanel(){
 }
 function renderBpcList(){
   const el=document.getElementById('bpcvList');if(!el)return;
-  const q=bpcQ,ok=c=>!q||(c.id&&c.id.toLowerCase().includes(q))||(c.name&&c.name.toLowerCase().includes(q))||(c.country&&c.country.toLowerCase().includes(q));
-  const item=c=>`<button type="button" class="bpcv-item${c.id===selectedBpc?' active':''}" data-id="${aqEsc(c.id)}"><svg width="18" height="18" viewBox="-10 -10 20 20" style="flex:none"><polygon points="${bpcHexPoints(8)}" fill="${bpcFill(c)}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="bpcv-t"><b>${aqEsc(c.name||c.id)}</b><span>${aqEsc(c.id)}  ${aqEsc(c.country||'')}${c.year?'  '+aqEsc(c.year):''}</span></span></button>`;
+  const q=bpcQ,ok=c=>!q||(c.id&&c.id.toLowerCase().includes(q))||(c.name&&c.name.toLowerCase().includes(q))||(c.country&&c.country.toLowerCase().includes(q))||(c.authors&&c.authors.toLowerCase().includes(q));
+  const item=c=>`<button type="button" class="bpcv-item${c.id===selectedBpc?' active':''}" data-id="${aqEsc(c.id)}"><svg width="18" height="18" viewBox="-10 -10 20 20" style="flex:none"><polygon points="${bpcHexPoints(8)}" fill="${bpcFill(c)}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="bpcv-t"><b>${aqEsc(c.name||c.id)}</b><span>${aqEsc(c.id)}  ${aqEsc(c.authors||c.country||'')}${c.year?'  '+aqEsc(c.year):''}</span></span></button>`;
   const on=BPCS.filter(c=>c.hasCoord&&ok(c)),off=BPCS.filter(c=>!c.hasCoord&&ok(c));
   el.innerHTML=(on.length?on.map(item).join(''):'')+(off.length?'<div class="bpcv-sep">not on the map (no coordinates yet)</div>'+off.map(item).join(''):'')+((!on.length&&!off.length)?'<div class="bpcv-sep">no best practice case found</div>':'');
 }
@@ -6189,14 +6191,17 @@ const PLAN_CACHE={};    /* caseId > [{url, label}, ...] | [] */
 const PHOTO_EXTS=['png','jpg','jpeg'];
 const PHOTO_SUFFIXES=['','b','c','d','e','f','g'];
 
+function casePhotoPrefix(caseId){   /* v512: vfp_001 > vfp001 (was cs001: projects showed the photo of CS_001) */
+  const m=String(caseId).trim().match(/^(bpc|vfp)/i);return m?m[1].toLowerCase():'cs';
+}
 function casePhotoBasename(caseId){
   /* CS_001 > cs001 (also CS_1, CS1), bpc_003 > bpc003. Same pattern as the plan files made by dxf_extract.py. */
   const n=parseInt(String(caseId).replace(/\D/g,''));
-  return (/^bpc/i.test(caseId)?'bpc':'cs')+String(n).padStart(3,'0');
+  return casePhotoPrefix(caseId)+String(n).padStart(3,'0');
 }
 function casePhotoBases(caseId){
   /* photos are named by hand, sometimes with and sometimes without underscore: cs001 / cs_001, bpc003 / bpc_003 */
-  const n=parseInt(String(caseId).replace(/\D/g,'')),p=String(n).padStart(3,'0'),pre=/^bpc/i.test(caseId)?'bpc':'cs';
+  const n=parseInt(String(caseId).replace(/\D/g,'')),p=String(n).padStart(3,'0'),pre=casePhotoPrefix(caseId);
   return [pre+p,pre+'_'+p];
 }
 
@@ -13358,7 +13363,7 @@ let eggClickCount=0,eggLastClickTime=0,_crLoading=null;
 function cssVar(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim();}
 function openEggGame(){
   if(window.CR&&window.CR.open){window.CR.open();return;}
-  if(!_crLoading)_crLoading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='climate_runner.js?v=510';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+  if(!_crLoading)_crLoading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='climate_runner.js?v=512';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
   _crLoading.then(()=>{if(window.CR)window.CR.open();}).catch(()=>{_crLoading=null;console.warn('climate_runner.js could not be loaded');});
 }
 function eggBuildUfoSprite(){if(window.CR&&window.CR.rebuildSprites)window.CR.rebuildSprites();}
