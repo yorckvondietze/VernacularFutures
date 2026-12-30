@@ -2722,6 +2722,8 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 #vfLightbox .lb-zin{bottom:14px;right:110px;}#vfLightbox .lb-zout{bottom:14px;right:62px;}#vfLightbox .lb-zr{bottom:14px;right:14px;font-size:11px;}
 #vfLightbox .lb-prev{left:14px;top:50%;transform:translateY(-50%);}#vfLightbox .lb-next{right:14px;top:50%;transform:translateY(-50%);}
 #vfLightbox .lb-cnt{position:absolute;bottom:22px;left:16px;color:rgba(255,255,255,.75);font:500 11px var(--mono);}
+.vf-collapse svg{transition:transform .25s cubic-bezier(.4,0,.2,1);}   /* v515 */
+.vf-collapse.closed svg{transform:rotate(180deg);}
 </style>
 <style>
 .sim-zone-row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--ink-faint);margin-bottom:2px;}
@@ -2791,7 +2793,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v514 alpha</span>
+    <span class="vf-version">v515 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2806,7 +2808,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v514 alpha</span>
+    <span class="vf-version">v515 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -15937,7 +15939,8 @@ initFindStrategies();
 
   const tl=mk('<div class="vf-ui vf-tb vf-tl" id="vfTL">'+
     '<button class="vf-b ic bare" id="vfMenu" title="Menu">'+ico.menu+'</button>'+
-    '<button class="vf-b ic" id="vfHouse" title="Case study window (floor plan checkerboard)">'+ico.house+'</button>'+
+    '<button class="vf-b ic" id="vfHouse" title="Floor plan checkerboard: back to the overview">'+ico.house+'</button>'+
+    '<button class="vf-b ic vf-collapse" id="vfCollapse" title="Close the case study window" aria-label="Close the case study window"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'+
     '<button class="vf-b on" id="vfCs" title="Show / hide case studies">'+ico.circle+'<span>vernacular</span></button>'+
     '<button class="vf-b on" id="vfBp" title="Show / hide best practice examples">'+ico.star+'<span>best practice</span></button>'+
     '<button class="vf-b" id="vfPj" title="Show / hide projects designed with vernacularFUTURES">'+ico.tri+'<span>projects</span></button>'+
@@ -16068,7 +16071,25 @@ initFindStrategies();
 
   /* ---- proxies ---- */
   $('vfMenu').addEventListener('click',()=>$('hamburgerBtn')&&$('hamburgerBtn').click());
-  $('vfHouse').addEventListener('click',()=>$('csStripBtn')&&$('csStripBtn').click());
+  /* v515: house = always back to the floor plan checkerboard (opens the window if closed, leaves any case / bpc / project) */
+  $('vfHouse').addEventListener('click',()=>{
+    const ct=document.querySelector('.tab-btn[data-tab="cases"]');
+    if(ct&&!ct.classList.contains('active'))ct.click();
+    selectedId=null;compareId=null;pickingCompare=false;
+    if(typeof selectedBpc!=='undefined'&&selectedBpc){selectedBpc=null;if(typeof clearStationMarker==='function')clearStationMarker();}
+    if(!B.classList.contains('cs-open')){
+      B.classList.add('cs-open');$('csStripBtn')&&$('csStripBtn').classList.add('active');
+      if(window._resetCsWidth)window._resetCsWidth();
+      setTimeout(()=>{if(map)map.invalidateSize();},260);
+    }
+    try{rebuildMarkers();}catch(e){}
+    try{if(typeof refreshBpcMarkers==='function')refreshBpcMarkers();}catch(e){}
+    renderPanel();
+    const cp=$('csPanel');if(cp)cp.scrollTop=0;
+    sync();
+  });
+  /* v515: separate arrow: collapse / expand the case study window (arrow points left when open, right when closed) */
+  $('vfCollapse').addEventListener('click',()=>{$('csStripBtn')&&$('csStripBtn').click();sync();});
   $('vfFilter').addEventListener('click',()=>$('filterStripBtn')&&$('filterStripBtn').click());
   $('vfCs').addEventListener('click',()=>setCsShown(!window.vfCsShown));
   $('vfBp').addEventListener('click',()=>setBpcShown(!bpcShown));
@@ -16122,7 +16143,9 @@ initFindStrategies();
   /* ---- state mirror ---- */
   function sync(){
     const set=(id,on)=>{const e=$(id);if(e)e.classList.toggle('on',!!on);};
-    set('vfHouse',B.classList.contains('cs-open'));
+    set('vfHouse',B.classList.contains('cs-open')&&!selectedId&&!(typeof selectedBpc!=='undefined'&&selectedBpc));
+    {const c=$('vfCollapse');if(c){const open=B.classList.contains('cs-open');c.classList.toggle('closed',!open);
+      c.title=c.ariaLabel=open?'Close the case study window':'Open the case study window';}}
     set('vfFilter',B.classList.contains('filter-open'));
     set('vfCs',window.vfCsShown);
     set('vfBp',typeof bpcShown!=='undefined'&&bpcShown);
@@ -16178,6 +16201,9 @@ initFindStrategies();
   /* defaults: best practice shown, case studies shown */
   setTimeout(()=>{if(typeof bpcShown!=='undefined'&&!bpcShown)setBpcShown(true);sync();placeInfo();},600);
   setTimeout(()=>{sync();placeInfo();},1500);
+  /* v515: keep house / arrow state current (window opened or closed elsewhere, case picked on the map) */
+  if(window.MutationObserver)new MutationObserver(()=>sync()).observe(B,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',()=>setTimeout(sync,0));
   sync();
 })();
 </script>
