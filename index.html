@@ -2793,7 +2793,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="fs-mock fs-mock-fixed" hidden>mockup: strategies of the case studies are fake</div>
 <div id="siteLoader">
   <div class="loader-controls">
-    <span class="vf-version">v515 alpha</span>
+    <span class="vf-version">v516 alpha</span>
     <button class="theme-toggle" id="loaderThemeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="loaderGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span>
   </div>
@@ -2808,7 +2808,7 @@ html.vf-detail body>*:not(#vfDetail){display:none!important}
 <div class="win-titlebar">
   <span class="win-title">vernacular<em>FUTURES</em></span>
   <span class="win-controls">
-    <span class="vf-version">v515 alpha</span>
+    <span class="vf-version">v516 alpha</span>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">☾</button>
     <span class="c-game" id="openGameBtn" title="Open _climate_runner" style="display:inline-flex;align-items:center;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M12 3c-2.8 0-5 2.2-5 5H4c-1.7 0-3 1.1-3 2.5S2.3 13 4 13h16c1.7 0 3-1.1 3-2.5S21.7 8 20 8h-3c0-2.8-2.2-5-5-5z"/><path d="M10.5 13.5l-1.8 7h6.6l-1.8-7z" opacity="0.45"/></svg></span></span>
 </div>
@@ -15945,6 +15945,7 @@ initFindStrategies();
     '<button class="vf-b on" id="vfBp" title="Show / hide best practice examples">'+ico.star+'<span>best practice</span></button>'+
     '<button class="vf-b" id="vfPj" title="Show / hide projects designed with vernacularFUTURES">'+ico.tri+'<span>projects</span></button>'+
     '<button class="vf-b ic" id="vfFilter" title="Filters">'+ico.filter+'</button>'+
+    '<button class="vf-b ic" id="vfSt" title="Show EPW weather stations and their links" aria-label="EPW weather stations"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1v14.2M8 11.2l-3.4 4M8 11.2l3.4 4"/><path d="M2.6 4.6h10.8"/><path d="M1.2 4.6a1.4 1.4 0 0 0 2.8 0M12 4.6a1.4 1.4 0 0 0 2.8 0"/><path d="M8 1h3.6l-1 1.3 1 1.3H8" fill="currentColor"/><rect x="6.2" y="6.8" width="3.6" height="2.6"/></svg></button>'+
     '<span class="vf-sep"></span>'+
     '<button class="vf-b" id="vfMain" title="Overlay the main strategy of each case study">main strategy</button>'+
     '<button class="vf-b" id="vfClimate" title="Koppen climate overlay">climate</button>'+
@@ -16091,6 +16092,7 @@ initFindStrategies();
   /* v515: separate arrow: collapse / expand the case study window (arrow points left when open, right when closed) */
   $('vfCollapse').addEventListener('click',()=>{$('csStripBtn')&&$('csStripBtn').click();sync();});
   $('vfFilter').addEventListener('click',()=>$('filterStripBtn')&&$('filterStripBtn').click());
+  $('vfSt').addEventListener('click',()=>{if(window.vfStations)window.vfStations.toggle();sync();});
   $('vfCs').addEventListener('click',()=>setCsShown(!window.vfCsShown));
   $('vfBp').addEventListener('click',()=>setBpcShown(!bpcShown));
   $('vfPj').addEventListener('click',()=>setVfpShown(!vfpShown));
@@ -16147,6 +16149,8 @@ initFindStrategies();
     {const c=$('vfCollapse');if(c){const open=B.classList.contains('cs-open');c.classList.toggle('closed',!open);
       c.title=c.ariaLabel=open?'Close the case study window':'Open the case study window';}}
     set('vfFilter',B.classList.contains('filter-open'));
+    set('vfSt',window.vfStations&&window.vfStations.on);
+    if(window.vfStations&&window.vfStations.on)window.vfStations.refresh();
     set('vfCs',window.vfCsShown);
     set('vfBp',typeof bpcShown!=='undefined'&&bpcShown);
     set('vfPj',typeof vfpShown!=='undefined'&&vfpShown);
@@ -16333,6 +16337,89 @@ function vfOpenDetail(d){
     const act=car.querySelector('img.active')||im;   /* stacked images: the visible one counts, not the top one */
     open(all.map(x=>x.currentSrc||x.src),Math.max(0,all.indexOf(act)));
   },true);
+})();
+</script>
+<script>
+/* v516: EPW station layer (toolbar button after the filter, off on load).
+   All weather stations as small black squares + dashed links to the case studies, best practice cases
+   and projects that use them (only the kinds currently shown on the map).
+   Click a station: opens the climate tab of the nearest case study linked to it
+   (no linked case study: the nearest linked best practice case / project). */
+(function(){
+  const S={on:false,layer:null,coords:{},tried:{},loading:false,sig:''};
+  const short=f=>String(f||'').replace(/_TMYx\.\d{4}-\d{4}\.epw/i,'').replace(/\.epw$/i,'').replace(/_/g,' ');
+  function items(){
+    const out=[];
+    const csOn=window.vfCsShown!==false, bpOn=typeof bpcShown==='undefined'||bpcShown, pjOn=typeof vfpShown!=='undefined'&&vfpShown;
+    (typeof CASES!=='undefined'?CASES:[]).forEach(c=>{if(c.epw&&c.hasCoord)out.push({c,k:'cs',show:csOn});});
+    (typeof BPCS!=='undefined'?BPCS:[]).forEach(c=>{if(c.epw&&c.hasCoord)out.push({c,k:'bpc',show:bpOn});});
+    (typeof VFPS!=='undefined'?VFPS:[]).forEach(c=>{if(c.epw&&c.hasCoord)out.push({c,k:'vfp',show:pjOn});});
+    return out;
+  }
+  function openFrom(epw,st){
+    const all=items().filter(x=>x.c.epw===epw);
+    const near=arr=>arr.sort((a,b)=>haversineKm(st.lat,st.lon,a.c.lat,a.c.lon)-haversineKm(st.lat,st.lon,b.c.lat,b.c.lon))[0];
+    const cs=near(all.filter(x=>x.k==='cs'));
+    if(cs){
+      currentCsTab.A='climate';
+      selectCase(cs.c.id);
+      setTimeout(()=>{const b=document.querySelector('.cs-main-tab[data-cstab="climate"][data-slot="A"]');if(b&&!b.classList.contains('active'))b.click();},900);
+      return;
+    }
+    const o=near(all.filter(x=>x.k!=='cs'));
+    if(o){
+      currentBpcTab.A='climate';
+      if(o.k==='vfp'&&typeof setVfpShown==='function'&&!vfpShown)setVfpShown(true);
+      selectBpc(o.c.id);
+      setTimeout(()=>{const b=document.querySelector('#csPanel .bpc-tab[data-bpctab="climate"]');if(b&&!b.classList.contains('active'))b.click();},900);
+    }
+  }
+  function draw(force){
+    if(!S.on||typeof map==='undefined'||!map)return;
+    const its=items();
+    const sig=document.documentElement.getAttribute('data-theme')+'|'+its.filter(x=>x.show).length+'|'+Object.keys(S.coords).length+'|'+its.length;
+    if(!force&&sig===S.sig&&S.layer)return;
+    S.sig=sig;
+    if(S.layer){S.layer.remove();}
+    S.layer=L.layerGroup().addTo(map);
+    const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#222';
+    const byEpw={};its.forEach(x=>{(byEpw[x.c.epw]=byEpw[x.c.epw]||[]).push(x);});
+    Object.keys(byEpw).forEach(epw=>{
+      const st=S.coords[epw];if(!st)return;
+      byEpw[epw].forEach(x=>{if(!x.show)return;
+        L.polyline([[x.c.lat,x.c.lon],[st.lat,st.lon]],{color:ink,weight:1,opacity:0.4,dashArray:'3 5',interactive:false}).addTo(S.layer);});
+      const n=byEpw[epw].length,ncs=byEpw[epw].filter(x=>x.k==='cs').length;
+      const icon=L.divIcon({className:'station-marker-icon vf-st-icon',html:'<div class="station-sq"></div>',iconSize:[10,10],iconAnchor:[5,5]});
+      L.marker([st.lat,st.lon],{icon,zIndexOffset:-50})
+        .bindTooltip('<b>EPW station</b><br>'+aqEsc(short(epw))+'<br>'+n+' linked'+(ncs?' ('+ncs+' case stud'+(ncs>1?'ies':'y')+')':'')+'<br><i>click: climate of the nearest case study</i>',{direction:'top'})
+        .on('click',e=>{if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);openFrom(epw,st);})
+        .addTo(S.layer);
+    });
+  }
+  async function load(){
+    if(S.loading)return;S.loading=true;
+    const btn=document.getElementById('vfSt');
+    const list=[...new Set(items().map(x=>x.c.epw))].filter(f=>!S.coords[f]&&!S.tried[f]);
+    let i=0,done=0,lastDraw=0;
+    async function worker(){
+      while(i<list.length&&S.on){const f=list[i++];S.tried[f]=1;
+        try{const r=await fetchStationCoord(f);if(r)S.coords[f]=r;}catch(e){}
+        done++;if(btn)btn.title='loading weather stations '+done+'/'+list.length;
+        if(Date.now()-lastDraw>700){lastDraw=Date.now();draw();}
+      }
+    }
+    await Promise.all(Array.from({length:8},worker));
+    S.loading=false;
+    if(btn)btn.title='Show EPW weather stations and their links';
+    draw(true);
+  }
+  S.toggle=function(){
+    S.on=!S.on;
+    if(S.on){draw(true);load();}
+    else{if(S.layer){S.layer.remove();S.layer=null;S.sig='';}Object.keys(S.tried).forEach(f=>{if(!S.coords[f])delete S.tried[f];});}
+  };
+  S.refresh=function(){if(S.on){draw();if(!S.loading&&items().some(x=>!S.coords[x.c.epw]&&!S.tried[x.c.epw]))load();}};
+  window.vfStations=S;
 })();
 </script>
 </body>
